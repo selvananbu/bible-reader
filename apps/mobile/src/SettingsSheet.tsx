@@ -1,0 +1,82 @@
+import { t, type Lang } from '@bible/core';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSettings } from './settings';
+import { Sheet } from './Sheet';
+import type { ThemeMode } from './theme';
+
+/** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
+export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
+  const { s, set, colors } = useSettings();
+  const lang = s.uiLang;
+  const themes: [ThemeMode, Parameters<typeof t>[1]][] = [
+    ['system', 'themeSystem'],
+    ['light', 'themeLight'],
+    ['dark', 'themeDark'],
+    ['sepia', 'themeSepia'],
+  ];
+  const langs: [Lang, string][] = [
+    ['en', 'English'],
+    ['ta', 'தமிழ்'],
+  ];
+  const Option = ({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) => (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[styles.option, { backgroundColor: active ? colors.chipBg : colors.surface, borderColor: active ? colors.accent : colors.border }]}
+    >
+      <Text style={{ color: colors.text, fontSize: 16, fontWeight: active ? '700' : '500' }}>{label}</Text>
+    </Pressable>
+  );
+
+  return (
+    <Sheet visible={visible} title={t(lang, 'settings')} onClose={onClose}>
+      <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'theme')}</Text>
+      <View style={styles.row}>
+        {themes.map(([mode, key]) => (
+          <Option key={mode} active={s.theme === mode} label={t(lang, key)} onPress={() => set({ theme: mode })} />
+        ))}
+      </View>
+
+      <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'textSize')}</Text>
+      <View style={styles.row}>
+        <Option active={false} label="A−" onPress={() => set({ textSize: Math.max(14, s.textSize - 2) })} />
+        <Text style={{ color: colors.text, fontSize: s.textSize, minWidth: 64, textAlign: 'center' }}>{s.textSize}</Text>
+        <Option active={false} label="A+" onPress={() => set({ textSize: Math.min(36, s.textSize + 2) })} />
+      </View>
+
+      <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'uiLanguage')}</Text>
+      <View style={styles.row}>
+        {langs.map(([l, label]) => (
+          <Option key={l} active={lang === l} label={label} onPress={() => set({ uiLang: l })} />
+        ))}
+      </View>
+
+      <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'dailyVerse')}</Text>
+      <View style={styles.row}>
+        <Option active={s.dailyVerse} label={t(lang, 'on')} onPress={() => set({ dailyVerse: true })} />
+        <Option active={!s.dailyVerse} label={t(lang, 'off')} onPress={() => set({ dailyVerse: false })} />
+      </View>
+      {s.dailyVerse && (
+        <>
+          <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'notifyAt')}</Text>
+          <View style={styles.row}>
+            <Option active={false} label="−" onPress={() => set({ notifyHour: (s.notifyHour + 23) % 24 })} />
+            <Text style={{ color: colors.text, fontSize: 20, minWidth: 80, textAlign: 'center' }}>{`${String(s.notifyHour).padStart(2, '0')}:00`}</Text>
+            <Option active={false} label="+" onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
+          </View>
+          {notifyDenied && <Text style={{ color: '#C62828', marginTop: 8, fontSize: 14 }}>{t(lang, 'notificationsDenied')}</Text>}
+        </>
+      )}
+
+      <Text style={[styles.footer, { color: colors.muted }]}>{t(lang, 'noAds')}</Text>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  label: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  option: { minHeight: 48, minWidth: 64, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  footer: { marginTop: 24, fontSize: 14, textAlign: 'center' },
+});

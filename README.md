@@ -1,2 +1,61 @@
-# bible-reader
-An app to enhance the spiritual journey 
+# Bible reader
+
+A free Bible reader for iOS, Android and the web, in English and Tamil, with multiple versions and one-tap switching. **No ads, no purchases, no sign-in. Ever.**
+
+## Architecture
+
+There is no backend server. Bible text ships as static packs, built into the mobile app and served as static pages on the web. Settings, reading position and the daily verse all stay on the device.
+
+| Path | What it is |
+| --- | --- |
+| `packages/core` | Shared TypeScript used by both apps: verse keys (`BBCCCVVV`), the 66-book catalogue with English and Tamil names, the reference parser ("jn 3 16", "யோவான் 3:16"), the daily verse picker, UI strings. Unit tested. |
+| `apps/mobile` | React Native (Expo SDK 58) app for iOS and Android: reader, version sheet, book picker, settings, parallel view, daily verse **local** notifications. |
+| `apps/web` | React (Next.js 16) **static export**: one HTML page per chapter per version (2,378 pages), indexable by search engines. Version switch, compare, themes, text size, typed references, verse of the day. |
+| `tools/pipeline` | Python: source texts → aligned packs (SQLite with FTS5 search, plus compact JSON) and `manifest.json` with licence and attribution. Fails CI on misaligned verses. |
+| `content/` | Version catalogue (`versions.json`) and source texts. |
+
+### Notifications without a server
+
+The verse of the day is picked on the device from the date (`dailyVerseKey`), so the phone and the web show the same verse. The mobile app schedules **local** notifications for a rolling 30-day window, because iOS keeps at most 64 pending local notifications. It tops the window up each time the app opens. No push tokens and no sender. The web app shows the verse on the home page and does not send notifications.
+
+## Getting started
+
+Requires Node 22+ and Python 3.10+.
+
+```bash
+npm install
+npm test               # core unit tests
+npm run content        # build packs; copies them into apps/mobile and prepares web data
+
+npm run web            # http://localhost:3000
+npm run mobile         # Expo: press i (iOS) or a (Android)
+```
+
+Production web build: `npm run build -w @bible/web` writes static files to `apps/web/out`.
+
+## CI and hosting
+
+`.github/workflows/ci.yml` runs on every push and pull request: install, core tests, content pipeline, mobile type-check, web build. On `main` it deploys the web app to GitHub Pages. Enable it once in the repo: Settings → Pages → Source: GitHub Actions.
+
+## Versions and licences
+
+| Version | Language | Status |
+| --- | --- | --- |
+| KJV | English | Public domain (Crown rights apply in the UK) |
+| BSB, Berean Standard Bible | English | CC0 |
+| Tamil O.V. (BSI) | Tamil | Listed as "coming soon". Copyright Bible Society of India; added only with written permission |
+| NKJV | English | Not included; needs a licence from HarperCollins |
+
+To add a licensed or new-language version: place its USFM files under `content/sources/<id>/`, add an entry to `content/versions.json` with `"enabled": true`, and run `npm run content`. No code changes are needed.
+
+BSB leaves out 16 verses that are missing from the earliest manuscripts (for example Matthew 17:21). The reader shows a dash in those places.
+
+## Roadmap
+
+- **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse.
+- **Next:** offline word search (the FTS5 index is already built), bookmarks, highlights and notes stored on the device, share verse, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
+- **Phase 2:** cross-references (OpenBible.info, CC BY), Hebrew and Greek interlinear (STEPBible, CC BY 4.0), insight cards.
+
+## Licence
+
+Code: MIT. Bible texts keep their own licences (see above and `content/sources/SOURCES.md`).

@@ -1,0 +1,144 @@
+'use client';
+import { BOOKS, bookName, parseReference, t, type VersionInfo } from '@bible/core';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { usePrefs, writePrefs, type Theme } from '@/lib/prefs';
+
+type Upcoming = Pick<VersionInfo, 'id' | 'abbrev' | 'name' | 'lang'>;
+const slug = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
+
+/** Top bar: reference, version switch (FR-5), go-to (FR-8), reading settings (FR-6, FR-10). */
+export function Toolbar(props: { versionId: string; book?: number; chapter?: number; versions: VersionInfo[]; upcoming: Upcoming[] }) {
+  const { versionId, book, chapter, versions, upcoming } = props;
+  const p = usePrefs();
+  const router = useRouter();
+  const [open, setOpen] = useState<'versions' | 'settings' | null>(null);
+  const [query, setQuery] = useState('');
+  const [bad, setBad] = useState(false);
+  const header = useRef<HTMLDivElement>(null);
+  const anchor = useRef(''); // verse at the top when the version panel opened
+
+  // Publish the header's real height so #v links land below it (it wraps on phones).
+  useEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${Math.round(el.getBoundingClientRect().height)}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const lang = p.uiLang;
+  const current = versions.find((v) => v.id === versionId)!;
+  const other = p.compareWith && p.compareWith !== versionId ? versions.find((v) => v.id === p.compareWith) : undefined;
+
+  // Keep the verse at the top of the screen when switching version.
+  const topVerse = () => {
+    const below = header.current?.getBoundingClientRect().bottom ?? 0;
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.v[id]'));
+    return els.find((el) => el.getBoundingClientRect().bottom > below + 8)?.id ?? '';
+  };
+  const toggle = (which: 'versions' | 'settings') => {
+    if (open !== which && which === 'versions') anchor.current = topVerse();
+    setOpen(open === which ? null : which);
+  };
+  const switchTo = (id: string) => {
+    writePrefs({ lastVersion: versionId, compareWith: p.compareWith === id ? null : p.compareWith });
+    const hash = anchor.current || topVerse();
+    router.push(book && chapter ? `/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}` : `/${id}/`);
+    setOpen(null);
+  };
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = parseReference(query);
+    if (!r) return setBad(true);
+    setQuery('');
+    router.push(`/${versionId}/${slug(r.book)}/${r.chapter}/#v${r.verse}`);
+  };
+
+  const themes: [Theme, Parameters<typeof t>[1]][] = [['system', 'themeSystem'], ['light', 'themeLight'], ['dark', 'themeDark'], ['sepia', 'themeSepia']];
+  return (
+    <div className="head" ref={header}>
+      <nav className="bar" aria-label={t(lang, 'appName')}>
+        <Link className="chip" href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
+          {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'chooseBook')}
+        </Link>
+        <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
+          {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev} ▾
+        </button>
+        <form onSubmit={go} className="goto-form" style={{ display: 'contents' }}>
+          <input
+            className="goto"
+            value={query}
+            onChange={(e) => (setQuery(e.target.value), setBad(false))}
+            placeholder={t(lang, 'goTo')}
+            aria-label={t(lang, 'goTo')}
+            aria-invalid={bad}
+          />
+        </form>
+        <span className="spacer" />
+        <button className="chip" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
+          Aa
+        </button>
+      </nav>
+      {bad && <div className="panel" role="alert">{t(lang, 'notFound')}</div>}
+
+      {open === 'versions' && (
+        <div className="panel">
+          <h2>{t(lang, 'versions')}</h2>
+          <div className="row">
+            {versions.map((v) => (
+              <button key={v.id} className="opt" aria-pressed={v.id === versionId} onClick={() => switchTo(v.id)}>
+                {v.abbrev}
+                <small>{v.name}</small>
+              </button>
+            ))}
+            {upcoming.map((v) => (
+              <span key={v.id} className="opt soon" aria-disabled>
+                {v.abbrev}
+                <small>{v.lang === 'ta' ? 'விரைவில் வரும்' : 'Coming soon'}</small>
+              </span>
+            ))}
+          </div>
+          {book && (
+            <>
+              <h2>{t(lang, 'compare')}</h2>
+              <div className="row">
+                {versions
+                  .filter((v) => v.id !== versionId)
+                  .map((v) => (
+                    <button key={v.id} className="opt" aria-pressed={p.compareWith === v.id} onClick={() => writePrefs({ compareWith: p.compareWith === v.id ? null : v.id })}>
+                      {v.abbrev}
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {open === 'settings' && (
+        <div className="panel">
+          <h2>{t(lang, 'theme')}</h2>
+          <div className="row">
+            {themes.map(([k, label]) => (
+              <button key={k} className="opt" aria-pressed={p.theme === k} onClick={() => writePrefs({ theme: k })}>
+                {t(lang, label)}
+              </button>
+            ))}
+          </div>
+          <h2>{t(lang, 'textSize')}</h2>
+          <div className="row">
+            <button className="opt" onClick={() => writePrefs({ textSize: Math.max(14, p.textSize - 2) })} aria-label="Smaller text">A−</button>
+            <span style={{ minWidth: 48, textAlign: 'center' }}>{p.textSize}</span>
+            <button className="opt" onClick={() => writePrefs({ textSize: Math.min(36, p.textSize + 2) })} aria-label="Larger text">A+</button>
+          </div>
+          <h2>{t(lang, 'uiLanguage')}</h2>
+          <div className="row">
+            <button className="opt" aria-pressed={lang === 'en'} onClick={() => writePrefs({ uiLang: 'en' })}>English</button>
+            <button className="opt" aria-pressed={lang === 'ta'} onClick={() => writePrefs({ uiLang: 'ta' })}>தமிழ்</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

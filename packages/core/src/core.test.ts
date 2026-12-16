@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { BOOKS, chapterCount, fromKey, parseReference, toKey } from './index';
+
+describe('verse keys', () => {
+  it('encodes John 3:16 as 43003016 and back', () => {
+    expect(toKey({ book: 43, chapter: 3, verse: 16 })).toBe(43003016);
+    expect(fromKey(43003016)).toEqual({ book: 43, chapter: 3, verse: 16 });
+  });
+  it('round-trips every verse in the canon', () => {
+    let n = 0;
+    for (const b of BOOKS)
+      b.verses.forEach((count, ci) => {
+        for (let v = 1; v <= count; v++) {
+          const ref = { book: b.no, chapter: ci + 1, verse: v };
+          expect(fromKey(toKey(ref))).toEqual(ref);
+          n++;
+        }
+      });
+    expect(n).toBe(31102);
+  });
+});
+
+describe('catalogue', () => {
+  it('has 66 books and 1,189 chapters', () => {
+    expect(BOOKS).toHaveLength(66);
+    expect(BOOKS.reduce((s, b) => s + b.verses.length, 0)).toBe(1189);
+    expect(chapterCount(19)).toBe(150);
+  });
+});
+
+describe('parseReference', () => {
+  const cases: [string, [number, number, number]][] = [
+    ['John 3:16', [43, 3, 16]],
+    ['jn 3 16', [43, 3, 16]],
+    ['1 John 4:8', [62, 4, 8]],
+    ['1jn 4 8', [62, 4, 8]],
+    ['I Corinthians 13:4', [46, 13, 4]],
+    ['1cor13:4', [46, 13, 4]],
+    ['Ps 23', [19, 23, 1]],
+    ['psalm 119:105', [19, 119, 105]],
+    ['Song of Solomon 2:4', [22, 2, 4]],
+    ['Rev 22:21', [66, 22, 21]],
+    ['2 Tim 1:7', [55, 1, 7]],
+    ['1 Thess 5:16', [52, 5, 16]],
+    ['2 Chr 7:14', [14, 7, 14]],
+    ['யோவான் 3:16', [43, 3, 16]],
+    ['1 யோவான் 4:8', [62, 4, 8]],
+    ['சங்கீதம் 23', [19, 23, 1]],
+    ['1 கொரிந்தியர் 13:4', [46, 13, 4]],
+    ['வெளி 22:21', [66, 22, 21]],
+  ];
+  for (const [input, [book, chapter, verse]] of cases)
+    it(`parses "${input}"`, () => expect(parseReference(input)).toMatchObject({ book, chapter, verse }));
+
+  it('rejects out-of-range and non-references', () => {
+    expect(parseReference('John 22:1')).toBeNull();
+    expect(parseReference('Ps 23:7')).toBeNull();
+    expect(parseReference('love one another')).toBeNull();
+    expect(parseReference('')).toBeNull();
+  });
+});
+
+import { DAILY_REFS, dailyVerseKey } from './index';
+describe('daily verse', () => {
+  it('every reference in the list is valid', () => {
+    for (const r of DAILY_REFS) expect(parseReference(r), r).not.toBeNull();
+  });
+  it('is stable for a date and changes the next day', () => {
+    const a = dailyVerseKey(new Date(2027, 0, 1, 7));
+    expect(dailyVerseKey(new Date(2027, 0, 1, 23))).toBe(a);
+    expect(dailyVerseKey(new Date(2027, 0, 2, 7))).not.toBe(a);
+  });
+});
