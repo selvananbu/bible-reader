@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { readMarks, writeMarks } from '@/lib/marks';
 import { CrossRefs } from './CrossRefs';
 import { OriginalText } from './OriginalText';
+import { Insights } from './Insights';
 import { BASE } from '@/lib/prefs';
 
 interface Props {
@@ -27,6 +28,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   const [draft, setDraft] = useState('');
   const [xrefsOpen, setXrefsOpen] = useState(initialPanel === 'xrefs');
   const [origOpen, setOrigOpen] = useState(initialPanel === 'original');
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);
@@ -41,6 +43,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
     setNoteOpen(false);
     setXrefsOpen(initialPanel === 'xrefs');
     setOrigOpen(initialPanel === 'original');
+    setPeopleOpen(false);
   }, [selected.join(','), initialPanel]);
 
   const text = () =>
@@ -80,6 +83,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   return (
     <div className="actions" role="toolbar" aria-label={`${selected.length} ${t(lang, 'selected')}`}>
       {toast && <div className="toast" role="status">{toast}</div>}
+      {peopleOpen && single && <Insights verseKey={single} version={version} lang={lang} onClose={() => setPeopleOpen(false)} />}
       {origOpen && single && <OriginalText verseKey={single} version={version} lang={lang} onClose={() => setOrigOpen(false)} />}
       {xrefsOpen && single && <CrossRefs verseKey={single} version={version} lang={lang} onClose={() => setXrefsOpen(false)} />}
       {noteOpen && single && (
@@ -113,27 +117,35 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
           <span className="lbl">{t(lang, 'bookmark')}</span>
         </button>
         {single && (
-          <button className="act" onClick={() => (setXrefsOpen(false), setOrigOpen(false), setDraft(marks[single]?.note ?? ''), setNoteOpen(true))}>
+          <button className="act" onClick={() => (setXrefsOpen(false), setOrigOpen(false), setPeopleOpen(false), setDraft(marks[single]?.note ?? ''), setNoteOpen(true))}>
             <span className="ico">✎</span>
             <span className="lbl">{t(lang, 'note')}</span>
           </button>
         )}
         {single && (
-          <button className="act" aria-expanded={xrefsOpen} onClick={() => (setNoteOpen(false), setOrigOpen(false), setXrefsOpen((o) => !o))}>
+          <button className="act" aria-expanded={xrefsOpen} onClick={() => (setNoteOpen(false), setOrigOpen(false), setPeopleOpen(false), setXrefsOpen((o) => !o))}>
             <span className="ico">⇄</span>
             <span className="lbl">{t(lang, 'crossRefsShort')}</span>
           </button>
         )}
         {single && (
-          <button className="act" aria-expanded={origOpen} onClick={() => (setNoteOpen(false), setXrefsOpen(false), setOrigOpen((o) => !o))}>
+          <button className="act" aria-expanded={origOpen} onClick={() => (setNoteOpen(false), setXrefsOpen(false), setPeopleOpen(false), setOrigOpen((o) => !o))}>
             <span className="ico">א</span>
             <span className="lbl">{t(lang, 'original')}</span>
           </button>
         )}
-        <button className="act" onClick={copy}>
-          <span className="ico">⧉</span>
-          <span className="lbl">{t(lang, 'copy')}</span>
-        </button>
+        {single && (
+          <button className="act" aria-expanded={peopleOpen} onClick={() => (setNoteOpen(false), setXrefsOpen(false), setOrigOpen(false), setPeopleOpen((o) => !o))}>
+            <span className="ico">👤</span>
+            <span className="lbl">{t(lang, 'insightsShort')}</span>
+          </button>
+        )}
+        {!single && (
+          <button className="act" onClick={copy}>
+            <span className="ico">⧉</span>
+            <span className="lbl">{t(lang, 'copy')}</span>
+          </button>
+        )}
         <button className="act" onClick={share}>
           <span className="ico">↗</span>
           <span className="lbl">{t(lang, 'share')}</span>

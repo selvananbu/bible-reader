@@ -8,6 +8,7 @@ import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { CrossRefsSheet } from './CrossRefsSheet';
 import { OriginalSheet } from './OriginalSheet';
+import { InsightsSheet } from './InsightsSheet';
 import type { Palette } from './theme';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
   onClear: () => void;
 }
 
-/** Bottom bar for selected verses: highlight, bookmark, note, copy, share. */
+/** Bottom bar for selected verses: highlight, bookmark, note, links, original, people, share (copy for several verses). */
 export function VerseActions({ book, chapter, selected, verses, version, initialTool, onClear }: Props) {
   const { s, colors } = useSettings();
   const { marks, update } = useMarks();
@@ -33,6 +34,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   const firstKey = toKey({ book, chapter, verse: selected[0] ?? 1 });
   const [xrefKey, setXrefKey] = useState<number | null>(initialTool === 'xrefs' ? firstKey : null);
   const [origKey, setOrigKey] = useState<number | null>(initialTool === 'original' ? firstKey : null);
+  const [peopleKey, setPeopleKey] = useState<number | null>(null);
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);
@@ -103,11 +105,20 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
         )}
         {single && <Btn colors={colors} icon="⇄" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
         {single && <Btn colors={colors} icon="א" label={t(lang, 'original')} onPress={() => setOrigKey(single)} />}
-        <Btn colors={colors} icon="⧉" label={t(lang, 'copy')} onPress={copy} />
+        {single && <Btn colors={colors} icon="👤" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
+        {!single && <Btn colors={colors} icon="⧉" label={t(lang, 'copy')} onPress={copy} />}
         <Btn colors={colors} icon="↗" label={t(lang, 'share')} onPress={share} />
       </View>
 
       <OriginalSheet verseKey={origKey} onClose={() => setOrigKey(null)} />
+      <InsightsSheet
+        verseKey={peopleKey}
+        onClose={() => setPeopleKey(null)}
+        onOpen={() => {
+          setPeopleKey(null);
+          onClear();
+        }}
+      />
       <CrossRefsSheet
         verseKey={xrefKey}
         onClose={() => setXrefKey(null)}

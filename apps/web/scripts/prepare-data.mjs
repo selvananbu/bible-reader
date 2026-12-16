@@ -34,4 +34,6 @@ fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest));
 fs.cpSync(path.join(dist, 'xrefs'), path.join(out, 'xrefs'), { recursive: true });
 // Hebrew and Greek word by word plus lexicon (STEPBible, CC BY 4.0), fetched per book on demand by web and mobile.
 fs.cpSync(path.join(dist, 'original'), path.join(out, 'original'), { recursive: true });
+// People and places per verse (STEPBible TIPNR, CC BY 4.0).
+fs.cpSync(path.join(dist, 'insights'), path.join(out, 'insights'), { recursive: true });
 console.log(`prepared ${files} chapter files for ${manifest.versions.length} versions`);

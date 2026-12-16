@@ -100,6 +100,10 @@ Both apps open on a home screen designed from `docs/design/` (mockup and spec) a
 - **Navigation:** on phones, a labelled bottom bar (Home, Books, Search, My marks) replaces icon-only buttons, because older readers rarely discover hidden controls. The language switch is always visible and shows the other language in its own script.
 - **Tamil:** text gets extra line height, and search highlights never split a Tamil syllable.
 
+### People & places (Phase 2)
+
+Tap a verse, then **People**, to see who and where the verse names: a short description, family links you can tap through, tribe or region, how often they appear, their first mention, and a map link for places. The data is STEPBible's TIPNR (CC BY 4.0). It's downloaded on first use and cached on the phone. Copy now appears only when several verses are selected, because Share already copies a single verse.
+
 ## Roadmap
 
 - **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse, and verse actions: tap verses to highlight (4 colours), bookmark, add a note, copy or share. "My marks" lists them all, with export and import as a JSON file.

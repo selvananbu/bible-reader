@@ -321,3 +321,19 @@ main.med { max-width: 640px; }
   .home-side > section[aria-labelledby='mm'] { order: 4; }
   .home-main > .card:not(.continue) { order: 0; }
 }
+
+/* Insights: people and places */
+.ent-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+.ent { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.ent-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; background: var(--surface); border: 0; text-align: left; }
+.ent-ico { font-size: 22px; width: 36px; text-align: center; }
+.ent-title strong { display: block; font-size: 17px; }
+.ent-title small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.ent-body { padding: 4px 14px 12px; }
+.ent-body > p:first-child { line-height: 1.55; }
+.ent-fam { display: grid; gap: 6px; margin: 8px 0; }
+.ent-fam div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
+.ent-fam dt { color: var(--muted); font-size: 14px; padding-top: 10px; }
+.ent-fam dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.fam-chip { min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--bg); font-weight: 600; }
+.fam-chip:hover { border-color: var(--accent); }

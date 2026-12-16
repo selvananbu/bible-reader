@@ -1,4 +1,4 @@
-import type { LexBucket, OriginalBook } from '@bible/core';
+import type { Entity, InsightIndex, LexBucket, OriginalBook } from '@bible/core';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
@@ -52,3 +52,5 @@ function load<T>(path: string): Promise<T> {
 
 export const loadOriginal = (osisLower: string) => load<OriginalBook>(`original/${osisLower}.json`);
 export const loadLexicon = (bucket: string) => load<LexBucket>(`original/lex/${bucket}.json`);
+export const loadEntities = () => load<Entity[]>('insights/entities.json');
+export const loadInsightIndex = (osisLower: string) => load<InsightIndex>(`insights/${osisLower}.json`);

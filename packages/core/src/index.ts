@@ -10,3 +10,4 @@ export * from './xrefs';
 export * from './original';
 export * from './home';
 export * from './meditation';
+export * from './insights';

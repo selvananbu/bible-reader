@@ -1,0 +1,123 @@
+'use client';
+import {
+  bookName, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  type Entity, type Lang, type VerseKey, type VersionInfo,
+} from '@bible/core';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { loadEntities, loadInsightIndex } from '@/lib/packs';
+import { slugOf } from '@/lib/slug';
+
+const ICON = { person: '👤', place: '📍', group: '👥' } as const;
+
+/** People, places and groups named in a verse, with family links, region, map and where else they appear. */
+export function Insights({ verseKey, version, lang, onClose }: { verseKey: VerseKey; version: VersionInfo; lang: Lang; onClose: () => void }) {
+  const ref = fromKey(verseKey);
+  const [all, setAll] = useState<Entity[] | null>(null);
+  const [items, setItems] = useState<{ id: number; e: Entity }[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<number | null>(null); // expanded entity (also reached through family links)
+
+  useEffect(() => {
+    let live = true;
+    setItems(null);
+    setOpen(null);
+    Promise.all([loadEntities(), loadInsightIndex(slugOf(ref.book))])
+      .then(([ents, idx]) => {
+        if (!live) return;
+        setAll(ents);
+        const list = entitiesFor(idx, verseKey, ents);
+        setItems(list);
+        if (list.length === 1) setOpen(list[0]!.id);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [verseKey, ref.book]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const link = (k: VerseKey) => {
+    const r = fromKey(k);
+    return `/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`;
+  };
+  // A family member opened from a card that isn't in this verse is shown at the top.
+  const extra = open !== null && items && !items.some((x) => x.id === open) && all ? [{ id: open, e: all[open]! }] : [];
+
+  return (
+    <div className="xrefs insights" role="dialog" aria-label={t(lang, 'insights')}>
+      <div className="xrefs-head">
+        <strong>
+          {t(lang, 'insights')} · {formatRange(verseKey, null, lang)}
+        </strong>
+        <button className="act close" onClick={onClose} aria-label={t(lang, 'close')}>✕</button>
+      </div>
+      {failed && <p role="alert">{t(lang, 'originalOffline')}</p>}
+      {!items && !failed && <p className="hint" aria-busy>…</p>}
+      {items && items.length === 0 && <p className="hint">{t(lang, 'noInsights')}</p>}
+      <ul className="ent-list">
+        {[...extra, ...(items ?? [])].map(({ id, e }) => {
+          const expanded = open === id;
+          return (
+            <li key={id} className={`ent ${e.k}`}>
+              <button className="ent-head" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : id)}>
+                <span className="ent-ico" aria-hidden>{ICON[e.k]}</span>
+                <span className="ent-title">
+                  <strong>{e.n}</strong>
+                  <small>{e.b || e.d || t(lang, e.k)}</small>
+                </span>
+                <span className="chev" aria-hidden>{expanded ? '▾' : '▸'}</span>
+              </button>
+              {expanded && (
+                <div className="ent-body">
+                  {e.s && <p>{e.s}</p>}
+                  {e.fam && all && (
+                    <dl className="ent-fam">
+                      {FAMILY_ROLES.filter((r) => e.fam?.[r]?.length).map((role) => (
+                        <div key={role}>
+                          <dt>{t(lang, role)}</dt>
+                          <dd>
+                            {e.fam![role]!.map((fid) => (
+                              <button key={fid} className="fam-chip" onClick={() => setOpen(fid)}>
+                                {all[fid]?.n}
+                              </button>
+                            ))}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <p className="hint">
+                    {e.tribe && <>{t(lang, 'tribe')}: {e.tribe} · </>}
+                    {e.area && <>{t(lang, 'region')}: {e.area} · </>}
+                    {e.count ? t(lang, 'mentions', { n: e.count }) : ''}
+                  </p>
+                  <div className="row">
+                    {e.first && e.first !== verseKey && (
+                      <Link className="act" href={link(e.first)} onClick={onClose}>
+                        {t(lang, 'firstMention')}: {bookName(fromKey(e.first).book, lang)} {fromKey(e.first).chapter}:{fromKey(e.first).verse}
+                      </Link>
+                    )}
+                    {e.geo && (
+                      <a className="act" href={mapUrl(e.geo)} target="_blank" rel="noreferrer">
+                        📍 {t(lang, 'onMap')}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hint" style={{ fontSize: 12, marginBottom: 0 }}>
+        <a href="https://www.STEPBible.org" target="_blank" rel="noreferrer">{INSIGHTS_ATTRIBUTION}</a>
+      </p>
+    </div>
+  );
+}
