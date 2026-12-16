@@ -30,21 +30,27 @@ export type CompactPack = string[][][];
 export interface ContentStore {
   versions(): VersionInfo[];
   chapter(versionId: string, book: number, chapter: number): Promise<string[]>;
+  /** The whole version, for offline search. */
+  pack(versionId: string): Promise<CompactPack>;
 }
 
 export function compactStore(manifest: Manifest, packs: Record<string, () => Promise<CompactPack> | CompactPack>): ContentStore {
   const cache = new Map<string, CompactPack>();
+  const pack = async (versionId: string) => {
+    let p = cache.get(versionId);
+    if (!p) {
+      const load = packs[versionId];
+      if (!load) throw new Error(`version not available: ${versionId}`);
+      p = await load();
+      cache.set(versionId, p);
+    }
+    return p;
+  };
   return {
     versions: () => manifest.versions.filter((v) => v.id in packs),
+    pack,
     async chapter(versionId, book, chapter) {
-      let pack = cache.get(versionId);
-      if (!pack) {
-        const load = packs[versionId];
-        if (!load) throw new Error(`version not available: ${versionId}`);
-        pack = await load();
-        cache.set(versionId, pack);
-      }
-      return pack[book - 1]?.[chapter - 1] ?? [];
+      return (await pack(versionId))[book - 1]?.[chapter - 1] ?? [];
     },
   };
 }

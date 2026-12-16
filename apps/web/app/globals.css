@@ -115,3 +115,32 @@ body:has(.actions) main { padding-bottom: 200px; }
 .mark-item .txt { margin-top: 4px; line-height: 1.5; }
 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .dot.hl-yellow { background: #ffd60a; } .dot.hl-green { background: #34c759; } .dot.hl-blue { background: #0a84ff; } .dot.hl-pink { background: #ff378c; }
+
+/* Search */
+.search-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.search-input { flex: 1 1 240px; max-width: none; font-size: 17px; }
+.hint { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.results { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.result { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; text-decoration: none; color: var(--text); }
+.result:hover, .result:focus-visible { border-color: var(--accent); }
+.result-ref { display: block; font-weight: 700; font-size: 15px; color: var(--accent); margin-bottom: 4px; }
+.result-text { font-size: calc(var(--fs) * .9); line-height: 1.55; }
+mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; padding: 0 1px; }
+:root[data-theme='dark'] mark { background: rgba(255, 214, 10, .3); }
+@media (prefers-color-scheme: dark) { :root[data-theme='system'] mark { background: rgba(255, 214, 10, .3); } }
+
+/* Toolbar: chips on one line, the go-to/search box on its own full-width line on phones */
+.chip.icon { width: 44px; padding: 0; justify-content: center; }
+.chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+@media (max-width: 640px) {
+  .bar .goto-form + .spacer { display: none; }
+  .bar .goto { order: 10; flex: 1 1 100%; max-width: none; }
+  .bar .push { margin-left: auto; }
+}
+.scope-books { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.scope-books .opt { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .bar { gap: 6px; padding: 8px 12px; }
+  .chip { padding: 0 12px; max-width: 38vw; font-size: 16px; }
+  .chip.icon { width: 42px; padding: 0; }
+}

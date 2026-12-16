@@ -10,8 +10,9 @@ export interface Prefs {
   uiLang: Lang;
   compareWith: string | null;
   lastVersion: string | null;
+  currentVersion: string | null;
 }
-const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null };
+const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null, currentVersion: null };
 import { PREFS_KEY as KEY } from './noflash';
 const EVENT = 'bible-prefs';
 
@@ -57,3 +58,4 @@ export function usePrefs(): Prefs {
 
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export const dataUrl = (version: string, slug: string, chapter: number) => `${BASE}/data/${version}/${slug}/${chapter}.json`;
+export const packUrl = (version: string) => `${BASE}/data/${version}/all.json`;

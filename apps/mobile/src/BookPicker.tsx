@@ -5,7 +5,7 @@ import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
 /** FR-7 (any verse in <= 3 taps) and FR-8 (typed references in English or Tamil). */
-export function BookPicker({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function BookPicker({ visible, onClose, onSearch }: { visible: boolean; onClose: () => void; onSearch: (q: string) => void }) {
   const { s, set, colors } = useSettings();
   const [book, setBook] = useState<number | null>(null);
   const [query, setQuery] = useState('');
@@ -22,10 +22,14 @@ export function BookPicker({ visible, onClose }: { visible: boolean; onClose: ()
     set({ book: b, chapter: c, verse: v });
     close();
   };
+  // A reference opens it; anything else becomes a word search.
   const submit = () => {
-    const ref = parseReference(query);
-    if (ref) go(ref.book, ref.chapter, ref.verse);
-    else setError(true);
+    const q = query.trim();
+    if (!q) return;
+    const ref = parseReference(q);
+    if (ref) return go(ref.book, ref.chapter, ref.verse);
+    close();
+    onSearch(q);
   };
 
   const grid = (testament: 'OT' | 'NT') => (

@@ -8,7 +8,7 @@ import { slugOf } from '@/lib/slug';
 /** Same verse as the mobile notification for today's date; computed in the browser. */
 export function DailyVerse({ versions }: { versions: VersionInfo[] }) {
   const p = usePrefs();
-  const version = versions.find((v) => v.id === p.lastVersion) ?? versions[0]!;
+  const version = versions.find((v) => v.id === (p.currentVersion ?? p.lastVersion)) ?? versions[0]!;
   const [state, setState] = useState<{ key: number; text: string } | null>(null);
 
   useEffect(() => {

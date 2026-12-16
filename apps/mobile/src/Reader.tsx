@@ -13,8 +13,9 @@ import { highlightBg, useMarks } from './marks';
 import type { Palette } from './theme';
 import { MarksSheet } from './MarksSheet';
 import { VerseActions } from './VerseActions';
+import { SearchSheet } from './SearchSheet';
 
-type Panel = 'versions' | 'books' | 'settings' | 'marks' | null;
+type Panel = 'versions' | 'books' | 'settings' | 'marks' | 'search' | null;
 
 export function Reader() {
   const { s, set, switchVersion, colors, scheme, ready } = useSettings();
@@ -24,6 +25,7 @@ export function Reader() {
   const [compare, setCompare] = useState<string[] | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  const [searchQ, setSearchQ] = useState('');
   const { marks } = useMarks();
   const toggleVerse = (n: number) => setSelected((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b)));
   const list = useRef<FlatList<number>>(null);
@@ -161,6 +163,9 @@ export function Reader() {
           a11y={t(s.uiLang, 'versions')}
         />
         <View style={{ flex: 1 }} />
+        <Pressable onPress={() => setPanel('search')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'search')}>
+          <Text style={{ fontSize: 20, color: colors.text }}>🔍</Text>
+        </Pressable>
         <Pressable onPress={() => setPanel('marks')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'myMarks')}>
           <Text style={{ fontSize: 22, color: colors.text }}>★</Text>
         </Pressable>
@@ -202,7 +207,15 @@ export function Reader() {
       {selected.length > 0 && <VerseActions book={s.book} chapter={s.chapter} selected={selected} verses={verses} version={current} onClear={() => setSelected([])} />}
       <MarksSheet visible={panel === 'marks'} onClose={() => setPanel(null)} />
       <VersionSheet visible={panel === 'versions'} onClose={() => setPanel(null)} />
-      <BookPicker visible={panel === 'books'} onClose={() => setPanel(null)} />
+      <BookPicker
+        visible={panel === 'books'}
+        onClose={() => setPanel(null)}
+        onSearch={(q) => {
+          setSearchQ(q);
+          setPanel('search');
+        }}
+      />
+      <SearchSheet visible={panel === 'search'} initialQuery={searchQ} onClose={() => setPanel(null)} />
       <SettingsSheet visible={panel === 'settings'} onClose={() => setPanel(null)} notifyDenied={notifyDenied} />
     </SafeAreaView>
   );

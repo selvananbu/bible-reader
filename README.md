@@ -57,7 +57,8 @@ BSB leaves out 16 verses that are missing from the earliest manuscripts (for exa
 ## Roadmap
 
 - **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse, and verse actions: tap verses to highlight (4 colours), bookmark, add a note, copy or share. "My marks" lists them all, with export and import as a JSON file.
-- **Next:** offline word search (the FTS5 index is already built), import of marks on mobile, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
+- **Search (done):** offline word search on web and mobile: all words must match from their start, "quoted phrases" match in order, filter by testament or book. A full-Bible search takes about 6 ms, so no index is needed. On the web, the version (about 1.3 MB compressed) downloads the first time you search.
+- **Next:** import of marks on mobile, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
 - **Phase 2:** cross-references (OpenBible.info, CC BY), Hebrew and Greek interlinear (STEPBible, CC BY 4.0), insight cards.
 
 ## Licence

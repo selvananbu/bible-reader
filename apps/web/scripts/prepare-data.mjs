@@ -18,6 +18,8 @@ fs.rmSync(out, { recursive: true, force: true });
 let files = 0;
 for (const v of manifest.versions) {
   const pack = JSON.parse(fs.readFileSync(path.join(dist, 'packs', `${v.id}.json`), 'utf8'));
+  fs.mkdirSync(path.join(out, v.id), { recursive: true });
+  fs.copyFileSync(path.join(dist, 'packs', `${v.id}.json`), path.join(out, v.id, 'all.json')); // whole version, for search
   for (const b of books) {
     const dir = path.join(out, v.id, b.osis.toLowerCase());
     fs.mkdirSync(dir, { recursive: true });

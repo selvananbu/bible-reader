@@ -44,14 +44,23 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const switchTo = (id: string) => {
     writePrefs({ lastVersion: versionId, compareWith: p.compareWith === id ? null : p.compareWith });
     const hash = anchor.current || topVerse();
-    router.push(book && chapter ? `/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}` : `/${id}/`);
+    if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
+    else if (location.pathname.includes('/search')) {
+      const q = new URLSearchParams(location.search).get('q') ?? '';
+      router.replace(`/search/?v=${id}&q=${encodeURIComponent(q)}`);
+    } else router.push(`/${id}/`);
     setOpen(null);
   };
   const go = (e: React.FormEvent) => {
     e.preventDefault();
-    const r = parseReference(query);
-    if (!r) return setBad(true);
+    const q = query.trim();
+    if (!q) return;
+    const r = parseReference(q);
     setQuery('');
+    if (!r) {
+      router.push(`/search/?v=${versionId}&q=${encodeURIComponent(q)}`);
+      return;
+    }
     router.push(`/${versionId}/${slug(r.book)}/${r.chapter}/#v${r.verse}`);
   };
 
@@ -60,7 +69,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     <div className="head" ref={header}>
       <nav className="bar" aria-label={t(lang, 'appName')}>
         <Link className="chip" href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
-          {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'chooseBook')}
+          {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'books')}
         </Link>
         <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
           {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev} ▾
@@ -76,8 +85,11 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           />
         </form>
         <span className="spacer" />
-        <Link className="chip" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
-        <button className="chip" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
+        <Link className="chip icon push" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        </Link>
+        <Link className="chip icon" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
+        <button className="chip icon" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>
       </nav>

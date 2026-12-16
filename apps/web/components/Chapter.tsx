@@ -3,7 +3,7 @@ import { bookName, t, toKey, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMarks } from '@/lib/marks';
-import { dataUrl, usePrefs } from '@/lib/prefs';
+import { dataUrl, usePrefs, writePrefs } from '@/lib/prefs';
 import { VerseActions } from './VerseActions';
 
 interface Props {
@@ -31,6 +31,7 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
   // Tap a verse to select it (tap again to deselect); Escape clears.
   const toggle = (n: number) => setSelected((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b)));
   useEffect(() => setSelected([]), [versionId, slug, chapter]);
+  useEffect(() => writePrefs({ currentVersion: versionId }), [versionId]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelected([]);
     window.addEventListener('keydown', onKey);

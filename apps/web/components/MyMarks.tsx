@@ -13,7 +13,7 @@ export function MyMarks({ versions }: { versions: VersionInfo[] }) {
   const p = usePrefs();
   const lang = p.uiLang;
   const marks = useMarks();
-  const version = versions.find((v) => v.id === p.lastVersion) ?? versions[0]!;
+  const version = versions.find((v) => v.id === (p.currentVersion ?? p.lastVersion)) ?? versions[0]!;
   const [filter, setFilter] = useState<Filter>('all');
   const [texts, setTexts] = useState<Record<string, string[]>>({});
   const [msg, setMsg] = useState<string | null>(null);
