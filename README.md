@@ -35,6 +35,19 @@ npm run web            # http://localhost:3000
 npm run mobile         # Expo: press i (iOS) or a (Android)
 ```
 
+### Try the mobile app on your phone
+
+**Expo Go (quickest, no build):** install Expo Go from the App Store or Play Store, then on your computer:
+
+```bash
+npm install && npm run content
+cd apps/mobile && npx expo start        # add --tunnel if phone and computer are on different networks
+```
+
+Scan the QR code: with the Camera app on iPhone, or from inside Expo Go on Android. The first load takes a minute because the Bible text is in the bundle.
+
+**Installable Android APK (to share with testers):** `cd apps/mobile && npx eas-cli@latest build -p android --profile preview`. Sign in with a free Expo account; the build runs in Expo's cloud and gives you a download link. iOS builds need an Apple Developer account.
+
 Production web build: `npm run build -w @bible/web` writes static files to `apps/web/out`.
 
 ## CI and hosting
