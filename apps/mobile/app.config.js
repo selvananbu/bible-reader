@@ -12,4 +12,9 @@ module.exports = ({ config }) => ({
     backgroundColor: '#FFFFFF',
   },
   experiments: { ...config.experiments, baseUrl: process.env.EXPO_BASE_URL || '' },
+  // CI sets the build number so each new APK installs over the last one.
+  android: {
+    ...config.android,
+    versionCode: Number(process.env.ANDROID_VERSION_CODE) || config.android?.versionCode || 1,
+  },
 });
