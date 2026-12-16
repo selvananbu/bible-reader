@@ -136,7 +136,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
         )}
         {single && (
           <button className="act" aria-expanded={peopleOpen} onClick={() => (setNoteOpen(false), setXrefsOpen(false), setOrigOpen(false), setPeopleOpen((o) => !o))}>
-            <span className="ico">👤</span>
+            <span className="ico">💡</span>
             <span className="lbl">{t(lang, 'insightsShort')}</span>
           </button>
         )}

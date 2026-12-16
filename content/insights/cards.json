@@ -1,0 +1,173 @@
+{
+  "_readme": "Hand-written 'Did you know?' cards: archaeology, customs, geography. Each card needs at least one source. status: 'draft' shows a 'Draft, not yet reviewed' badge; set it to 'reviewed' (and fill reviewedBy) once a person has checked the facts and sources. Optional 'ta' holds a Tamil title and body; without it, Tamil readers see the English text. refs use normal references such as 'Acts 18:12-17' or '2 Kings 20:20'.",
+  "cards": [
+    {
+      "id": "pilate-stone",
+      "category": "archaeology",
+      "title": "A stone with Pilate's name",
+      "body": "In 1961, Italian archaeologists digging in the Roman theatre at Caesarea Maritima found a limestone block that had been reused as a step. Its Latin inscription names \"[Pon]tius Pilatus\" as prefect of Judea. It is the only inscription from Pilate's own lifetime known to carry his name. The stone is now in the Israel Museum, Jerusalem.",
+      "refs": ["Luke 3:1", "Matthew 27:2"],
+      "sources": [
+        { "title": "Israel Museum: Latin dedicatory inscription mentioning Pontius Pilate", "url": "https://artsandculture.google.com/asset/latin-dedicatory-inscription-mentioning-pontius-pilate-the-procurator-of-judea-unknown/SgGV0ad7K8m3BQ" },
+        { "title": "Wikipedia: Pilate stone", "url": "https://en.wikipedia.org/wiki/Pilate_stone" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "caiaphas-ossuary",
+      "category": "archaeology",
+      "title": "The family tomb of Caiaphas?",
+      "body": "In November 1990, workers building a park in Jerusalem's Peace Forest broke into a first-century family tomb. One ornate bone box (an ossuary) is inscribed twice with \"Joseph son of Caiaphas\", the full name the historian Josephus gives for the high priest. Many scholars accept that this is his family; some doubt it. The box is in the Israel Museum.",
+      "refs": ["Matthew 26:57", "John 18:13", "John 18:24"],
+      "sources": [
+        { "title": "Biblical Archaeology Society: The Tomb of Caiaphas", "url": "https://library.biblicalarchaeology.org/sidebar/the-tomb-of-caiaphas/" },
+        { "title": "Wikipedia: Caiaphas ossuary", "url": "https://en.wikipedia.org/wiki/Caiaphas_ossuary" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "gallio-inscription",
+      "category": "archaeology",
+      "title": "Dating Paul by a letter in stone",
+      "body": "Pieces of a letter from Emperor Claudius, carved in stone at Delphi in Greece and published in 1905, name Gallio as proconsul of Achaia. The letter dates to AD 52, which puts Gallio's year in office at about AD 51–52. That makes Paul's hearing before Gallio one of the most firmly dated events in his life.",
+      "refs": ["Acts 18:12-17"],
+      "sources": [
+        { "title": "Wikipedia: Delphi (Gallio) Inscription", "url": "https://en.wikipedia.org/wiki/Delphi_Inscription" },
+        { "title": "Biblical Archaeology Society: Corinth and Ephesus, endnote 2", "url": "https://library.biblicalarchaeology.org/endnote/endnote-2-corinth-ephesus/" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ketef-hinnom",
+      "category": "archaeology",
+      "title": "The oldest Bible words ever found",
+      "body": "In 1979, archaeologist Gabriel Barkay found two tiny rolled-up silver amulets in a burial cave just outside Jerusalem's Old City. Unrolling them safely took three years. They carry a form of this priestly blessing and date to around 600 BC. That makes them the oldest known texts matching words in the Bible, centuries older than the Dead Sea Scrolls. They are in the Israel Museum.",
+      "refs": ["Numbers 6:24-26"],
+      "sources": [
+        { "title": "Israel Museum: \"Priestly Benediction\" on amulets", "url": "https://artsandculture.google.com/asset/priestly-benediction-on-amulets-unknown/WgGs7fls-QiYdw" },
+        { "title": "Wikipedia: Ketef Hinnom scrolls", "url": "https://en.wikipedia.org/wiki/Ketef_Hinnom_scrolls" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "tel-dan-stele",
+      "category": "archaeology",
+      "title": "\"The House of David\" in stone",
+      "body": "In 1993–94, Avraham Biran's team at Tel Dan in northern Israel found pieces of a broken basalt victory monument, most likely set up by King Hazael of Damascus in the 9th century BC. Its Aramaic text boasts of killing a king of Israel and a king of the \"House of David\". It is the earliest mention of David's royal line outside the Bible. Kings credits Jehu with these two deaths, while the stone credits its own king, a difference scholars still discuss.",
+      "refs": ["2 Kings 8:28-29", "2 Kings 9:24-27"],
+      "sources": [
+        { "title": "Biblical Archaeology Society: The Tel Dan Inscription", "url": "https://www.biblicalarchaeology.org/daily/biblical-artifacts/the-tel-dan-inscription-the-first-historical-evidence-of-the-king-david-bible-story/" },
+        { "title": "Wikipedia: Tel Dan stele", "url": "https://en.wikipedia.org/wiki/Tel_Dan_stele" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "mesha-stele",
+      "category": "archaeology",
+      "title": "King Mesha tells his side",
+      "body": "Found in 1868 at Dhiban (biblical Dibon) in Jordan, this black basalt stone records Mesha, king of Moab, throwing off Israel's rule around 840 BC. It names Omri, king of Israel, and Israel's God. It tells the same revolt as this chapter, but from Moab's side, giving the credit to the Moabite god Chemosh. The stone is in the Louvre, Paris.",
+      "refs": ["2 Kings 3:4-5"],
+      "sources": [
+        { "title": "World History Encyclopedia: Moabite Stone (Mesha Stele)", "url": "https://www.worldhistory.org/Moabite_Stone_%5BMesha_Stele%5D/" },
+        { "title": "Wikipedia: Mesha Stele", "url": "https://en.wikipedia.org/wiki/Mesha_Stele" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "siloam-inscription",
+      "category": "archaeology",
+      "title": "Hezekiah's tunnel, and the diggers' own words",
+      "body": "Hezekiah's water tunnel still runs about half a kilometre through the rock under the City of David, carrying water from the Gihon spring. In 1880, boys found a six-line Hebrew inscription carved near its southern end. It describes the moment two teams of diggers, cutting from opposite ends, heard each other's voices and broke through. Removed under Ottoman rule, it is now in the Istanbul Archaeology Museums.",
+      "refs": ["2 Kings 20:20", "2 Chronicles 32:30"],
+      "sources": [
+        { "title": "Bible Odyssey: The Siloam Inscription and Hezekiah's Tunnel", "url": "https://www.bibleodyssey.org/articles/the-siloam-inscription-and-hezekiahs-tunnel/" },
+        { "title": "Wikipedia: Siloam inscription", "url": "https://en.wikipedia.org/wiki/Siloam_inscription" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "pool-of-siloam",
+      "category": "archaeology",
+      "title": "The Pool of Siloam, found again",
+      "body": "In 2004, work on a sewer pipe in Jerusalem's City of David exposed old stone steps. Archaeologists Eli Shukron and Ronny Reich showed they belonged to a large stepped pool from Jesus' time: the Pool of Siloam. The pool shown to visitors before then dates only from the 4th century. Reich believes pilgrims used it for ritual bathing before going up to the Temple.",
+      "refs": ["John 9:7", "John 9:11"],
+      "sources": [
+        { "title": "Biblical Archaeology Society: The Siloam Pool where Jesus healed the blind man", "url": "https://www.biblicalarchaeology.org/daily/biblical-sites-places/biblical-archaeology-sites/the-siloam-pool-where-jesus-healed-the-blind-man/" },
+        { "title": "Wikipedia: Pool of Siloam", "url": "https://en.wikipedia.org/wiki/Pool_of_Siloam" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cyrus-cylinder",
+      "category": "history",
+      "title": "Cyrus sends the exiles home",
+      "body": "Found in Babylon in 1879, this clay cylinder records Cyrus of Persia taking Babylon in 539 BC and letting deported peoples and their gods return home. It does not mention the Jews by name, but it shows the policy behind the decree in Ezra 1. It is in the British Museum.",
+      "refs": ["Ezra 1:1-3", "2 Chronicles 36:22-23"],
+      "sources": [
+        { "title": "British Museum: The Cyrus Cylinder", "url": "https://www.britishmuseum.org/explore/highlights/articles/c/cyrus_cylinder_-_translation.aspx" },
+        { "title": "Biblical Archaeology Society: The Cyrus Cylinder", "url": "https://www.biblicalarchaeology.org/daily/ancient-cultures/the-cyrus-cylinder/" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sennacherib-prism",
+      "category": "archaeology",
+      "title": "Assyria's version: \"like a bird in a cage\"",
+      "body": "Sennacherib's royal annals, written on clay prisms such as the Taylor Prism in the British Museum, boast that he captured 46 of Judah's towns and shut Hezekiah up in Jerusalem \"like a bird in a cage\". He never claims to have taken Jerusalem itself. Carved panels from his palace at Nineveh show his siege of Lachish (2 Kings 18:14). They are also in the British Museum.",
+      "refs": ["2 Kings 18:13-14", "2 Kings 19:35-36"],
+      "sources": [
+        { "title": "The Met: Sennacherib and Jerusalem", "url": "https://www.metmuseum.org/exhibitions/listings/2014/assyria-to-iberia/blog/posts/sennacherib-and-jerusalem" },
+        { "title": "Wikipedia: Lachish reliefs", "url": "https://en.wikipedia.org/wiki/Lachish_relief" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "galilee-boat",
+      "category": "archaeology",
+      "title": "A fishing boat from Jesus' time",
+      "body": "During a drought in 1986, the falling Sea of Galilee revealed a wooden fishing boat in the mud near Kibbutz Ginosar. Dated to between the 1st century BC and the 1st century AD, it is about 8 metres long and shows many repairs. It shows the kind of boat the disciples fished from, though nothing links it to them personally. It is displayed at the Yigal Allon Centre in Ginosar.",
+      "refs": ["Luke 5:2-3", "Mark 4:37"],
+      "sources": [
+        { "title": "Israel Antiquities Authority: the Galilee boat", "url": "https://antiquities.org.il/site_Item_eng.aspx?id=133" },
+        { "title": "Wikipedia: Sea of Galilee Boat", "url": "https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "great-isaiah-scroll",
+      "category": "archaeology",
+      "title": "The Great Isaiah Scroll",
+      "body": "Found by Bedouin shepherds in 1946–47 in Qumran Cave 1 near the Dead Sea, the Great Isaiah Scroll holds all 66 chapters of Isaiah on about 7 metres of parchment. It was copied over 2,000 years ago, about 1,000 years before the oldest Hebrew copies of Isaiah known until then. It is kept in the Shrine of the Book at the Israel Museum, Jerusalem.",
+      "refs": ["Isaiah 1:1", "Luke 4:17"],
+      "sources": [
+        { "title": "Israel Museum: The Great Isaiah Scroll", "url": "https://artsandculture.google.com/asset/the-great-isaiah-scroll-ms-a-1qisa-1st-century-bce-unknown/egE3f_wDueWd4A" },
+        { "title": "Wikipedia: Isaiah Scroll", "url": "https://en.wikipedia.org/wiki/Isaiah_Scroll" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "dead-sea",
+      "category": "geography",
+      "title": "The salt sea, the lowest place on land",
+      "body": "The Bible's \"salt sea\" is today's Dead Sea. Its shore is the lowest dry land on Earth, about 430 metres below sea level and still falling year by year. Its water is around nine times saltier than the ocean, so fish cannot live in it. That is what makes Ezekiel's vision of its waters healed and full of fish so striking (Ezekiel 47:8–10).",
+      "refs": ["Genesis 14:3", "Ezekiel 47:8-10"],
+      "sources": [
+        { "title": "NASA: The Dead Sea", "url": "https://science.nasa.gov/photojournal/the-dead-sea" },
+        { "title": "Wikipedia: Dead Sea", "url": "https://en.wikipedia.org/wiki/Dead_Sea" }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "denarius",
+      "category": "customs",
+      "title": "A penny was a day's pay",
+      "body": "The KJV \"penny\" is the Roman silver denarius, the usual pay for one day's work in a field or vineyard. So in Revelation 6:6, \"a measure of wheat for a penny\" means a whole day's wages for a single day's bread: famine prices.",
+      "refs": ["Matthew 20:2", "Revelation 6:6"],
+      "sources": [
+        { "title": "ESV footnote on Matthew 20:2 (Biblia)", "url": "https://biblia.com/bible/esv/matthew/20/2" },
+        { "title": "Bible Hub: Strong's Greek 1220, dēnarion", "url": "https://biblehub.com/greek/1220.htm" }
+      ],
+      "status": "draft"
+    }
+  ]
+}

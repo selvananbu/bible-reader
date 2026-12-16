@@ -36,3 +36,31 @@ export function entitiesFor(index: InsightIndex | null | undefined, key: VerseKe
 
 /** OpenStreetMap link for a place's coordinates (opens in the browser or a maps app). */
 export const mapUrl = ([lat, lon]: [number, number]) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}`;
+
+/** Hand-written "Did you know?" cards (archaeology, customs, geography, history), each with sources. */
+export type CardCategory = 'archaeology' | 'customs' | 'geography' | 'history' | 'language';
+export interface FactCard {
+  id: string;
+  category: CardCategory;
+  title: string;
+  body: string;
+  refs: string[];
+  sources: { title: string; url: string }[];
+  /** 'draft' cards show a "not yet reviewed" badge until a person has checked them. */
+  status: 'draft' | 'reviewed';
+  reviewedBy?: string;
+  ta?: { title: string; body: string };
+}
+export interface CardData {
+  cards: FactCard[];
+  index: Record<string, number[]>;
+}
+
+/** Cards for a verse; Tamil readers get the Tamil text when a card has one. */
+export function cardsFor(data: CardData | null | undefined, key: VerseKey, lang: 'en' | 'ta' = 'en'): (FactCard & { shownTitle: string; shownBody: string })[] {
+  if (!data) return [];
+  return [...new Set(data.index[String(key)] ?? [])]
+    .map((i) => data.cards[i]!)
+    .filter(Boolean)
+    .map((c) => ({ ...c, shownTitle: lang === 'ta' && c.ta ? c.ta.title : c.title, shownBody: lang === 'ta' && c.ta ? c.ta.body : c.body }));
+}

@@ -1,5 +1,5 @@
 'use client';
-import type { CompactPack, Entity, InsightIndex, LexBucket, OriginalBook, XrefData } from '@bible/core';
+import type { CardData, CompactPack, Entity, InsightIndex, LexBucket, OriginalBook, XrefData } from '@bible/core';
 import { BASE, packUrl } from './prefs';
 
 // One download per file per visit; failed loads can be retried.
@@ -28,3 +28,4 @@ export const loadLexicon = (bucket: string) => load<LexBucket>(`${BASE}/data/ori
 /** People, places and groups (all of them, about 1.6 MB, 0.4 MB compressed) and one book's verse index. */
 export const loadEntities = () => load<Entity[]>(`${BASE}/data/insights/entities.json`);
 export const loadInsightIndex = (osisLower: string) => load<InsightIndex>(`${BASE}/data/insights/${osisLower}.json`);
+export const loadCards = () => load<CardData>(`${BASE}/data/insights/cards.json`);

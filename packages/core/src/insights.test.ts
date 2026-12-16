@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { entitiesFor, mapUrl, type Entity, type InsightIndex } from './index';
+import { cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
 
 const dir = path.resolve(__dirname, '../../../content/dist/insights');
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -39,5 +39,26 @@ describe.runIf(fs.existsSync(dir))('real STEPBible people and places', () => {
     const b = all.find((e) => e.n === 'Bethlehem' && e.k === 'place')!;
     expect(b.geo![0]).toBeCloseTo(31.7, 1);
     expect(b.geo![1]).toBeCloseTo(35.2, 1);
+  });
+});
+
+describe('fact cards', () => {
+  const data: CardData = {
+    cards: [{ id: 'a', category: 'customs', title: 'T', body: 'B', refs: ['Matthew 20:2'], sources: [{ title: 's', url: 'https://x' }], status: 'draft', ta: { title: 'தலைப்பு', body: 'உடல்' } }],
+    index: { '40020002': [0, 0] },
+  };
+  it('finds cards for a verse once, in the reader language when available', () => {
+    expect(cardsFor(data, 40020002).map((c) => c.shownTitle)).toEqual(['T']);
+    expect(cardsFor(data, 40020002, 'ta')[0]!.shownBody).toBe('உடல்');
+    expect(cardsFor(data, 1)).toEqual([]);
+  });
+});
+
+describe.runIf(fs.existsSync(path.join(dir, 'cards.json')))('real fact cards', () => {
+  it('every card has sources and lands on its verses', () => {
+    const data = read<CardData>('cards.json');
+    for (const c of data.cards) expect(c.sources.length).toBeGreaterThan(0);
+    expect(cardsFor(data, 44018012).map((c) => c.id)).toContain('gallio-inscription');
+    expect(cardsFor(data, 4006025).map((c) => c.id)).toContain('ketef-hinnom');
   });
 });

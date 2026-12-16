@@ -105,7 +105,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
         )}
         {single && <Btn colors={colors} icon="⇄" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
         {single && <Btn colors={colors} icon="א" label={t(lang, 'original')} onPress={() => setOrigKey(single)} />}
-        {single && <Btn colors={colors} icon="👤" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
+        {single && <Btn colors={colors} icon="💡" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
         {!single && <Btn colors={colors} icon="⧉" label={t(lang, 'copy')} onPress={copy} />}
         <Btn colors={colors} icon="↗" label={t(lang, 'share')} onPress={share} />
       </View>

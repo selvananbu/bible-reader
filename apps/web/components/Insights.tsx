@@ -1,20 +1,21 @@
 'use client';
 import {
-  bookName, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
-  type Entity, type Lang, type VerseKey, type VersionInfo,
+  bookName, cardsFor, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  type CardData, type Entity, type Lang, type VerseKey, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { loadEntities, loadInsightIndex } from '@/lib/packs';
+import { loadCards, loadEntities, loadInsightIndex } from '@/lib/packs';
 import { slugOf } from '@/lib/slug';
 
 const ICON = { person: '👤', place: '📍', group: '👥' } as const;
 
-/** People, places and groups named in a verse, with family links, region, map and where else they appear. */
+/** Insights for a verse: reviewed-by-hand fact cards first, then the people, places and groups it names. */
 export function Insights({ verseKey, version, lang, onClose }: { verseKey: VerseKey; version: VersionInfo; lang: Lang; onClose: () => void }) {
   const ref = fromKey(verseKey);
   const [all, setAll] = useState<Entity[] | null>(null);
   const [items, setItems] = useState<{ id: number; e: Entity }[] | null>(null);
+  const [cards, setCards] = useState<CardData | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<number | null>(null); // expanded entity (also reached through family links)
 
@@ -35,6 +36,11 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
       live = false;
     };
   }, [verseKey, ref.book]);
+
+  useEffect(() => {
+    loadCards().then(setCards, () => setCards({ cards: [], index: {} }));
+  }, []);
+  const facts = cardsFor(cards, verseKey, lang);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -59,7 +65,34 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
       </div>
       {failed && <p role="alert">{t(lang, 'originalOffline')}</p>}
       {!items && !failed && <p className="hint" aria-busy>…</p>}
-      {items && items.length === 0 && <p className="hint">{t(lang, 'noInsights')}</p>}
+      {facts.length > 0 && (
+        <section className="facts" aria-label={t(lang, 'didYouKnow')}>
+          <h3 className="sec-title">💡 {t(lang, 'didYouKnow')}</h3>
+          {facts.map((c) => (
+            <article key={c.id} className="fact">
+              <div className="fact-meta">
+                <span className="fact-cat">{t(lang, `cat_${c.category}`)}</span>
+                {c.status === 'draft' && <span className="fact-draft">{t(lang, 'draftCard')}</span>}
+              </div>
+              <h4 lang={c.shownTitle === c.title ? 'en' : undefined}>{c.shownTitle}</h4>
+              <p lang={c.shownBody === c.body ? 'en' : undefined}>{c.shownBody}</p>
+              {lang === 'ta' && !c.ta && <p className="hint">{t(lang, 'englishOnly')}</p>}
+              <details>
+                <summary>{t(lang, 'sourcesLabel')}</summary>
+                <ul>
+                  {c.sources.map((s) => (
+                    <li key={s.url}>
+                      <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </article>
+          ))}
+        </section>
+      )}
+      {items && items.length === 0 && facts.length === 0 && <p className="hint">{t(lang, 'noInsights')}</p>}
+      {items && items.length > 0 && facts.length > 0 && <h3 className="sec-title">👤 {t(lang, 'peoplePlaces')}</h3>}
       <ul className="ent-list">
         {[...extra, ...(items ?? [])].map(({ id, e }) => {
           const expanded = open === id;

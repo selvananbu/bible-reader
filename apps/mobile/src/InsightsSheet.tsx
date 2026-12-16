@@ -1,21 +1,23 @@
 import {
-  BOOKS, bookName, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
-  type Entity, type VerseKey,
+  BOOKS, bookName, cardsFor, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  type CardData, type Entity, type VerseKey,
 } from '@bible/core';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { loadEntities, loadInsightIndex } from './remote';
+import { loadCards, loadEntities, loadInsightIndex } from './remote';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
 const ICON = { person: '👤', place: '📍', group: '👥' } as const;
 
-/** People, places and groups named in a verse (STEPBible TIPNR), with family links, region and map. */
+/** Insights for a verse: hand-written fact cards with sources, then the people and places it names (STEPBible TIPNR). */
 export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKey | null; onClose: () => void; onOpen: () => void }) {
   const { s, colors, set } = useSettings();
   const lang = s.uiLang;
   const [data, setData] = useState<{ key: VerseKey; all: Entity[]; items: { id: number; e: Entity }[] } | null>(null);
+  const [cards, setCards] = useState<CardData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [showSources, setShowSources] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
 
   const [forKey, setForKey] = useState(verseKey);
@@ -42,6 +44,11 @@ export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKe
     };
   }, [verseKey]);
 
+  useEffect(() => {
+    loadCards().then(setCards, () => setCards({ cards: [], index: {} }));
+  }, []);
+  const facts = verseKey ? cardsFor(cards, verseKey, lang) : [];
+
   const ready = data && data.key === verseKey ? data : null;
   const extra = ready && open !== null && !ready.items.some((x) => x.id === open) ? [{ id: open, e: ready.all[open]! }] : [];
 
@@ -49,7 +56,34 @@ export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKe
     <Sheet visible={verseKey !== null} title={verseKey ? `${t(lang, 'insights')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
       {!ready && !failed && <ActivityIndicator style={{ marginVertical: 16 }} color={colors.accent} />}
       {failed && <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'originalOffline')}</Text>}
-      {ready && ready.items.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noInsights')}</Text>}
+      {facts.length > 0 && <Text style={[styles.secTitle, { color: colors.muted }]}>💡 {t(lang, 'didYouKnow')}</Text>}
+      {facts.map((c) => (
+        <View key={c.id} style={[styles.fact, { borderColor: colors.border, borderLeftColor: colors.accent, backgroundColor: colors.surface }]}>
+          <View style={styles.badges}>
+            <Text style={[styles.badge, { color: colors.accent, backgroundColor: colors.chipBg }]}>{t(lang, `cat_${c.category}`)}</Text>
+            {c.status === 'draft' && <Text style={[styles.badge, { color: colors.text, backgroundColor: 'rgba(224,168,0,0.25)' }]}>{t(lang, 'draftCard')}</Text>}
+          </View>
+          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700', marginBottom: 6 }}>{c.shownTitle}</Text>
+          <Text style={{ color: colors.text, fontSize: 16, lineHeight: 25 }}>{c.shownBody}</Text>
+          {lang === 'ta' && !c.ta && <Text style={{ color: colors.muted, fontSize: 14, marginTop: 6 }}>{t(lang, 'englishOnly')}</Text>}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showSources === c.id }}
+            onPress={() => setShowSources(showSources === c.id ? null : c.id)}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{showSources === c.id ? '▾' : '▸'} {t(lang, 'sourcesLabel')}</Text>
+          </Pressable>
+          {showSources === c.id &&
+            c.sources.map((src) => (
+              <Text key={src.url} accessibilityRole="link" onPress={() => Linking.openURL(src.url)} style={{ color: colors.accent, fontSize: 14, paddingVertical: 6, textDecorationLine: 'underline' }}>
+                {src.title}
+              </Text>
+            ))}
+        </View>
+      ))}
+      {ready && ready.items.length > 0 && facts.length > 0 && <Text style={[styles.secTitle, { color: colors.muted }]}>👤 {t(lang, 'peoplePlaces')}</Text>}
+      {ready && ready.items.length === 0 && facts.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noInsights')}</Text>}
       {ready &&
         [...extra, ...ready.items].map(({ id, e }) => {
           const expanded = open === id;
@@ -123,6 +157,10 @@ export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKe
 }
 
 const styles = StyleSheet.create({
+  secTitle: { fontSize: 15, fontWeight: '700', marginTop: 4, marginBottom: 8 },
+  fact: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 12, padding: 14, marginBottom: 10 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 6 },
+  badge: { fontSize: 12, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, overflow: 'hidden' },
   card: { borderWidth: 1, borderRadius: 12, overflow: 'hidden', marginBottom: 8 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 12, paddingVertical: 10 },
   ico: { fontSize: 22, width: 32, textAlign: 'center' },

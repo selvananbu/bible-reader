@@ -62,6 +62,24 @@ def display_name(raw: str) -> str:
     return n[0].upper() + n[1:]
 
 
+def tidy_label(name: str, label: str) -> tuple[str, str]:
+    """Place labels look like 'Siloam= in Jerusalem (Jerusalem@Gen.14.18-Rev=H3389)'. Use the English name before '='
+    (the Pool of Siloam is filed under its Hebrew form 'Shelah') and drop the raw cross-reference ids."""
+    label = re.sub(r"\s*\([^()]*@[^()]*\)", "", label).strip()
+    m = re.match(r"^\s*([^=()]+?)\s*=\s*(.*)$", label)
+    if m:
+        alt, label = m.group(1).strip(), m.group(2).strip()
+        core = lambda x: set(x.lower().split()) - {"of", "the"}  # noqa: E731
+        if core(alt) and core(alt) == core(name):
+            name = alt
+        elif alt.lower() != name.lower():
+            name = f"{alt} ({name})"
+    words, lab = set(name.lower().split()), label.lower().split()
+    if lab and words <= set(lab) and len(lab) <= len(words) + 2:
+        name, label = label, ""  # 'Valley Achor' + 'Valley of Achor' -> 'Valley of Achor'
+    return name, label
+
+
 def clean(s: str) -> str:
     s = re.sub(r"<[^>]+>", "", s or "")
     return unicodedata.normalize("NFC", re.sub(r"\s+", " ", s)).strip()
@@ -119,7 +137,8 @@ def main() -> int:
     for i, r in enumerate(records):
         c = r["cols"] + [""] * 10
         kind = KIND[r["section"]]
-        e: dict = {"k": kind, "n": display_name(r["id"].split("@")[0].split("|")[-1]), "d": clean(c[1]), "b": r["brief"], "s": r["short"]}
+        name, label = tidy_label(display_name(r["id"].split("@")[0].split("|")[-1]), clean(c[1]))
+        e: dict = {"k": kind, "n": name, "d": label, "b": r["brief"], "s": r["short"]}
         if kind == "person":
             parents = (c[2] or "").split("+")
             fam = {"father": resolve(parents[0]), "mother": resolve(parents[1] if len(parents) > 1 else ""),
