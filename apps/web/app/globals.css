@@ -157,3 +157,21 @@ mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; 
 .app-preview { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 24px; border: 1.5px solid var(--accent); border-radius: 16px; text-decoration: none; color: var(--text); background: var(--chip); }
 .app-preview strong { display: block; font-size: 17px; }
 .app-preview small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+/* Original text */
+.words { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.word { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.word[aria-pressed='true'] { border-color: var(--accent); background: var(--chip); }
+.w-orig { font-size: 24px; line-height: 1.3; font-family: 'SBL Hebrew', 'Ezra SIL', 'Noto Serif Hebrew', 'Times New Roman', serif; }
+.greek .w-orig { font-size: 21px; font-family: 'SBL Greek', 'Gentium Plus', 'Noto Serif', 'Times New Roman', serif; }
+.w-tr { font-size: 13px; color: var(--muted); font-style: italic; }
+.w-gl { font-size: 13px; color: var(--text); max-width: 120px; text-align: center; }
+.lex { border-top: 1px solid var(--border); padding-top: 10px; margin-bottom: 8px; }
+.lex-head { margin: 0; }
+.lex-lemma { font-size: 26px; font-family: 'SBL Hebrew', 'Noto Serif Hebrew', 'Times New Roman', serif; }
+.lex-meta { margin: 4px 0; font-size: 14px; color: var(--muted); }
+.lex-def { margin: 6px 0 0; white-space: pre-wrap; line-height: 1.5; font-size: 15px; }
+@media (max-width: 560px) {
+  .actions-btns { grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; }
+  .actions-btns .act { font-size: 12px; padding: 4px 2px; }
+}

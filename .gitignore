@@ -10,3 +10,6 @@ apps/mobile/assets/content/
 content/dist/
 *.log
 .DS_Store
+
+# STEPBible sources are downloaded at build time (tools/pipeline/fetch_stepbible.sh)
+content/sources/original/

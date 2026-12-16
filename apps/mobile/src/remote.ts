@@ -1,0 +1,54 @@
+import type { LexBucket, OriginalBook } from '@bible/core';
+import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
+
+/**
+ * Large study data (Hebrew/Greek words and lexicon) is not bundled in the app: it is downloaded from the
+ * website's static data the first time it's needed, then kept on the device so it works offline after that.
+ */
+const SITE_DATA = 'https://selvananbu.github.io/bible-reader/data';
+/** On the web preview (served at <site>/app/), use the same site's data; native apps use the public site. */
+export const DATA_BASE =
+  Platform.OS === 'web' && typeof window !== 'undefined' && /\/app(\/|$)/.test(window.location.pathname)
+    ? `${window.location.origin}${window.location.pathname.replace(/\/app(\/.*)?$/, '')}/data`
+    : SITE_DATA;
+
+const memory = new Map<string, Promise<unknown>>();
+const cacheDir = Platform.OS === 'web' ? null : new Directory(Paths.cache, 'bible-data');
+
+async function fromDiskOrNetwork<T>(path: string): Promise<T> {
+  const file = cacheDir ? new File(cacheDir, path.replace(/\//g, '__')) : null;
+  if (file?.exists) {
+    try {
+      return JSON.parse(await file.text()) as T;
+    } catch {
+      file.delete(); // corrupt cache: fetch again
+    }
+  }
+  const res = await fetch(`${DATA_BASE}/${path}`);
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  const text = await res.text();
+  const data = JSON.parse(text) as T;
+  if (file && cacheDir) {
+    try {
+      if (!cacheDir.exists) cacheDir.create({ intermediates: true, idempotent: true });
+      await file.write(text);
+    } catch {
+      // caching is best-effort
+    }
+  }
+  return data;
+}
+
+function load<T>(path: string): Promise<T> {
+  let p = memory.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = fromDiskOrNetwork<T>(path);
+    p.catch(() => memory.delete(path));
+    memory.set(path, p);
+  }
+  return p;
+}
+
+export const loadOriginal = (osisLower: string) => load<OriginalBook>(`original/${osisLower}.json`);
+export const loadLexicon = (bucket: string) => load<LexBucket>(`original/lex/${bucket}.json`);

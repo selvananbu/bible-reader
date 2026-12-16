@@ -32,4 +32,6 @@ for (const v of manifest.versions) {
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest));
 // Cross-references, one file per book, fetched when a reader opens them.
 fs.cpSync(path.join(dist, 'xrefs'), path.join(out, 'xrefs'), { recursive: true });
+// Hebrew and Greek word by word plus lexicon (STEPBible, CC BY 4.0), fetched per book on demand by web and mobile.
+fs.cpSync(path.join(dist, 'original'), path.join(out, 'original'), { recursive: true });
 console.log(`prepared ${files} chapter files for ${manifest.versions.length} versions`);
