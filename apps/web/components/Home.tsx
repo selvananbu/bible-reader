@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
-import { BASE, dataUrl, usePrefs, writePrefs } from '@/lib/prefs';
+import { BASE, dataUrl, usePrefs } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
 
 const openPanel = (which: 'versions' | 'settings') => window.dispatchEvent(new CustomEvent('bible:open', { detail: which }));
@@ -123,27 +123,8 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
 }
 
 function StartCard({ lang, versionId }: { lang: Lang; versionId: string }) {
-  const p = usePrefs();
-  const sizes: [number, string][] = [[17, 'A'], [20, 'A'], [24, 'A']];
   return (
     <>
-      <section className="card" aria-labelledby="comfy">
-        <h2 id="comfy" className="card-title">{t(lang, 'makeComfortable')}</h2>
-        <p className="eyebrow">{t(lang, 'uiLanguage')}</p>
-        <div className="seg" role="radiogroup" aria-label={t(lang, 'uiLanguage')}>
-          <button role="radio" aria-checked={lang === 'en'} onClick={() => writePrefs({ uiLang: 'en' })}>English</button>
-          <button role="radio" aria-checked={lang === 'ta'} onClick={() => writePrefs({ uiLang: 'ta' })} lang="ta">தமிழ்</button>
-        </div>
-        <p className="eyebrow">{t(lang, 'textSize')}</p>
-        <div className="seg" role="radiogroup" aria-label={t(lang, 'textSize')}>
-          {sizes.map(([px, label], i) => (
-            <button key={px} role="radio" aria-checked={p.textSize === px} onClick={() => writePrefs({ textSize: px })} style={{ fontSize: 15 + i * 4 }}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="sample" style={{ fontSize: p.textSize }}>In the beginning was the Word</p>
-      </section>
       <section className="card continue" aria-labelledby="start">
         <p className="eyebrow" id="start">{t(lang, 'startReading')}</p>
         <p style={{ margin: '0 0 12px' }}>{t(lang, 'startBody')}</p>

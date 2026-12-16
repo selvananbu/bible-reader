@@ -1,6 +1,6 @@
 import {
   bookName, dailyVerseKey, formatShare, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
-  type Lang, type SectionKey,
+  type SectionKey,
 } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -128,14 +128,6 @@ export function Home() {
           </Card>
         ) : (
           <>
-            <Card colors={colors}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>{t(lang, 'makeComfortable')}</Text>
-              <Text style={[styles.eyebrow, { color: colors.muted }]}>{t(lang, 'uiLanguage')}</Text>
-              <Segmented colors={colors} options={[['en', 'English'], ['ta', 'தமிழ்']]} value={lang} onChange={(v) => set({ uiLang: v as Lang })} />
-              <Text style={[styles.eyebrow, { color: colors.muted, marginTop: 12 }]}>{t(lang, 'textSize')}</Text>
-              <Segmented colors={colors} options={[['17', 'A'], ['20', 'A'], ['24', 'A']]} sizes={[15, 19, 23]} value={String(s.textSize)} onChange={(v) => set({ textSize: Number(v) })} />
-              <Text style={{ color: colors.text, fontSize: s.textSize, textAlign: 'center', marginTop: 8 }}>In the beginning was the Word</Text>
-            </Card>
             <Card colors={colors} accent>
               <Text style={[styles.eyebrow, { color: colors.muted }]}>{t(lang, 'startReading')}</Text>
               <Text style={{ color: colors.text, fontSize: 17, marginBottom: 12 }}>{t(lang, 'startBody')}</Text>
@@ -293,22 +285,6 @@ function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon
     </Pressable>
   );
 }
-function Segmented(props: { colors: Palette; options: [string, string][]; value: string; onChange: (v: string) => void; sizes?: number[] }) {
-  const { colors, options, value, onChange, sizes } = props;
-  return (
-    <View style={[styles.seg, { borderColor: colors.border, backgroundColor: colors.bg }]} accessibilityRole="radiogroup">
-      {options.map(([v, label], i) => {
-        const on = v === value;
-        return (
-          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} style={[styles.segBtn, on && { backgroundColor: colors.accent }]}>
-            <Text style={{ color: on ? '#FFFFFF' : colors.text, fontWeight: '700', fontSize: sizes?.[i] ?? 17 }}>{label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
@@ -342,7 +318,5 @@ const styles = StyleSheet.create({
   mark: { borderWidth: 1, borderLeftWidth: 5, borderRadius: 12, padding: 12, gap: 4 },
   tools: { borderRadius: 16, overflow: 'hidden', gap: StyleSheet.hairlineWidth },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingHorizontal: 16, paddingVertical: 10 },
-  seg: { flexDirection: 'row', borderWidth: 1.5, borderRadius: 14, padding: 4, gap: 4 },
-  segBtn: { flex: 1, minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 20, alignItems: 'center', marginTop: 8 },
 });

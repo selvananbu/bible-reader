@@ -218,10 +218,6 @@ main.home { max-width: 1120px; padding-top: 0; }
 @media (min-width: 1024px) { .continue .btn-primary { width: auto; } }
 .btn-secondary { width: 100%; margin-top: 10px; border: 1.5px solid var(--border); color: var(--text); background: var(--bg); }
 .btn-ghost { flex: 1; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; }
-.seg { display: flex; border: 1.5px solid var(--border); border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 14px; background: var(--bg); }
-.seg button { flex: 1; min-height: 48px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; font-size: 17px; }
-.seg button[aria-checked='true'] { background: var(--accent); color: #fff; }
-.sample { margin: 4px 0 0; text-align: center; }
 
 .card.daily { background: var(--chip); }
 .votd-text { font-size: calc(var(--fs) * 1.0); line-height: 1.6; margin: 4px 0 8px; }
