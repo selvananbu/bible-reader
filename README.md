@@ -48,15 +48,30 @@ cd apps/mobile && npx expo start        # add --tunnel if phone and computer are
 
 Scan the QR code: with the Camera app on iPhone, or from inside Expo Go on Android. The first load takes a minute because the Bible text is in the bundle.
 
-**Installable Android app (no computer needed):** every push that changes the app runs `.github/workflows/android.yml`, which builds an APK on GitHub (about 8 minutes) and publishes it as the **[android-latest release](https://github.com/selvananbu/bible-reader/releases/tag/android-latest)**. Open that page on an Android phone, download the `.apk` and open it; Android asks once to allow installs from your browser. Builds are signed with a development key, for testing only, and each one installs over the last.
+**Installable Android app (no computer needed):** running the **Android APK** workflow by hand builds an APK on GitHub (about 8 minutes) and publishes it as the **[android-latest release](https://github.com/selvananbu/bible-reader/releases/tag/android-latest)**. Open that page on an Android phone, download the `.apk` and open it; Android asks once to allow installs from your browser. Builds are signed with a development key, for testing only, and each one installs over the last.
 
 **Through Expo instead:** `cd apps/mobile && npx eas-cli@latest build -p android --profile preview`. Sign in with a free Expo account; the build runs in Expo's cloud and gives you a download link. iOS builds need an Apple Developer account.
 
 Production web build: `npm run build -w @bible/web` writes static files to `apps/web/out`.
 
+## Reviewing locally
+
+```bash
+git pull
+npm install && npm run content
+npm run web                              # website at http://localhost:3000
+cd apps/mobile && npx expo start         # mobile app in Expo Go (same Wi-Fi), or press w for web
+```
+
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every push and pull request: install, core tests, content pipeline, mobile type-check, web build. On `main` it deploys the web app to GitHub Pages. Enable it once in the repo: Settings → Pages → Source: GitHub Actions.
+Pushes only run checks; nothing is published automatically. To publish when development is done, open the repo's **Actions** tab, then:
+- **CI and web deploy → Run workflow** (on `main`) publishes the website and the mobile web preview to GitHub Pages.
+- **Android APK → Run workflow** builds the installable APK and updates the `android-latest` release.
+
+
+
+`.github/workflows/ci.yml` runs on every push and pull request: install, core tests, content pipeline, mobile type-check and lint, web build.
 
 ## Versions and licences
 

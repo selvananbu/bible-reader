@@ -1,9 +1,11 @@
 name: CI and web deploy
 
+# Every push and pull request runs the checks. Publishing the website is manual:
+# Actions → "CI and web deploy" → Run workflow (on main).
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,18 +42,19 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
       - name: Build mobile app preview for the web (served at /app/)
+        if: github.event_name == 'workflow_dispatch'
         working-directory: apps/mobile
         run: npx expo export --platform web --output-dir ../web/out/app
         env:
           EXPO_OFFLINE: 1
           EXPO_BASE_URL: /${{ github.event.repository.name }}/app
-      - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/out
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     environment:

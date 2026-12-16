@@ -2,15 +2,9 @@ name: Android APK
 
 # Builds an installable Android app (APK) in the cloud and publishes it as the
 # "android-latest" GitHub Release, so it can be downloaded and installed from a phone.
+# Manual only: Actions → "Android APK" → Run workflow (on main).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - apps/mobile/**
-      - packages/core/**
-      - content/**
-      - .github/workflows/android.yml
 
 permissions:
   contents: write
@@ -55,6 +49,17 @@ jobs:
           EXPO_OFFLINE: 1
           CI: 1
           ANDROID_VERSION_CODE: ${{ github.run_number }}
+
+      - name: Install the Android NDK first (retries a flaky download)
+        run: |
+          ndk=$(grep -oE '^ndkVersion *= *"[0-9.]+"' node_modules/react-native/gradle/libs.versions.toml | grep -oE '[0-9][0-9.]+' || true)
+          echo "NDK $ndk"
+          [ -z "$ndk" ] && exit 0
+          for i in 1 2 3; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" >/dev/null && exit 0
+            echo "NDK install attempt $i failed; retrying"; rm -rf "$ANDROID_HOME/ndk/$ndk"; sleep 10
+          done
+          exit 1
 
       - name: Build release APK (arm64, signed with the debug key for sideloading)
         working-directory: apps/mobile/android
