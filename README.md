@@ -14,6 +14,10 @@ There is no backend server. Bible text ships as static packs, built into the mob
 | `tools/pipeline` | Python: source texts → aligned packs (SQLite with FTS5 search, plus compact JSON) and `manifest.json` with licence and attribution. Fails CI on misaligned verses. |
 | `content/` | Version catalogue (`versions.json`) and source texts. |
 
+### Verse actions and marks
+
+Tap one or more verses to select them. The action bar offers highlight, bookmark, note (one verse), copy and share. Shared text has the reference, the verse text, the version, and the publisher's notice for licensed versions; on the web it also has a link to the verse. Marks are keyed by verse key, so a highlight made in KJV also shows in BSB and, later, Tamil. They are stored only on the device (`localStorage` on the web, AsyncStorage on mobile). Move them between devices with Export and Import on the My marks screen.
+
 ### Notifications without a server
 
 The verse of the day is picked on the device from the date (`dailyVerseKey`), so the phone and the web show the same verse. The mobile app schedules **local** notifications for a rolling 30-day window, because iOS keeps at most 64 pending local notifications. It tops the window up each time the app opens. No push tokens and no sender. The web app shows the verse on the home page and does not send notifications.
@@ -52,8 +56,8 @@ BSB leaves out 16 verses that are missing from the earliest manuscripts (for exa
 
 ## Roadmap
 
-- **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse.
-- **Next:** offline word search (the FTS5 index is already built), bookmarks, highlights and notes stored on the device, share verse, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
+- **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse, and verse actions: tap verses to highlight (4 colours), bookmark, add a note, copy or share. "My marks" lists them all, with export and import as a JSON file.
+- **Next:** offline word search (the FTS5 index is already built), import of marks on mobile, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
 - **Phase 2:** cross-references (OpenBible.info, CC BY), Hebrew and Greek interlinear (STEPBible, CC BY 4.0), insight cards.
 
 ## Licence

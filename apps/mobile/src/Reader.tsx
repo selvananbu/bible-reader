@@ -1,4 +1,4 @@
-import { bookName, chapterCount, t } from '@bible/core';
+import { bookName, chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -9,8 +9,12 @@ import { SettingsSheet } from './SettingsSheet';
 import { useSettings } from './settings';
 import { VersionSheet } from './VersionSheet';
 import { onVerseTapped, scheduleDailyVerses } from './notifications';
+import { highlightBg, useMarks } from './marks';
+import type { Palette } from './theme';
+import { MarksSheet } from './MarksSheet';
+import { VerseActions } from './VerseActions';
 
-type Panel = 'versions' | 'books' | 'settings' | null;
+type Panel = 'versions' | 'books' | 'settings' | 'marks' | null;
 
 export function Reader() {
   const { s, set, switchVersion, colors, scheme, ready } = useSettings();
@@ -19,6 +23,9 @@ export function Reader() {
   const [verses, setVerses] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[] | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const { marks } = useMarks();
+  const toggleVerse = (n: number) => setSelected((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b)));
   const list = useRef<FlatList<number>>(null);
   const topVerse = useRef(s.verse); // verse at the top of the screen, kept across version switches
   const versions = store.versions();
@@ -34,16 +41,17 @@ export function Reader() {
       .catch(() => {});
   }, [ready, s.dailyVerse, s.notifyHour, s.version, s.uiLang]);
 
-  useEffect(() => onVerseTapped((target) => set(target)), []);
+  useEffect(() => onVerseTapped((target) => set(target)), [set]);
 
   // When the reference changes from outside (picker, notification), jump to its verse.
   useEffect(() => {
     topVerse.current = s.verse;
   }, [s.book, s.chapter, s.verse]);
 
+  const otherId = other?.id;
   useEffect(() => {
     let live = true;
-    Promise.all([store.chapter(current.id, s.book, s.chapter), other ? store.chapter(other.id, s.book, s.chapter) : Promise.resolve(null)]).then(([a, b]) => {
+    Promise.all([store.chapter(current.id, s.book, s.chapter), otherId ? store.chapter(otherId, s.book, s.chapter) : Promise.resolve(null)]).then(([a, b]) => {
       if (!live) return;
       setVerses(a);
       setCompare(b);
@@ -51,7 +59,15 @@ export function Reader() {
     return () => {
       live = false;
     };
-  }, [current.id, other?.id, s.book, s.chapter]);
+  }, [current.id, otherId, s.book, s.chapter]);
+
+  // Clear the selection when the chapter or version changes (reset during render, as React recommends).
+  const chapterId = `${current.id}:${s.book}:${s.chapter}`;
+  const [selFor, setSelFor] = useState(chapterId);
+  if (selFor !== chapterId) {
+    setSelFor(chapterId);
+    setSelected([]);
+  }
 
   // After the chapter's verses render, bring the remembered verse to the top (FR-5: same verse after a switch).
   useEffect(() => {
@@ -61,10 +77,10 @@ export function Reader() {
     return () => clearTimeout(id);
   }, [verses, compare]);
 
-  const onViewable = useRef(({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
     const first = viewableItems.find((v) => v.isViewable);
     if (first?.item) topVerse.current = first.item;
-  }).current;
+  }, []);
 
   const step = (dir: 1 | -1) => {
     let book = s.book;
@@ -95,11 +111,28 @@ export function Reader() {
         ) : (
           <Text style={{ color: colors.muted, fontSize: s.textSize * 0.8, fontStyle: 'italic' }}>—</Text>
         );
+      const mark = marks[toKey({ book: s.book, chapter: s.chapter, verse: n })];
+      const isSel = selected.includes(n);
       return (
-        <View style={[styles.verse, sideBySide && styles.verseRow]} accessible accessibilityLabel={`${n}. ${text ?? ''}`}>
-          <Text style={[styles.no, { color: colors.verseNo, fontSize: s.textSize * 0.7 }]}>{n}</Text>
+        <Pressable
+          onPress={() => toggleVerse(n)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isSel }}
+          accessibilityLabel={`${n}. ${text ?? ''}`}
+          style={[
+            styles.verse,
+            sideBySide && styles.verseRow,
+            mark?.highlight && { backgroundColor: highlightBg(mark.highlight, scheme) },
+            isSel && { backgroundColor: mark?.highlight ? highlightBg(mark.highlight, scheme) : colors.chipBg, borderBottomColor: colors.accent, borderBottomWidth: 2 },
+          ]}
+        >
+          <Text style={[styles.no, { color: colors.verseNo, fontSize: s.textSize * 0.7 }]}>
+            {n}
+            {mark?.bookmark ? <Text style={{ color: '#C98A00' }}> ★</Text> : null}
+          </Text>
           <View style={{ flex: 1 }}>
             {body(text)}
+            {!!mark?.note && <Text style={{ color: colors.muted, fontStyle: 'italic', fontSize: s.textSize * 0.75, marginTop: 4 }}>✎ {mark.note}</Text>}
             {other && !sideBySide && (
               <View style={[styles.altStack, { borderLeftColor: colors.border }]}>
                 <Text style={[styles.altLabel, { color: colors.muted }]}>{other.abbrev}</Text>
@@ -108,32 +141,29 @@ export function Reader() {
             )}
           </View>
           {other && sideBySide && <View style={styles.altSide}>{body(alt ?? undefined)}</View>}
-        </View>
+        </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, other, sideBySide],
+    [verses, compare, colors, s.textSize, other, sideBySide, marks, selected, scheme, s.book, s.chapter],
   );
 
-  const Chip = ({ label, onPress, onLongPress, a11y }: { label: string; onPress: () => void; onLongPress?: () => void; a11y: string }) => (
-    <Pressable onPress={onPress} onLongPress={onLongPress} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={a11y}>
-      <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]} edges={['top', 'left', 'right']}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <Chip label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => setPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
+        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => setPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
         <Chip
+          colors={colors}
           label={other ? `${current.abbrev} + ${other.abbrev} ▾` : `${current.abbrev} ▾`}
           onPress={() => setPanel('versions')}
           onLongPress={toggleLast}
           a11y={t(s.uiLang, 'versions')}
         />
         <View style={{ flex: 1 }} />
+        <Pressable onPress={() => setPanel('marks')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'myMarks')}>
+          <Text style={{ fontSize: 22, color: colors.text }}>★</Text>
+        </Pressable>
         <Pressable onPress={() => setPanel('settings')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
           <Text style={{ fontSize: 22, color: colors.text }}>Aa</Text>
         </Pressable>
@@ -156,7 +186,7 @@ export function Reader() {
             </View>
           ) : undefined
         }
-        contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760 }]}
+        contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: selected.length ? 200 : 16 }]}
         ListFooterComponent={
           <View style={styles.nav}>
             <Pressable onPress={() => step(-1)} style={[styles.navBtn, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'previous')}>
@@ -169,10 +199,22 @@ export function Reader() {
         }
       />
 
+      {selected.length > 0 && <VerseActions book={s.book} chapter={s.chapter} selected={selected} verses={verses} version={current} onClear={() => setSelected([])} />}
+      <MarksSheet visible={panel === 'marks'} onClose={() => setPanel(null)} />
       <VersionSheet visible={panel === 'versions'} onClose={() => setPanel(null)} />
       <BookPicker visible={panel === 'books'} onClose={() => setPanel(null)} />
       <SettingsSheet visible={panel === 'settings'} onClose={() => setPanel(null)} notifyDenied={notifyDenied} />
     </SafeAreaView>
+  );
+}
+
+function Chip({ label, onPress, onLongPress, a11y, colors }: { label: string; onPress: () => void; onLongPress?: () => void; a11y: string; colors: Palette }) {
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={a11y}>
+      <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -184,7 +226,7 @@ const styles = StyleSheet.create({
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   colLabel: { flex: 1, fontSize: 13, fontWeight: '600' },
   content: { paddingHorizontal: 20, paddingVertical: 16, width: '100%', alignSelf: 'center' },
-  verse: { flexDirection: 'row', marginBottom: 10 },
+  verse: { flexDirection: 'row', marginBottom: 6, paddingVertical: 4, paddingHorizontal: 6, marginHorizontal: -6, borderRadius: 8 },
   verseRow: { gap: 24 },
   no: { width: 32, fontWeight: '700', paddingTop: 4 },
   altSide: { flex: 1 },

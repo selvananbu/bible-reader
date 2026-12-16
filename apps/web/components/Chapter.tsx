@@ -1,8 +1,10 @@
 'use client';
-import { bookName, t, type VersionInfo } from '@bible/core';
+import { bookName, t, toKey, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useMarks } from '@/lib/marks';
 import { dataUrl, usePrefs } from '@/lib/prefs';
+import { VerseActions } from './VerseActions';
 
 interface Props {
   versionId: string;
@@ -23,6 +25,17 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
   const current = versions.find((v) => v.id === versionId)!;
   const [alt, setAlt] = useState<string[] | null>(null);
   const [wide, setWide] = useState(false);
+  const [selected, setSelected] = useState<number[]>([]);
+  const marks = useMarks();
+
+  // Tap a verse to select it (tap again to deselect); Escape clears.
+  const toggle = (n: number) => setSelected((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b)));
+  useEffect(() => setSelected([]), [versionId, slug, chapter]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelected([]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -66,26 +79,55 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
         </div>
       )}
       <div className="verses">
-        {verses.map((text, i) => (
-          <p className="v" id={`v${i + 1}`} key={i}>
-            <span className="n">{i + 1}</span>
-            <span>
-              {text || absent}
-              {other && !sideBySide && alt && (
-                <span className="alt">
-                  <b>{other.abbrev}</b>
-                  {alt[i] || absent}
-                </span>
-              )}
-            </span>
-            {sideBySide && <span className="alt">{alt ? alt[i] || absent : ''}</span>}
-          </p>
-        ))}
+        {verses.map((text, i) => {
+          const n = i + 1;
+          const mark = marks[toKey({ book, chapter, verse: n })];
+          const isSel = selected.includes(n);
+          const cls = ['v', mark?.highlight ? `hl-${mark.highlight}` : '', isSel ? 'sel' : ''].filter(Boolean).join(' ');
+          return (
+            <p
+              className={cls}
+              id={`v${n}`}
+              key={i}
+              tabIndex={0}
+              aria-pressed={isSel}
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest('a')) return;
+                toggle(n);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  toggle(n);
+                }
+              }}
+            >
+              <span className="n">
+                {n}
+                {mark?.bookmark && <span className="mk" aria-label={t(lang, 'bookmark')}> ★</span>}
+              </span>
+              <span>
+                {text || absent}
+                {mark?.note && <span className="note-text">✎ {mark.note}</span>}
+                {other && !sideBySide && alt && (
+                  <span className="alt">
+                    <b>{other.abbrev}</b>
+                    {alt[i] || absent}
+                  </span>
+                )}
+              </span>
+              {sideBySide && <span className="alt">{alt ? alt[i] || absent : ''}</span>}
+            </p>
+          );
+        })}
       </div>
       <nav className="pager">
         {prev ? <Link href={prev}>‹ {t(lang, 'previous')}</Link> : <span />}
         {next ? <Link href={next}>{t(lang, 'next')} ›</Link> : <span />}
       </nav>
+      {selected.length > 0 && (
+        <VerseActions book={book} chapter={chapter} slug={slug} selected={selected} verses={verses} version={current} marks={marks} lang={lang} onClear={() => setSelected([])} />
+      )}
       <footer>
         {current.attribution} · {t(lang, 'noAds')}
       </footer>

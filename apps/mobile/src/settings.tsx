@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Lang } from '@bible/core';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { DEFAULT_VERSION } from './content';
 import { PALETTES, resolveScheme, type Palette, type Scheme, type ThemeMode } from './theme';
@@ -62,18 +62,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (ready) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
   }, [s, ready]);
 
+  // Stable setters: safe to use in effects and listeners without re-subscribing.
+  const set = useCallback((patch: Partial<Settings>) => setS((cur) => ({ ...cur, ...patch })), []);
+  const switchVersion = useCallback(
+    (id: string) =>
+      setS((cur) => (id === cur.version ? cur : { ...cur, version: id, previousVersion: cur.version, compareWith: cur.compareWith === id ? null : cur.compareWith })),
+    [],
+  );
+
   const value = useMemo<Ctx>(() => {
     const scheme = resolveScheme(s.theme, system);
-    return {
-      s,
-      ready,
-      scheme,
-      colors: PALETTES[scheme],
-      set: (patch) => setS((cur) => ({ ...cur, ...patch })),
-      switchVersion: (id) =>
-        setS((cur) => (id === cur.version ? cur : { ...cur, version: id, previousVersion: cur.version, compareWith: cur.compareWith === id ? null : cur.compareWith })),
-    };
-  }, [s, ready, system]);
+    return { s, ready, scheme, colors: PALETTES[scheme], set, switchVersion };
+  }, [s, ready, system, set, switchVersion]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

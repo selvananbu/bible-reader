@@ -31,8 +31,10 @@ jobs:
         run: npm test
       - name: Content pipeline (fails on misaligned verses)
         run: npm run content
-      - name: Type-check mobile
-        run: npm run typecheck -w @bible/mobile
+      - name: Type-check and lint mobile
+        run: npm run typecheck -w @bible/mobile && npm run lint -w @bible/mobile
+        env:
+          EXPO_OFFLINE: 1
       - name: Build web (static export)
         run: npm run build -w @bible/web
         env:

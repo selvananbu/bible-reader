@@ -76,6 +76,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           />
         </form>
         <span className="spacer" />
+        <Link className="chip" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
         <button className="chip" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>

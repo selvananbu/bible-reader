@@ -29,6 +29,7 @@ export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' 
   const perm = await Notifications.requestPermissionsAsync();
   if (!perm.granted) return 'denied';
   if (Platform.OS === 'android') {
+    // eslint-disable-next-line import/namespace -- exported at runtime (build/index.js re-exports it); the plugin misreads the compiled enum
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: o.lang === 'ta' ? 'இன்றைய வசனம்' : 'Verse of the day', importance: Notifications.AndroidImportance.DEFAULT });
   }
 
