@@ -1,0 +1,100 @@
+import { t } from '@bible/core';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BookPicker } from './BookPicker';
+import { Home } from './Home';
+import { MarksSheet } from './MarksSheet';
+import { MeditationScreen } from './MeditationScreen';
+import { useNav } from './nav';
+import { onVerseTapped, scheduleDailyVerses } from './notifications';
+import { Reader } from './Reader';
+import { SearchSheet } from './SearchSheet';
+import { SettingsSheet } from './SettingsSheet';
+import { useSettings } from './settings';
+import { VersionSheet } from './VersionSheet';
+
+/** Screens, the shared sheets, and a visible labelled bottom bar (older readers rarely find hidden menus). */
+export function Shell() {
+  const { s, set, colors, ready } = useSettings();
+  const nav = useNav();
+  const insets = useSafeAreaInsets();
+  const [notifyDenied, setNotifyDenied] = useState(false);
+  const lang = s.uiLang;
+
+  // Daily verse: keep the rolling 30-day window of local notifications topped up.
+  useEffect(() => {
+    if (!ready) return;
+    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: s.version, lang: s.uiLang })
+      .then((r) => setNotifyDenied(r === 'denied'))
+      .catch(() => {});
+  }, [ready, s.dailyVerse, s.notifyHour, s.version, s.uiLang]);
+
+  // Tapping the daily-verse notification opens that verse.
+  const { go } = nav;
+  useEffect(
+    () =>
+      onVerseTapped((target) => {
+        set(target);
+        go('read');
+      }),
+    [set, go],
+  );
+
+  const close = () => nav.openPanel(null);
+  const tabs: { key: string; label: string; icon: string; active: boolean; onPress: () => void }[] = [
+    { key: 'home', label: t(lang, 'home'), icon: '⌂', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
+    { key: 'read', label: t(lang, 'books'), icon: '📖', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
+    { key: 'search', label: t(lang, 'search'), icon: '🔍', active: nav.panel === 'search', onPress: () => nav.search('') },
+    { key: 'marks', label: t(lang, 'myMarks'), icon: '★', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
+  ];
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1 }}>
+        {nav.screen === 'home' && <Home />}
+        {nav.screen === 'read' && <Reader />}
+        {nav.screen === 'meditation' && <MeditationScreen />}
+      </View>
+
+      <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg, paddingBottom: Math.max(insets.bottom, 6) }]} accessibilityRole="tabbar">
+        {tabs.map((tab) => (
+          <Pressable
+            key={tab.key}
+            onPress={tab.onPress}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab.active }}
+            accessibilityLabel={tab.label}
+            style={styles.tab}
+          >
+            <Text style={{ fontSize: 22, color: tab.active ? colors.accent : colors.muted }}>{tab.icon}</Text>
+            <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={2}>
+              {tab.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <MarksSheet
+        visible={nav.panel === 'marks'}
+        onClose={close}
+        onOpenVerse={() => nav.go('read')}
+      />
+      <VersionSheet visible={nav.panel === 'versions'} onClose={close} />
+      <BookPicker
+        visible={nav.panel === 'books'}
+        onClose={close}
+        onPicked={() => nav.go('read')}
+        onSearch={(q) => nav.search(q)}
+      />
+      <SearchSheet visible={nav.panel === 'search'} initialQuery={nav.searchQ} onClose={close} onOpenVerse={() => nav.go('read')} />
+      <SettingsSheet visible={nav.panel === 'settings'} onClose={close} notifyDenied={notifyDenied} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  tabLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
+});

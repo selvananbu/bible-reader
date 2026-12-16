@@ -16,11 +16,13 @@ interface Props {
   selected: number[];
   verses: string[];
   version: VersionInfo;
+  /** Study tool to open straight away (from Home). */
+  initialTool?: 'xrefs' | 'original' | null;
   onClear: () => void;
 }
 
 /** Bottom bar for selected verses: highlight, bookmark, note, copy, share. */
-export function VerseActions({ book, chapter, selected, verses, version, onClear }: Props) {
+export function VerseActions({ book, chapter, selected, verses, version, initialTool, onClear }: Props) {
   const { s, colors } = useSettings();
   const { marks, update } = useMarks();
   const insets = useSafeAreaInsets();
@@ -28,8 +30,9 @@ export function VerseActions({ book, chapter, selected, verses, version, onClear
   const [toast, setToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
-  const [xrefKey, setXrefKey] = useState<number | null>(null);
-  const [origKey, setOrigKey] = useState<number | null>(null);
+  const firstKey = toKey({ book, chapter, verse: selected[0] ?? 1 });
+  const [xrefKey, setXrefKey] = useState<number | null>(initialTool === 'xrefs' ? firstKey : null);
+  const [origKey, setOrigKey] = useState<number | null>(initialTool === 'original' ? firstKey : null);
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);

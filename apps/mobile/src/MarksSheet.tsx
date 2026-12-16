@@ -9,7 +9,7 @@ import { Sheet } from './Sheet';
 type Filter = 'all' | 'bookmarks' | 'highlights' | 'notes';
 
 /** My marks: every highlight, bookmark and note, newest first. Tap one to open the verse. */
-export function MarksSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean; onClose: () => void; onOpenVerse?: () => void }) {
   const { s, set, colors } = useSettings();
   const { marks } = useMarks();
   const lang = s.uiLang;
@@ -61,6 +61,7 @@ export function MarksSheet({ visible, onClose }: { visible: boolean; onClose: ()
             onPress={() => {
               set({ book: r.book, chapter: r.chapter, verse: r.verse });
               onClose();
+              onOpenVerse?.();
             }}
             accessibilityRole="button"
             style={[styles.item, { borderColor: colors.border }]}

@@ -10,7 +10,7 @@ const PAGE = 50;
 type ScopeKey = 'all' | 'OT' | 'NT';
 
 /** FR-9: offline word search over the current version. Tap a result to open the verse. */
-export function SearchSheet({ visible, initialQuery, onClose }: { visible: boolean; initialQuery: string; onClose: () => void }) {
+export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { visible: boolean; initialQuery: string; onClose: () => void; onOpenVerse?: () => void }) {
   const { s, set, colors } = useSettings();
   const lang = s.uiLang;
   const [input, setInput] = useState(initialQuery);
@@ -51,6 +51,7 @@ export function SearchSheet({ visible, initialQuery, onClose }: { visible: boole
     const r = fromKey(key);
     set({ book: r.book, chapter: r.chapter, verse: r.verse });
     onClose();
+    onOpenVerse?.();
   };
 
   const scopes: [ScopeKey, Parameters<typeof t>[1]][] = [['all', 'scopeAll'], ['OT', 'oldTestament'], ['NT', 'newTestament']];

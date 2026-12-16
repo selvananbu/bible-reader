@@ -71,3 +71,44 @@ describe('daily verse', () => {
     expect(dailyVerseKey(new Date(2027, 0, 2, 7))).not.toBe(a);
   });
 });
+
+import { greetingKey, sectionBooks, t } from './index';
+describe('home helpers', () => {
+  it('greets by time of day', () => {
+    expect(greetingKey(new Date(2027, 0, 1, 6))).toBe('greetMorning');
+    expect(greetingKey(new Date(2027, 0, 1, 13))).toBe('greetAfternoon');
+    expect(greetingKey(new Date(2027, 0, 1, 21))).toBe('greetEvening');
+    expect(greetingKey(new Date(2027, 0, 1, 3))).toBe('greetEvening');
+  });
+  it('lists books in sections', () => {
+    expect(sectionBooks('oldTestament')).toHaveLength(39);
+    expect(sectionBooks('newTestament')).toHaveLength(27);
+    expect(sectionBooks('sectionGospels')).toEqual([40, 41, 42, 43]);
+  });
+  it('fills {n} placeholders, in both languages', () => {
+    expect(t('en', 'verseN', { n: 28 })).toBe('Verse 28');
+    expect(t('ta', 'booksCount', { n: 39 })).toBe('39 புத்தகங்கள்');
+  });
+  it('has every English key in Tamil too', async () => {
+    const src = (await import('node:fs')).readFileSync(new URL('./i18n.ts', import.meta.url), 'utf8');
+    const block = (lang: string) => new Set([...src.split(`  ${lang}: {`)[1]!.split('\n  },')[0]!.matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1]));
+    const en = block('en'), ta = block('ta');
+    expect([...en].filter((k) => !ta.has(k))).toEqual([]);
+  });
+});
+
+import { meditationFor, MEDITATION_STEPS, REFLECTION_PROMPTS } from './index';
+describe('meditation', () => {
+  it('uses the verse of the day and a daily prompt', () => {
+    const d = new Date(2027, 0, 1, 7);
+    const m = meditationFor(d);
+    expect(m.key).toBe(dailyVerseKey(d));
+    expect(m.steps).toHaveLength(MEDITATION_STEPS.length);
+    expect(REFLECTION_PROMPTS).toContainEqual(m.steps.find((s) => s.id === 'reflect')!.body);
+    expect(meditationFor(new Date(2027, 0, 2)).prompt).not.toEqual(m.prompt);
+  });
+  it('has Tamil for every step and prompt', () => {
+    for (const s of MEDITATION_STEPS) expect(s.title.ta.length).toBeGreaterThan(0);
+    for (const p of REFLECTION_PROMPTS) expect(p.ta.length).toBeGreaterThan(0);
+  });
+});

@@ -32,6 +32,39 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
   const toggle = (n: number) => setSelected((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort((a, b) => a - b)));
   useEffect(() => setSelected([]), [versionId, slug, chapter]);
   useEffect(() => writePrefs({ currentVersion: versionId }), [versionId]);
+
+  // Remember the verse at the top of the screen, for "Continue reading" on the home page.
+  useEffect(() => {
+    const save = () => {
+      const below = (document.querySelector('.head') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 0;
+      const first = Array.from(document.querySelectorAll<HTMLElement>('.v[id]')).find((el) => el.getBoundingClientRect().bottom > below + 8);
+      const verse = first ? Number(first.id.slice(1)) : 1;
+      writePrefs({ lastRead: { v: versionId, book, chapter, verse } });
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(save, 400);
+    };
+    const first = setTimeout(save, 800);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(first);
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [versionId, book, chapter]);
+
+  // Arriving from the home page with ?open=xrefs|original#vN: select that verse and open the panel.
+  const [openPanel, setOpenPanel] = useState<'xrefs' | 'original' | null>(null);
+  useEffect(() => {
+    const open = new URLSearchParams(location.search).get('open');
+    const n = Number(location.hash.replace('#v', ''));
+    if ((open === 'xrefs' || open === 'original') && n >= 1 && n <= verses.length) {
+      setSelected([n]);
+      setOpenPanel(open);
+    }
+  }, [verses.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelected([]);
     window.addEventListener('keydown', onKey);
@@ -127,7 +160,21 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
         {next ? <Link href={next}>{t(lang, 'next')} ›</Link> : <span />}
       </nav>
       {selected.length > 0 && (
-        <VerseActions book={book} chapter={chapter} slug={slug} selected={selected} verses={verses} version={current} marks={marks} lang={lang} onClear={() => setSelected([])} />
+        <VerseActions
+          book={book}
+          chapter={chapter}
+          slug={slug}
+          selected={selected}
+          verses={verses}
+          version={current}
+          marks={marks}
+          lang={lang}
+          initialPanel={openPanel}
+          onClear={() => {
+            setSelected([]);
+            setOpenPanel(null);
+          }}
+        />
       )}
       <footer>
         {current.attribution} · {t(lang, 'noAds')}

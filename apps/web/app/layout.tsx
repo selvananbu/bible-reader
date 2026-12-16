@@ -4,6 +4,8 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { NO_FLASH } from '@/lib/noflash';
+import { BottomNav } from '@/components/BottomNav';
+import { manifest } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: { default: 'Bible: free, no ads', template: '%s · Bible' },
@@ -17,7 +19,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <BottomNav defaultVersion={manifest.versions[0]!.id} />
+      </body>
     </html>
   );
 }

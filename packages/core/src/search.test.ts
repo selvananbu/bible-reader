@@ -40,6 +40,14 @@ describe('searchPack', () => {
     expect(searchPack(tiny, 'God', { scope: 'NT' }).total).toBe(1);
     expect(searchPack(tiny, 'God', { scope: { book: 1 } }).total).toBe(1);
   });
+  it('never ends a highlight inside a Tamil syllable', () => {
+    // "குமா" matches the start of "குமாரனை"; a query ending in a bare consonant must still take its vowel sign
+    const hit = searchPack(tiny, 'குமார').hits[0]!;
+    const [s, e] = hit.ranges[0]!;
+    expect(hit.text.slice(s, e)).toBe('குமார');
+    const hit2 = searchPack(tiny, 'கும').hits[0]!;
+    expect(hit2.text.slice(...hit2.ranges[0]!)).toBe('குமா');
+  });
   it('returns highlight ranges', () => {
     const hit = searchPack(tiny, 'loved world').hits[0]!;
     const parts = highlightParts(hit.text, hit.ranges).filter((p) => p.match).map((p) => p.text);

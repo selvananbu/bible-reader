@@ -3,29 +3,21 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BookPicker } from './BookPicker';
 import { store } from './content';
-import { SettingsSheet } from './SettingsSheet';
 import { useSettings } from './settings';
-import { VersionSheet } from './VersionSheet';
-import { onVerseTapped, scheduleDailyVerses } from './notifications';
 import { highlightBg, useMarks } from './marks';
 import type { Palette } from './theme';
-import { MarksSheet } from './MarksSheet';
 import { VerseActions } from './VerseActions';
-import { SearchSheet } from './SearchSheet';
-
-type Panel = 'versions' | 'books' | 'settings' | 'marks' | 'search' | null;
+import { useNav } from './nav';
 
 export function Reader() {
-  const { s, set, switchVersion, colors, scheme, ready } = useSettings();
-  const [notifyDenied, setNotifyDenied] = useState(false);
+  const { s, set, switchVersion, colors, scheme } = useSettings();
+  const { openPanel, pending, setPending } = useNav();
+  const [initialTool, setInitialTool] = useState<'xrefs' | 'original' | null>(null);
   const { width } = useWindowDimensions();
   const [verses, setVerses] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[] | null>(null);
-  const [panel, setPanel] = useState<Panel>(null);
   const [selected, setSelected] = useState<number[]>([]);
-  const [searchQ, setSearchQ] = useState('');
   const { marks } = useMarks();
   const toggleVerse = (n: number) => setSelected((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b)));
   const list = useRef<FlatList<number>>(null);
@@ -35,15 +27,10 @@ export function Reader() {
   const other = s.compareWith ? versions.find((v) => v.id === s.compareWith) : undefined;
   const sideBySide = !!other && width >= 768;
 
-  // Daily verse: reschedule the rolling 30-day window on open and whenever its inputs change.
+  // Opening the reader once means "Continue reading" replaces "Start reading" on Home.
   useEffect(() => {
-    if (!ready) return;
-    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: s.version, lang: s.uiLang })
-      .then((r) => setNotifyDenied(r === 'denied'))
-      .catch(() => {});
-  }, [ready, s.dailyVerse, s.notifyHour, s.version, s.uiLang]);
-
-  useEffect(() => onVerseTapped((target) => set(target)), [set]);
+    if (!s.started) set({ started: true });
+  }, [s.started, set]);
 
   // When the reference changes from outside (picker, notification), jump to its verse.
   useEffect(() => {
@@ -79,10 +66,32 @@ export function Reader() {
     return () => clearTimeout(id);
   }, [verses, compare]);
 
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
-    const first = viewableItems.find((v) => v.isViewable);
-    if (first?.item) topVerse.current = first.item;
-  }, []);
+  // Remember the verse at the top of the screen (debounced) for "Continue reading".
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onViewable = useCallback(
+    ({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
+      const first = viewableItems.find((v) => v.isViewable);
+      if (!first?.item) return;
+      topVerse.current = first.item;
+      clearTimeout(saveTimer.current);
+      const verse = first.item;
+      saveTimer.current = setTimeout(() => set({ verse }), 800);
+    },
+    [set],
+  );
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+
+  // A study tool asked for from Home: select its verse and open the tool once the chapter is shown.
+  // (Adjusted during render, as React recommends; the shared request is cleared after.)
+  const [consumed, setConsumed] = useState<typeof pending>(null);
+  if (pending && verses.length && consumed !== pending) {
+    setConsumed(pending);
+    setSelected([pending.verse]);
+    setInitialTool(pending.tool);
+  }
+  useEffect(() => {
+    if (consumed && pending === consumed) setPending(null);
+  }, [consumed, pending, setPending]);
 
   const step = (dir: 1 | -1) => {
     let book = s.book;
@@ -154,22 +163,16 @@ export function Reader() {
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]} edges={['top', 'left', 'right']}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => setPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
+        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => openPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
         <Chip
           colors={colors}
           label={other ? `${current.abbrev} + ${other.abbrev} ▾` : `${current.abbrev} ▾`}
-          onPress={() => setPanel('versions')}
+          onPress={() => openPanel('versions')}
           onLongPress={toggleLast}
           a11y={t(s.uiLang, 'versions')}
         />
         <View style={{ flex: 1 }} />
-        <Pressable onPress={() => setPanel('search')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'search')}>
-          <Text style={{ fontSize: 20, color: colors.text }}>🔍</Text>
-        </Pressable>
-        <Pressable onPress={() => setPanel('marks')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'myMarks')}>
-          <Text style={{ fontSize: 22, color: colors.text }}>★</Text>
-        </Pressable>
-        <Pressable onPress={() => setPanel('settings')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
+        <Pressable onPress={() => openPanel('settings')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
           <Text style={{ fontSize: 22, color: colors.text }}>Aa</Text>
         </Pressable>
       </View>
@@ -204,19 +207,20 @@ export function Reader() {
         }
       />
 
-      {selected.length > 0 && <VerseActions book={s.book} chapter={s.chapter} selected={selected} verses={verses} version={current} onClear={() => setSelected([])} />}
-      <MarksSheet visible={panel === 'marks'} onClose={() => setPanel(null)} />
-      <VersionSheet visible={panel === 'versions'} onClose={() => setPanel(null)} />
-      <BookPicker
-        visible={panel === 'books'}
-        onClose={() => setPanel(null)}
-        onSearch={(q) => {
-          setSearchQ(q);
-          setPanel('search');
-        }}
-      />
-      <SearchSheet visible={panel === 'search'} initialQuery={searchQ} onClose={() => setPanel(null)} />
-      <SettingsSheet visible={panel === 'settings'} onClose={() => setPanel(null)} notifyDenied={notifyDenied} />
+      {selected.length > 0 && (
+        <VerseActions
+          book={s.book}
+          chapter={s.chapter}
+          selected={selected}
+          verses={verses}
+          version={current}
+          initialTool={initialTool}
+          onClear={() => {
+            setSelected([]);
+            setInitialTool(null);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }

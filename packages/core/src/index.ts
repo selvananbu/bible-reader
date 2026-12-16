@@ -8,3 +8,5 @@ export * from './marks';
 export * from './search';
 export * from './xrefs';
 export * from './original';
+export * from './home';
+export * from './meditation';

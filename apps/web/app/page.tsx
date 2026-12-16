@@ -1,19 +1,14 @@
-import { BookIndex } from '@/components/BookIndex';
-import { AppPreviewLink } from '@/components/AppPreviewLink';
-import { DailyVerse } from '@/components/DailyVerse';
+import { HomeFooter } from '@/components/HomeFooter';
+import { Home } from '@/components/Home';
 import { Toolbar } from '@/components/Toolbar';
 import { manifest } from '@/lib/content';
 
-export default function Home() {
-  const first = manifest.versions[0]!;
+export default function HomePage() {
   return (
     <>
-      <Toolbar versionId={first.id} versions={manifest.versions} upcoming={manifest.upcoming ?? []} />
-      <main>
-        <DailyVerse versions={manifest.versions} />
-        <AppPreviewLink />
-        <BookIndex versionId={first.id} />
-      </main>
+      <Toolbar versionId={manifest.versions[0]!.id} versions={manifest.versions} upcoming={manifest.upcoming ?? []} hideGoto />
+      <Home versions={manifest.versions} />
+      <HomeFooter />
     </>
   );
 }

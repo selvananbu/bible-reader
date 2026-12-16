@@ -1,14 +1,17 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Reader } from './src/Reader';
 import { MarksProvider } from './src/marks';
+import { NavProvider } from './src/nav';
 import { SettingsProvider } from './src/settings';
+import { Shell } from './src/Shell';
 
 export default function App() {
   return (
     <SafeAreaProvider>
       <SettingsProvider>
         <MarksProvider>
-          <Reader />
+          <NavProvider>
+            <Shell />
+          </NavProvider>
         </MarksProvider>
       </SettingsProvider>
     </SafeAreaProvider>

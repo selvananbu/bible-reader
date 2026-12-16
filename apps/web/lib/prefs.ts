@@ -11,8 +11,10 @@ export interface Prefs {
   compareWith: string | null;
   lastVersion: string | null;
   currentVersion: string | null;
+  /** Where the reader last was: continue reading on the home page. */
+  lastRead: { v: string; book: number; chapter: number; verse: number } | null;
 }
-const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null, currentVersion: null };
+const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null, currentVersion: null, lastRead: null };
 import { PREFS_KEY as KEY } from './noflash';
 const EVENT = 'bible-prefs';
 

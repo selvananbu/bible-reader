@@ -15,16 +15,18 @@ interface Props {
   version: VersionInfo;
   marks: Marks;
   lang: Lang;
+  /** Panel to open straight away (from the home page's study tools). */
+  initialPanel?: 'xrefs' | 'original' | null;
   onClear: () => void;
 }
 
 /** Bottom action bar for the selected verses: copy, share, highlight, bookmark, note. */
-export function VerseActions({ book, chapter, slug, selected, verses, version, marks, lang, onClear }: Props) {
+export function VerseActions({ book, chapter, slug, selected, verses, version, marks, lang, initialPanel, onClear }: Props) {
   const [toast, setToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
-  const [xrefsOpen, setXrefsOpen] = useState(false);
-  const [origOpen, setOrigOpen] = useState(false);
+  const [xrefsOpen, setXrefsOpen] = useState(initialPanel === 'xrefs');
+  const [origOpen, setOrigOpen] = useState(initialPanel === 'original');
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);
@@ -37,9 +39,9 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   }, [toast]);
   useEffect(() => {
     setNoteOpen(false);
-    setXrefsOpen(false);
-    setOrigOpen(false);
-  }, [selected.join(',')]);
+    setXrefsOpen(initialPanel === 'xrefs');
+    setOrigOpen(initialPanel === 'original');
+  }, [selected.join(','), initialPanel]);
 
   const text = () =>
     formatShare({

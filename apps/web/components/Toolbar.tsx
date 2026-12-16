@@ -9,8 +9,8 @@ type Upcoming = Pick<VersionInfo, 'id' | 'abbrev' | 'name' | 'lang'>;
 const slug = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
 
 /** Top bar: reference, version switch (FR-5), go-to (FR-8), reading settings (FR-6, FR-10). */
-export function Toolbar(props: { versionId: string; book?: number; chapter?: number; versions: VersionInfo[]; upcoming: Upcoming[] }) {
-  const { versionId, book, chapter, versions, upcoming } = props;
+export function Toolbar(props: { versionId: string; book?: number; chapter?: number; versions: VersionInfo[]; upcoming: Upcoming[]; hideGoto?: boolean }) {
+  const { versionId, book, chapter, versions, upcoming, hideGoto } = props;
   const p = usePrefs();
   const router = useRouter();
   const [open, setOpen] = useState<'versions' | 'settings' | null>(null);
@@ -26,6 +26,16 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', `${Math.round(el.getBoundingClientRect().height)}px`));
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+  // Home-page tiles open the versions or settings panel through a window event.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const which = (e as CustomEvent<'versions' | 'settings'>).detail;
+      setOpen(which);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('bible:open', onOpen);
+    return () => window.removeEventListener('bible:open', onOpen);
   }, []);
   const lang = p.uiLang;
   const current = versions.find((v) => v.id === versionId)!;
@@ -68,12 +78,16 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   return (
     <div className="head" ref={header}>
       <nav className="bar" aria-label={t(lang, 'appName')}>
-        <Link className="chip" href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
+        <Link className="chip icon brand desktop-only" href="/" aria-label={t(lang, 'home')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5z" /><path d="M20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
+        </Link>
+        <Link className={`chip${book ? '' : ' desktop-only'}`} href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
           {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'books')}
         </Link>
         <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
           {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev} ▾
         </button>
+        {!hideGoto && (
         <form onSubmit={go} className="goto-form" style={{ display: 'contents' }}>
           <input
             className="goto"
@@ -84,11 +98,20 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
             aria-invalid={bad}
           />
         </form>
+        )}
         <span className="spacer" />
-        <Link className="chip icon push" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
+        <button
+          className="chip lang-chip push"
+          onClick={() => writePrefs({ uiLang: lang === 'en' ? 'ta' : 'en' })}
+          aria-label={t(lang, 'switchLang')}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
+          <span lang={lang === 'en' ? 'ta' : 'en'}>{lang === 'en' ? 'தமிழ்' : 'English'}</span>
+        </button>
+        <Link className="chip icon desktop-only" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
         </Link>
-        <Link className="chip icon" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
+        <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
         <button className="chip icon" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>

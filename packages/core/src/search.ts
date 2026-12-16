@@ -45,6 +45,14 @@ function termRegex(term: string): RegExp {
 const inScope = (book: number, scope: SearchScope) =>
   scope === 'all' ? true : scope === 'OT' ? book <= 39 : scope === 'NT' ? book >= 40 : book === scope.book;
 
+// A highlight must not end inside a syllable: in Tamil (and other Indic scripts) a vowel sign or virama
+// left outside the highlight breaks the syllable's shape. Extend the end over any following combining marks.
+const MARK = /\p{M}/u;
+function wholeCluster(text: string, end: number): number {
+  while (end < text.length && MARK.test(text[end]!)) end++;
+  return end;
+}
+
 export function searchPack(pack: CompactPack, query: string, opts: { scope?: SearchScope; limit?: number } = {}): SearchResult {
   const scope = opts.scope ?? 'all';
   const limit = opts.limit ?? 200;
@@ -76,7 +84,7 @@ export function searchPack(pack: CompactPack, query: string, opts: { scope?: Sea
         const ranges: [number, number][] = [];
         for (const r of regs) {
           r.lastIndex = 0;
-          for (const m of text.matchAll(r)) ranges.push([m.index!, m.index! + m[0].length]);
+          for (const m of text.matchAll(r)) ranges.push([m.index!, wholeCluster(text, m.index! + m[0].length)]);
         }
         ranges.sort((a, z) => a[0] - z[0]);
         hits.push({ key: toKey({ book: b.no, chapter: c + 1, verse: v + 1 }), text, ranges });

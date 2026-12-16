@@ -73,6 +73,18 @@ To add a licensed or new-language version: place its USFM files under `content/s
 
 BSB leaves out 16 verses that are missing from the earliest manuscripts (for example Matthew 17:21). The reader shows a dash in those places.
 
+## Home page
+
+Both apps open on a home screen designed from `docs/design/` (mockup and spec) and the findings in `docs/research/home-ux-research.md`:
+- **Welcome:** a time-of-day greeting with a large go-to/search box.
+- **Continue reading:** the only filled button on the screen. First-time users get a "Make it comfortable" card (language and text size) and "Start with John 1".
+- **Verse of the day:** with Share and Open, plus **Today's meditation**. It takes about 5 minutes: read slowly, notice, reflect (a daily prompt), pray, carry it with you. It has no streaks or timers, and the optional reflection is saved only as a private note on the device.
+- **Quick access:** Books, Search, My marks, Text size and theme.
+- **Jump to:** Old Testament, New Testament, Law, History, Psalms & Wisdom, Prophets, Gospels, Letters. Each is colour-coded and opens its books.
+- **My marks preview,** then **Study tools** (Compare, Cross-references, Original), each with a one-line explanation.
+- **Navigation:** on phones, a labelled bottom bar (Home, Books, Search, My marks) replaces icon-only buttons, because older readers rarely discover hidden controls. The language switch is always visible and shows the other language in its own script.
+- **Tamil:** text gets extra line height, and search highlights never split a Tamil syllable.
+
 ## Roadmap
 
 - **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse, and verse actions: tap verses to highlight (4 colours), bookmark, add a note, copy or share. "My marks" lists them all, with export and import as a JSON file.
