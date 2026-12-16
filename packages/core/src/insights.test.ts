@@ -23,7 +23,9 @@ describe('insights helpers', () => {
 });
 
 describe.runIf(fs.existsSync(dir))('real STEPBible people and places', () => {
-  const all = read<Entity[]>('entities.json');
+  // Read lazily: describe bodies run even when the suite is skipped.
+  let cache: Entity[] | undefined;
+  const all = new Proxy([] as Entity[], { get: (_t, p) => Reflect.get((cache ??= read<Entity[]>('entities.json')), p) });
   it('Matthew 2:1 names Herod, Jesus, Bethlehem, Jerusalem and Judea', () => {
     const names = entitiesFor(read<InsightIndex>('matt.json'), 40002001, all).map((x) => x.e.n);
     for (const n of ['Herod', 'Jesus', 'Bethlehem', 'Jerusalem', 'Judea']) expect(names).toContain(n);
