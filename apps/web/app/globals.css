@@ -144,3 +144,12 @@ mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; 
   .chip { padding: 0 12px; max-width: 38vw; font-size: 16px; }
   .chip.icon { width: 42px; padding: 0; }
 }
+
+/* Cross-references panel: sits above the action bar */
+.xrefs { max-width: 760px; margin: 0 auto 10px; max-height: 55vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.xrefs-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; position: sticky; top: -12px; background: var(--bg); padding: 4px 0 8px; }
+.xref-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.xref { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text); }
+.xref:hover, .xref:focus-visible { border-color: var(--accent); }
+.xref-ref { display: block; font-weight: 700; color: var(--accent); font-size: 15px; }
+.xref-text { display: block; margin-top: 2px; line-height: 1.5; font-size: calc(var(--fs) * .8); }

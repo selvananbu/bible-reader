@@ -50,6 +50,8 @@ Production web build: `npm run build -w @bible/web` writes static files to `apps
 | Tamil O.V. (BSI) | Tamil | Listed as "coming soon". Copyright Bible Society of India; added only with written permission |
 | NKJV | English | Not included; needs a licence from HarperCollins |
 
+Cross-references: OpenBible.info, CC BY. The app credits them under every cross-reference list.
+
 To add a licensed or new-language version: place its USFM files under `content/sources/<id>/`, add an entry to `content/versions.json` with `"enabled": true`, and run `npm run content`. No code changes are needed.
 
 BSB leaves out 16 verses that are missing from the earliest manuscripts (for example Matthew 17:21). The reader shows a dash in those places.
@@ -59,7 +61,10 @@ BSB leaves out 16 verses that are missing from the earliest manuscripts (for exa
 - **Phase 1 (now):** reading, version and language switching, themes, typed references, compare, daily verse, and verse actions: tap verses to highlight (4 colours), bookmark, add a note, copy or share. "My marks" lists them all, with export and import as a JSON file.
 - **Search (done):** offline word search on web and mobile: all words must match from their start, "quoted phrases" match in order, filter by testament or book. A full-Bible search takes about 6 ms, so no index is needed. On the web, the version (about 1.3 MB compressed) downloads the first time you search.
 - **Next:** import of marks on mobile, Tamil font option on mobile, SQLite-backed packs downloaded from the CDN.
-- **Phase 2:** cross-references (OpenBible.info, CC BY), Hebrew and Greek interlinear (STEPBible, CC BY 4.0), insight cards.
+- **Phase 2:**
+  - **Cross-references (done):** select one verse, then tap **Links** to see related verses ranked by OpenBible.info votes (341,380 links over 29,323 verses, up to 30 per verse), with each verse's text in your current version. Tap one to open it. The pipeline (`tools/pipeline/build_xrefs.py`) writes one small file per book for the web, and one bundled file for mobile.
+  - Next: Hebrew and Greek interlinear (STEPBible, CC BY 4.0), insight cards.
+  - Tech debt: the mobile JS bundle is about 16 MB because Bible text and cross-references are bundled as JSON. Move them to asset files or SQLite loaded on demand.
 
 ## Licence
 

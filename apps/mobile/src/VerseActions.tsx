@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
+import { CrossRefsSheet } from './CrossRefsSheet';
 import type { Palette } from './theme';
 
 interface Props {
@@ -26,6 +27,7 @@ export function VerseActions({ book, chapter, selected, verses, version, onClear
   const [toast, setToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [xrefKey, setXrefKey] = useState<number | null>(null);
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);
@@ -94,10 +96,19 @@ export function VerseActions({ book, chapter, selected, verses, version, onClear
             }}
           />
         )}
+        {single && <Btn colors={colors} icon="⇄" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
         <Btn colors={colors} icon="⧉" label={t(lang, 'copy')} onPress={copy} />
         <Btn colors={colors} icon="↗" label={t(lang, 'share')} onPress={share} />
       </View>
 
+      <CrossRefsSheet
+        verseKey={xrefKey}
+        onClose={() => setXrefKey(null)}
+        onOpen={() => {
+          setXrefKey(null);
+          onClear();
+        }}
+      />
       <Sheet visible={noteOpen} title={t(lang, 'note')} onClose={() => setNoteOpen(false)}>
         <TextInput
           value={draft}
@@ -152,7 +163,7 @@ const styles = StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   btn: { flex: 1, minHeight: 56, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
   icon: { fontSize: 20, lineHeight: 24 },
-  label: { fontSize: 13, fontWeight: '600' },
+  label: { fontSize: 12, fontWeight: '600' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },
   pill: { minHeight: 48, paddingHorizontal: 20, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,4 @@
-import { compactStore, type CompactPack, type Manifest } from '@bible/core';
+import { compactStore, type CompactPack, type Manifest, type XrefData } from '@bible/core';
 
 const manifest = require('../assets/content/manifest.json') as Manifest;
 
@@ -12,3 +12,7 @@ const packs: Record<string, () => CompactPack> = {
 export const store = compactStore(manifest, packs);
 export const upcoming = manifest.upcoming ?? [];
 export const DEFAULT_VERSION = 'kjv';
+
+// Cross-references (OpenBible.info, CC BY): one bundled file, parsed on first use.
+let xrefs: XrefData | null = null;
+export const getXrefs = (): XrefData => (xrefs ??= require('../assets/content/xrefs-all.json') as XrefData);

@@ -2,6 +2,7 @@
 import { formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type Lang, type Marks, type VersionInfo } from '@bible/core';
 import { useEffect, useState } from 'react';
 import { readMarks, writeMarks } from '@/lib/marks';
+import { CrossRefs } from './CrossRefs';
 import { BASE } from '@/lib/prefs';
 
 interface Props {
@@ -21,6 +22,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   const [toast, setToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [xrefsOpen, setXrefsOpen] = useState(false);
   const keys = selected.map((v) => toKey({ book, chapter, verse: v }));
   const single = keys.length === 1 ? keys[0]! : null;
   const allBookmarked = keys.every((k) => marks[k]?.bookmark);
@@ -31,7 +33,10 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
     const id = setTimeout(() => setToast(null), 1800);
     return () => clearTimeout(id);
   }, [toast]);
-  useEffect(() => setNoteOpen(false), [selected.join(',')]);
+  useEffect(() => {
+    setNoteOpen(false);
+    setXrefsOpen(false);
+  }, [selected.join(',')]);
 
   const text = () =>
     formatShare({
@@ -70,6 +75,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   return (
     <div className="actions" role="toolbar" aria-label={`${selected.length} ${t(lang, 'selected')}`}>
       {toast && <div className="toast" role="status">{toast}</div>}
+      {xrefsOpen && single && <CrossRefs verseKey={single} version={version} lang={lang} onClose={() => setXrefsOpen(false)} />}
       {noteOpen && single && (
         <form
           className="note-edit"
@@ -101,9 +107,15 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
           <span className="lbl">{t(lang, 'bookmark')}</span>
         </button>
         {single && (
-          <button className="act" onClick={() => (setDraft(marks[single]?.note ?? ''), setNoteOpen(true))}>
+          <button className="act" onClick={() => (setXrefsOpen(false), setDraft(marks[single]?.note ?? ''), setNoteOpen(true))}>
             <span className="ico">✎</span>
             <span className="lbl">{t(lang, 'note')}</span>
+          </button>
+        )}
+        {single && (
+          <button className="act" aria-expanded={xrefsOpen} onClick={() => (setNoteOpen(false), setXrefsOpen((o) => !o))}>
+            <span className="ico">⇄</span>
+            <span className="lbl">{t(lang, 'crossRefsShort')}</span>
           </button>
         )}
         <button className="act" onClick={copy}>

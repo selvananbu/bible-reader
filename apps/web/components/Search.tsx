@@ -3,25 +3,11 @@ import { bookName, fromKey, highlightParts, parseReference, searchPack, t, type 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { packUrl, usePrefs } from '@/lib/prefs';
+import { loadPack } from '@/lib/packs';
+import { usePrefs } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
 
 const PAGE = 50;
-const packs = new Map<string, Promise<CompactPack>>(); // one download per version per visit
-
-function loadPack(id: string) {
-  let p = packs.get(id);
-  if (!p) {
-    p = fetch(packUrl(id)).then((r) => {
-      if (!r.ok) throw new Error(`pack ${id}: ${r.status}`);
-      return r.json();
-    });
-    p.catch(() => packs.delete(id));
-    packs.set(id, p);
-  }
-  return p;
-}
-
 type ScopeKey = 'all' | 'OT' | 'NT' | `b${number}`;
 const toScope = (k: ScopeKey): SearchScope => (k === 'all' || k === 'OT' || k === 'NT' ? k : { book: Number(k.slice(1)) });
 
