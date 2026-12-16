@@ -39,6 +39,12 @@ jobs:
         run: npm run build -w @bible/web
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - name: Build mobile app preview for the web (served at /app/)
+        working-directory: apps/mobile
+        run: npx expo export --platform web --output-dir ../web/out/app
+        env:
+          EXPO_OFFLINE: 1
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:

@@ -23,6 +23,7 @@ export interface DailyOptions {
 }
 
 export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' | 'off' | 'denied'> {
+  if (Platform.OS === 'web') return 'off'; // web preview: no native notifications
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!o.enabled) return 'off';
 
@@ -57,6 +58,7 @@ type Target = { book: number; chapter: number; verse: number };
 
 /** Opens the verse when the person taps a notification (also on cold start). */
 export function onVerseTapped(open: (t: Target) => void): () => void {
+  if (Platform.OS === 'web') return () => {};
   const handle = (r: Notifications.NotificationResponse | null) => {
     const d = r?.notification.request.content.data as Partial<Target> | undefined;
     if (d?.book && d.chapter && d.verse) open({ book: d.book, chapter: d.chapter, verse: d.verse });

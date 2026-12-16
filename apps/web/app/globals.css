@@ -153,3 +153,7 @@ mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; 
 .xref:hover, .xref:focus-visible { border-color: var(--accent); }
 .xref-ref { display: block; font-weight: 700; color: var(--accent); font-size: 15px; }
 .xref-text { display: block; margin-top: 2px; line-height: 1.5; font-size: calc(var(--fs) * .8); }
+
+.app-preview { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 24px; border: 1.5px solid var(--accent); border-radius: 16px; text-decoration: none; color: var(--text); background: var(--chip); }
+.app-preview strong { display: block; font-size: 17px; }
+.app-preview small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }

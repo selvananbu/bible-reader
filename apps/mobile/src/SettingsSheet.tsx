@@ -1,5 +1,5 @@
 import { t, type Lang } from '@bible/core';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import type { Palette, ThemeMode } from './theme';
@@ -42,6 +42,8 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
         ))}
       </View>
 
+      {Platform.OS !== 'web' && (
+        <>
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'dailyVerse')}</Text>
       <View style={styles.row}>
         <Option colors={colors} active={s.dailyVerse} label={t(lang, 'on')} onPress={() => set({ dailyVerse: true })} />
@@ -56,6 +58,8 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
             <Option colors={colors} active={false} label="+" onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
           </View>
           {notifyDenied && <Text style={{ color: '#C62828', marginTop: 8, fontSize: 14 }}>{t(lang, 'notificationsDenied')}</Text>}
+        </>
+      )}
         </>
       )}
 
