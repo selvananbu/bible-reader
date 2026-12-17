@@ -1,20 +1,67 @@
 [
   {
-    "id": "kjv", "abbrev": "KJV", "name": "King James Version", "lang": "en", "enabled": true,
+    "id": "kjv",
+    "abbrev": "KJV",
+    "name": "King James Version",
+    "lang": "en",
+    "enabled": true,
     "licence": "Public domain (Crown rights apply in the UK)",
     "attribution": "King James Version (1769). Public domain.",
-    "source": { "format": "csv", "path": "content/sources/KJV.csv" }
+    "source": {
+      "format": "csv",
+      "path": "content/sources/KJV.csv"
+    }
   },
   {
-    "id": "bsb", "abbrev": "BSB", "name": "Berean Standard Bible", "lang": "en", "enabled": true,
+    "id": "bsb",
+    "abbrev": "BSB",
+    "name": "Berean Standard Bible",
+    "lang": "en",
+    "enabled": true,
     "licence": "CC0 1.0 (public domain dedication)",
     "attribution": "The Holy Bible, Berean Standard Bible, BSB. Dedicated to the public domain.",
-    "source": { "format": "csv", "path": "content/sources/BSB.csv" }
+    "source": {
+      "format": "csv",
+      "path": "content/sources/BSB.csv"
+    }
   },
   {
-    "id": "taov", "abbrev": "தமிழ் O.V.", "name": "பரிசுத்த வேதாகமம் O.V. (BSI)", "lang": "ta", "enabled": false,
+    "id": "tairv",
+    "abbrev": "IRV",
+    "name": "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) - தமிழ்",
+    "lang": "ta",
+    "enabled": true,
+    "licence": "CC BY-SA 4.0",
+    "attribution": "Indian Revised Version (IRV) - Tamil (இந்தியன் ரீவைஸ்டு வேர்ஷன் - தமிழ்), copyright © 2017, 2019 Bridge Connectivity Solutions Pvt. Ltd. Licensed under Creative Commons Attribution-ShareAlike 4.0 (creativecommons.org/licenses/by-sa/4.0). Source: eBible.org. Text unchanged.",
+    "source": {
+      "format": "usfm",
+      "path": "content/sources/tairv/"
+    }
+  },
+  {
+    "id": "tatcv",
+    "abbrev": "TCV",
+    "name": "Biblica® திறந்தநிலை தமிழ் சமகால பதிப்பு™",
+    "lang": "ta",
+    "enabled": true,
+    "licence": "CC BY-SA 4.0",
+    "attribution": "Biblica® Open Indian Tamil Contemporary Version™ (Biblica® திறந்தநிலை தமிழ் சமகால பதிப்பு™). Copyright © 2005, 2020, 2022 by Biblica, Inc. பதிப்புரிமை © 2005, 2020, 2022 Biblica, Inc. “Biblica” is a trademark registered by Biblica, Inc., used with permission. Licensed under Creative Commons Attribution-ShareAlike 4.0 (creativecommons.org/licenses/by-sa/4.0). The original work is available for free at www.biblica.com and open.bible. Text unchanged.",
+    "source": {
+      "format": "usfm",
+      "path": "content/sources/tatcv/"
+    }
+  },
+  {
+    "id": "taov",
+    "abbrev": "தமிழ் O.V.",
+    "name": "பரிசுத்த வேதாகமம் O.V. (BSI)",
+    "lang": "ta",
+    "enabled": false,
     "licence": "Copyright Bible Society of India. Awaiting written permission.",
     "attribution": "Scripture quotations are from The Holy Bible, BSI - Tamil - O.V. published by The Bible Society of India. Used by permission. All rights reserved.",
-    "source": { "format": "usfm", "path": "content/sources/taov/" }
+    "source": {
+      "format": "usfm",
+      "path": "content/sources/taov/"
+    }
   }
 ]

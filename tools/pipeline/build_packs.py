@@ -139,6 +139,11 @@ def main() -> int:
             manifest.setdefault("upcoming", []).append({k: v[k] for k in ("id", "abbrev", "name", "lang")})
             continue
         src = ROOT / v["source"]["path"]
+        if not src.exists() or (src.is_dir() and not any(src.glob("*.[uU][sS][fF][mM]")) and not any(src.glob("*.SFM"))):
+            # Licensed and ready, but the source files haven't been added yet: list it as coming soon.
+            print(f"- {v['id']}: skipped (source not added yet: {v['source']['path']})")
+            manifest.setdefault("upcoming", []).append({k: v[k] for k in ("id", "abbrev", "name", "lang")})
+            continue
         verses = read_csv(src) if v["source"]["format"] == "csv" else read_usfm(src)
         grid, report = align(verses)
         info = {k: v[k] for k in ("id", "abbrev", "name", "lang", "licence", "attribution")} | {"packVersion": pack_version}
