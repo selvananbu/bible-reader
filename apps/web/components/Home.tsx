@@ -1,6 +1,6 @@
 'use client';
 import {
-  bookName, dailyVerseKey, formatShare, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
+  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
   type Lang, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
@@ -17,66 +17,31 @@ const verseText = (v: string, book: number, chapter: number, verse: number) =>
     .then((r) => r.json() as Promise<string[]>)
     .then((vs) => vs[verse - 1] ?? '');
 
-/** Home: welcome, continue reading, verse of the day and meditation, quick access, jumps, marks, study tools. */
+/** Home: date and greeting, verse of the day and meditation, search, continue reading, jumps, quick access, marks, study tools. */
 export function Home({ versions }: { versions: VersionInfo[] }) {
   const p = usePrefs();
   const lang = p.uiLang;
   const version = versions.find((v) => v.id === (p.currentVersion ?? p.lastRead?.v)) ?? versions[0]!;
   const [now, setNow] = useState<Date | null>(null); // client clock only: the page is pre-built
   useEffect(() => setNow(new Date()), []);
-  const first = !p.lastRead;
+  const greet = now ? greetingKey(now) : 'greetMorning';
 
   return (
     <main className="home">
-      <section className={`welcome ${now ? greetingKey(now) : ''}`} aria-labelledby="greet">
-        <div className="welcome-text">
-          <h1 id="greet">{now ? t(lang, greetingKey(now)) : ' '}</h1>
-          <p>{t(lang, first ? 'homeTaglineFirst' : 'homeTagline')}</p>
-        </div>
-        <TimeArt kind={now ? greetingKey(now) : null} />
-      </section>
+      <header className="hello" aria-labelledby="greet">
+        <p className="hello-date">{now ? formatToday(now, lang) : '\u00a0'}</p>
+        <h1 id="greet">{now ? t(lang, greet) : '\u00a0'}</h1>
+      </header>
 
+      <VerseOfDay version={version} lang={lang} greet={greet} />
       <GoTo versionId={version.id} lang={lang} />
-
-      <div className="home-grid">
-        <div className="home-main">
-          {p.lastRead ? <ContinueCard lang={lang} last={p.lastRead} /> : <StartCard lang={lang} versionId={version.id} />}
-          <QuickAccess lang={lang} versionId={version.id} />
-        </div>
-        <div className="home-side">
-          <VerseOfDay version={version} lang={lang} />
-          <MarksPreview lang={lang} versionId={version.id} />
-        </div>
-      </div>
-
+      {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
+      {p.lastRead && <ContinueCard lang={lang} last={p.lastRead} />}
       <JumpTo lang={lang} versionId={version.id} />
+      <QuickAccess lang={lang} versionId={version.id} />
+      <MarksPreview lang={lang} versionId={version.id} />
       <StudyTools lang={lang} last={p.lastRead ?? { v: version.id, book: 43, chapter: 3, verse: 16 }} />
     </main>
-  );
-}
-
-function TimeArt({ kind }: { kind: string | null }) {
-  if (!kind) return null;
-  const c = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const };
-  return (
-    <svg className="time-art" width="64" height="48" viewBox="0 0 64 48" aria-hidden>
-      {kind === 'greetEvening' ? (
-        <>
-          <path d="M40 8a16 16 0 1 0 14 22A13 13 0 0 1 40 8z" {...c} />
-          <path d="M18 10v4M16 12h4M12 24v3M10.5 25.5h3" {...c} />
-        </>
-      ) : kind === 'greetAfternoon' ? (
-        <>
-          <circle cx="32" cy="22" r="9" {...c} />
-          <path d="M32 5v5M32 34v5M15 22h5M44 22h5M20 10l3.5 3.5M40.5 30.5 44 34M44 10l-3.5 3.5M23.5 30.5 20 34" {...c} />
-        </>
-      ) : (
-        <>
-          <path d="M18 34a14 14 0 0 1 28 0" {...c} />
-          <path d="M8 40h48M32 8v6M14 18l4 4M50 18l-4 4" {...c} />
-        </>
-      )}
-    </svg>
   );
 }
 
@@ -122,22 +87,7 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
   );
 }
 
-function StartCard({ lang, versionId }: { lang: Lang; versionId: string }) {
-  return (
-    <>
-      <section className="card continue" aria-labelledby="start">
-        <p className="eyebrow" id="start">{t(lang, 'startReading')}</p>
-        <p style={{ margin: '0 0 12px' }}>{t(lang, 'startBody')}</p>
-        <Link className="btn-primary" href={`/${versionId}/john/1/`}>
-          {t(lang, 'startBtn')} <span aria-hidden>→</span>
-        </Link>
-        <a className="btn-secondary" href="#jump">{t(lang, 'chooseBook')}</a>
-      </section>
-    </>
-  );
-}
-
-function VerseOfDay({ version, lang }: { version: VersionInfo; lang: Lang }) {
+function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang; greet: string }) {
   const [state, setState] = useState<{ key: number; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -145,7 +95,7 @@ function VerseOfDay({ version, lang }: { version: VersionInfo; lang: Lang }) {
     const r = fromKey(key);
     verseText(version.id, r.book, r.chapter, r.verse).then((text) => setState({ key, text })).catch(() => {});
   }, [version.id]);
-  if (!state) return <section className="card daily" aria-busy><p className="eyebrow">{t(lang, 'dailyVerse')}</p><p className="skeleton" /></section>;
+  if (!state) return <section className={`votd-hero ${greet}`} aria-busy><p className="eyebrow">{t(lang, 'dailyVerse')}</p><p className="skeleton" /></section>;
   const r = fromKey(state.key);
   const href = `/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`;
   const share = async () => {
@@ -163,14 +113,14 @@ function VerseOfDay({ version, lang }: { version: VersionInfo; lang: Lang }) {
     setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <section className="card daily" aria-labelledby="votd">
-      <p className="eyebrow" id="votd"><span aria-hidden>❝ </span>{t(lang, 'dailyVerse')}</p>
-      <p className="votd-text">{state.text}</p>
+    <section className={`votd-hero ${greet}`} aria-labelledby="votd">
+      <p className="eyebrow" id="votd">{t(lang, 'dailyVerse')}</p>
+      <p className="votd-text">“{state.text}”</p>
       <p className="votd-ref">{bookName(r.book, lang)} {r.chapter}:{r.verse} · {version.abbrev}</p>
       {lang === 'ta' && <p className="hint">{t(lang, 'tamilSoon')}</p>}
       <div className="row">
-        <button className="btn-ghost" onClick={share}>{copied ? t(lang, 'copied') : t(lang, 'share')}</button>
-        <Link className="btn-ghost" href={href}>{t(lang, 'open')} <span aria-hidden>→</span></Link>
+        <button className="hero-btn" onClick={share}>{copied ? t(lang, 'copied') : t(lang, 'share')}</button>
+        <Link className="hero-btn solid" href={href}>{t(lang, 'open')} <span aria-hidden>→</span></Link>
       </div>
       <Link className="meditate" href="/meditation/">
         <span className="med-ico" aria-hidden>

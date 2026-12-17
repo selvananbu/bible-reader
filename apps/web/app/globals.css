@@ -187,21 +187,11 @@ mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; 
 html:lang(ta) .verses, html:lang(ta) .votd-text, html:lang(ta) .med-body { line-height: 1.8; }
 
 main.home { max-width: 1120px; padding-top: 0; }
-.welcome { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 -20px 16px; padding: 24px 20px 20px; border-radius: 0 0 24px 24px; background: linear-gradient(180deg, var(--wash-morning), transparent); }
-.welcome.greetAfternoon { background: linear-gradient(180deg, var(--wash-afternoon), transparent); }
-.welcome.greetEvening { background: linear-gradient(180deg, var(--wash-evening), transparent); }
-.welcome h1 { margin: 0; font-size: 30px; line-height: 1.25; }
-.welcome p { margin: 6px 0 0; color: var(--muted); font-size: 17px; }
-.time-art { color: #c56a1a; flex: none; margin-top: 4px; }
-.greetEvening .time-art { color: var(--accent); }
 
 .goto-lg { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; border: 1.5px solid var(--border); border-radius: 28px; background: var(--bg); color: var(--muted); margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
 .goto-lg:focus-within { border-color: var(--accent); }
 .goto-lg input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 17px; min-height: 52px; }
 
-.home-grid { display: grid; gap: 20px; }
-.home-main, .home-side { display: grid; gap: 20px; align-content: start; }
-@media (min-width: 1024px) { .home-grid { grid-template-columns: 1.25fr 1fr; gap: 32px; } }
 
 .card { background: var(--surface); border-radius: 16px; padding: 18px 20px; }
 .card-title { font-size: 19px; margin: 0 0 12px; }
@@ -309,14 +299,6 @@ main.med { max-width: 640px; }
 .med-done .med-title { font-size: 44px; }
 
 /* Phone order: continue → verse of the day → quick access → marks (the two columns only exist on desktop) */
-@media (max-width: 1023px) {
-  .home-main, .home-side { display: contents; }
-  .home-main > *:first-child { order: 1; }
-  .home-side > .daily { order: 2; }
-  .home-main > section[aria-labelledby='qa'] { order: 3; }
-  .home-side > section[aria-labelledby='mm'] { order: 4; }
-  .home-main > .card:not(.continue) { order: 0; }
-}
 
 /* Insights: people and places */
 .ent-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
@@ -347,3 +329,33 @@ main.med { max-width: 640px; }
 .fact details summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .fact details ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
 .fact details li { margin: 4px 0; }
+
+/* Home header: date and greeting */
+.brand-title { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; margin-right: auto; }
+.hello { margin: 8px 0 16px; }
+.hello-date { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.hello h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; }
+.home > * + * { margin-top: 20px; }
+
+/* Verse of the day: colour follows the time of day */
+.votd-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px; color: #fff; background: #b4501a; }
+.votd-hero.greetAfternoon { background: #1f5fbf; }
+.votd-hero.greetEvening { background: #2e2a6b; }
+.votd-hero::before, .votd-hero::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }
+.votd-hero::before { width: 180px; height: 180px; top: -60px; right: -40px; }
+.votd-hero::after { width: 200px; height: 200px; bottom: -80px; left: -50px; }
+.votd-hero > * { position: relative; }
+.votd-hero .eyebrow { color: rgba(255,255,255,.8); letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
+.votd-hero .votd-text { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: #fff; }
+.votd-hero .votd-ref { color: #fff; margin: 0 0 14px; }
+.votd-hero .hint { color: rgba(255,255,255,.8); }
+.votd-hero .row { display: flex; gap: 10px; }
+.hero-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 24px; border: 0; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; }
+.hero-btn.solid { background: #fff; color: #b4501a; }
+.greetAfternoon .hero-btn.solid { color: #1f5fbf; }
+.greetEvening .hero-btn.solid { color: #2e2a6b; }
+.votd-hero .meditate { background: rgba(0,0,0,.18); border: 0; color: #fff; }
+.votd-hero .meditate small { color: rgba(255,255,255,.8); }
+.votd-hero .med-ico { color: #fff; background: rgba(255,255,255,.18); }
+.votd-hero .meditate .chev { color: #fff; }
+.votd-hero .skeleton { background: rgba(255,255,255,.2); }

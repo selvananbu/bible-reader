@@ -3,7 +3,7 @@ import type { Lang } from './books';
 /** App UI strings. The UI language is independent of the Bible language. */
 const STRINGS = {
   en: {
-    appName: 'Bible',
+    appName: 'The Bible',
     oldTestament: 'Old Testament',
     newTestament: 'New Testament',
     chooseBook: 'Choose a book',

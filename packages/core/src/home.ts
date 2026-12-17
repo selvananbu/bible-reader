@@ -24,3 +24,12 @@ export const sectionBooks = (key: SectionKey): number[] => {
   const s = SECTIONS.find((x) => x.key === key)!;
   return Array.from({ length: s.last - s.first + 1 }, (_, i) => s.first + i);
 };
+
+/** Today's date for the home header, e.g. "Thursday, 17 December" / "வியாழன், 17 டிசம்பர்". */
+export function formatToday(date: Date, lang: 'en' | 'ta'): string {
+  try {
+    return date.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  } catch {
+    return date.toDateString();
+  }
+}

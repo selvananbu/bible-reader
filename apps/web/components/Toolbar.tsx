@@ -78,6 +78,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   return (
     <div className="head" ref={header}>
       <nav className="bar" aria-label={t(lang, 'appName')}>
+        {hideGoto && <span className="brand-title">{t(lang, 'appName')}</span>}
         <Link className="chip icon brand desktop-only" href="/" aria-label={t(lang, 'home')}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5z" /><path d="M20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
         </Link>
