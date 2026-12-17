@@ -1,7 +1,16 @@
 // Extends app.json. EXPO_BASE_URL lets the web preview of this app live under a sub-path,
 // e.g. /bible-reader/app/ on GitHub Pages. Native builds ignore it.
+// EXPO_PROJECT_ID (a GitHub repository variable) links the app to its Expo project, so phone
+// previews can be published with EAS Update and opened in Expo Go. No runtimeVersion is set on
+// purpose: updates that carry one can't be opened in Expo Go.
+const projectId = process.env.EXPO_PROJECT_ID;
+
 module.exports = ({ config }) => ({
   ...config,
+  ...(projectId && {
+    extra: { ...config.extra, eas: { ...config.extra?.eas, projectId } },
+    updates: { ...config.updates, url: `https://u.expo.dev/${projectId}` },
+  }),
   web: {
     ...config.web,
     output: 'single',

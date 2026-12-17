@@ -1,0 +1,85 @@
+name: Phone preview (Expo Go)
+
+# Publishes the mobile app's JavaScript to the "preview" channel on Expo, on every push to main that
+# touches the app, the shared core or the content. Open it on the iPhone in Expo Go from the link in
+# the run summary; the same link always opens the newest preview. No native build, no app store.
+# Needs: repository secret EXPO_TOKEN and repository variable EXPO_PROJECT_ID (see docs/phone-preview.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/core/**'
+      - 'content/**'
+      - 'tools/pipeline/**'
+      - '.github/workflows/phone-preview.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: phone-preview
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$EXPO_TOKEN" ] || [ -z "$EXPO_PROJECT_ID" ]; then
+            echo "::notice::Phone preview is off: add the EXPO_TOKEN secret and the EXPO_PROJECT_ID variable (docs/phone-preview.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: steps.setup.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.setup.outputs.ready == 'true'
+        name: Build content (bundled Bible text)
+        run: npm run content
+      - if: steps.setup.outputs.ready == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - if: steps.setup.outputs.ready == 'true'
+        name: Publish update to the preview channel
+        working-directory: apps/mobile
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Manual preview' }}
+        run: |
+          eas update --branch preview --platform ios --message "$(echo "$MESSAGE" | head -n1)" --non-interactive --json > update.json
+          cat update.json
+      - if: steps.setup.outputs.ready == 'true'
+        name: Write the Expo Go link
+        working-directory: apps/mobile
+        run: |
+          RUNTIME=$(node -e "const u=require('./update.json');console.log((Array.isArray(u)?u[0]:u).runtimeVersion)")
+          GROUP=$(node -e "const u=require('./update.json');console.log((Array.isArray(u)?u[0]:u).group)")
+          LINK="exps://u.expo.dev/${EXPO_PROJECT_ID}?runtime-version=${RUNTIME}&channel-name=preview"
+          QR="https://qr.expo.dev/eas-update?slug=exp&projectId=${EXPO_PROJECT_ID}&runtimeVersion=${RUNTIME}&channel=preview"
+          {
+            echo "## Phone preview published"
+            echo ""
+            echo "Open in **Expo Go** on your iPhone. This link always opens the newest preview:"
+            echo ""
+            echo "\`$LINK\`"
+            echo ""
+            echo "![QR code]($QR)"
+            echo ""
+            echo "Runtime: \`$RUNTIME\` · update group: \`$GROUP\`"
+          } >> "$GITHUB_STEP_SUMMARY"
