@@ -64,6 +64,10 @@ def read_csv(path: Path) -> dict[int, str]:
     return verses
 
 
+# Marks a verse whose text is printed with the verse before it (shown as a small arrow in the apps).
+JOINED = "\u2191"
+
+
 def read_usfm(folder: Path) -> dict[int, str]:
     """Minimal USFM reader: \\id, \\c, \\v; strips footnotes, cross-refs and character markers."""
     verses: dict[int, str] = {}
@@ -84,17 +88,31 @@ def read_usfm(folder: Path) -> dict[int, str]:
                 chapter, cur = int(cm.group(1)), None
                 continue
             for part in re.split(r"(?=\\v\s+\d+)", line):
-                if vm := re.match(r"\\v\s+(\d+)(?:-\d+)?\s*(.*)", part):
+                if vm := re.match(r"\\v\s+(\d+)(?:-(\d+))?\s*(.*)", part):
                     cur = key(book, chapter, int(vm.group(1)))
-                    verses[cur] = vm.group(2)
+                    verses[cur] = vm.group(3)
+                    # Joined verses ("\v 1-2"): the text sits at the first; the rest are marked as joined.
+                    for n in range(int(vm.group(1)) + 1, int(vm.group(2) or 0) + 1):
+                        verses[key(book, chapter, n)] = JOINED
                 elif cur and not re.match(r"\\(s\d?|ms|mr|r|d|h|toc\d|mt\d?|id|ide)\b", part.strip()):
                     verses[cur] += " " + part
-    return {k: clean(re.sub(r"\\\+?\w+\*?", " ", v)) for k, v in verses.items()}
+    return {k: v if v == JOINED else clean(re.sub(r"\\\+?\w+\*?", " ", v)) for k, v in verses.items()}
 
 
 def align(verses: dict[int, str]) -> tuple[list[list[list[str]]], dict]:
-    """Place verses on the canonical grid. Extra verses fail; missing verses are reported."""
+    """Place verses on the canonical grid. Extra verses fail; missing verses are reported.
+    A verse past the end of a KJV chapter (modern Bibles split 3 John 1:14 into 14 and 15) joins the
+    chapter's last KJV verse, which holds the same words in the KJV."""
     expected = {key(b["no"], ci + 1, v) for b in BOOKS for ci, n in enumerate(b["verses"]) for v in range(1, n + 1)}
+    verses = dict(verses)
+    for k in sorted(set(verses) - expected):
+        b, c, v = k // 1_000_000, k // 1000 % 1000, k % 1000
+        counts = BOOKS[b - 1]["verses"] if 1 <= b <= len(BOOKS) else []
+        if 1 <= c <= len(counts) and v > counts[c - 1]:
+            last = key(b, c, counts[c - 1])
+            extra_text = verses.pop(k)
+            if extra_text and extra_text != JOINED:
+                verses[last] = f"{verses.get(last, '')} {extra_text}".strip()
     extra = sorted(set(verses) - expected)
     missing = sorted(expected - {k for k, t in verses.items() if t})
     grid = [[[verses.get(key(b["no"], ci + 1, v), "") for v in range(1, n + 1)] for ci, n in enumerate(b["verses"])] for b in BOOKS]

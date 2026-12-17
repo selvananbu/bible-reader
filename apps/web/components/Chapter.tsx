@@ -164,7 +164,7 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
                 {mark?.bookmark && <span className="mk" aria-label={t(lang, 'bookmark')}> ★</span>}
               </span>
               <span>
-                {text || absent}
+                {text === '↑' ? <span className="absent" title={t(lang, 'joinedVerse')}>↑</span> : text || absent}
                 {mark?.note && <span className="note-text">✎ {mark.note}</span>}
                 {other && !sideBySide && alt && (
                   <span className="alt">

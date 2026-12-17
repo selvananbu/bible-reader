@@ -149,7 +149,12 @@ export function Reader() {
       const alt = compare?.[n - 1];
       const body = (str: string | undefined, muted = false) =>
         str ? (
-          <Text style={[{ color: muted ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6 }, scriptStyle(str, s.textSize)]}>{str}</Text>
+          <Text
+            style={[{ color: muted || str === '↑' ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6 }, scriptStyle(str, s.textSize)]}
+            accessibilityLabel={str === '↑' ? t(s.uiLang, 'joinedVerse') : undefined}
+          >
+            {str}
+          </Text>
         ) : (
           <Text style={{ color: colors.muted, fontSize: s.textSize * 0.8, fontStyle: 'italic' }}>—</Text>
         );
@@ -187,7 +192,7 @@ export function Reader() {
         </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash],
+    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash],
   );
 
 
