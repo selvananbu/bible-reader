@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -42,11 +43,12 @@ export function Shell() {
   );
 
   const close = () => nav.openPanel(null);
-  const tabs: { key: string; label: string; icon: string; active: boolean; onPress: () => void }[] = [
-    { key: 'home', label: t(lang, 'home'), icon: '⌂', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
-    { key: 'read', label: t(lang, 'books'), icon: '📖', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
-    { key: 'search', label: t(lang, 'search'), icon: '🔍', active: nav.panel === 'search', onPress: () => nav.search('') },
-    { key: 'marks', label: t(lang, 'myMarks'), icon: '★', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
+  // Standard iOS-style tab icons (Ionicons): outline when idle, filled when selected.
+  const tabs: { key: string; label: string; icon: TabIcon; active: boolean; onPress: () => void }[] = [
+    { key: 'home', label: t(lang, 'home'), icon: 'home', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
+    { key: 'read', label: t(lang, 'books'), icon: 'book', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
+    { key: 'search', label: t(lang, 'search'), icon: 'search', active: nav.panel === 'search', onPress: () => nav.search('') },
+    { key: 'marks', label: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
   ];
 
   return (
@@ -67,7 +69,7 @@ export function Shell() {
             accessibilityLabel={tab.label}
             style={styles.tab}
           >
-            <Text style={{ fontSize: 22, color: tab.active ? colors.accent : colors.muted }}>{tab.icon}</Text>
+            <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={24} color={tab.active ? colors.accent : colors.muted} />
             <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={2}>
               {tab.label}
             </Text>
@@ -93,8 +95,10 @@ export function Shell() {
   );
 }
 
+type TabIcon = 'home' | 'book' | 'search' | 'bookmark';
+
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 6 },
+  tabLabel: { fontSize: 11, fontWeight: '600', textAlign: 'center', letterSpacing: 0.1 },
 });
