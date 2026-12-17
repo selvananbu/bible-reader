@@ -1,4 +1,4 @@
-import { bookName, fromKey, highlightParts, searchPack, t, type CompactPack, type SearchResult, type SearchScope } from '@bible/core';
+import { bookName, fromKey, highlightParts, parseReference, searchPack, suggestQuery, t, type CompactPack, type SearchResult, type SearchScope } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { store } from './content';
@@ -39,12 +39,19 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
     };
   }, [visible, s.version]);
 
-  const result: SearchResult | null = useMemo(
-    () => (pack && query.trim() ? searchPack(pack, query, { scope: scope as SearchScope, limit: 2000 }) : null),
-    [pack, query, scope],
-  );
+  // Nothing found? Try again with misspelt words corrected, and say so (with a way back).
+  const [strict, setStrict] = useState(false);
+  const result = useMemo((): (SearchResult & { corrected?: string }) | null => {
+    if (!pack || !query.trim()) return null;
+    const exact = searchPack(pack, query, { scope: scope as SearchScope, limit: 2000 });
+    if (exact.total || strict) return exact;
+    const fixed = suggestQuery(pack, query);
+    return fixed ? { ...searchPack(pack, fixed, { scope: scope as SearchScope, limit: 2000 }), corrected: fixed } : exact;
+  }, [pack, query, scope, strict]);
+  const ref = query.trim() ? parseReference(query) : null;
 
   const submit = () => {
+    setStrict(false);
     setQuery(input);
     setShown(PAGE);
   };
@@ -75,8 +82,30 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
       </View>
       <Text style={[styles.hint, { color: colors.muted }]}>{t(lang, 'searchHint')}</Text>
 
+      {ref && (
+        <Button
+          variant="tonal"
+          icon="book-outline"
+          label={`${bookName(ref.book, lang)} ${ref.chapter}${ref.wholeChapter ? '' : `:${ref.verse}`}`}
+          onPress={() => {
+            set({ book: ref.book, chapter: ref.chapter, verse: ref.verse });
+            onClose();
+            onOpenVerse?.();
+          }}
+          style={{ marginTop: 8, alignSelf: 'stretch' }}
+        />
+      )}
+
       {result && (
         <>
+          {result.corrected && (
+            <View style={{ marginTop: 8 }}>
+              <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'showingFor', { q: result.corrected })}</Text>
+              <Pressable onPress={() => setStrict(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{t(lang, 'searchInstead', { q: query })}</Text>
+              </Pressable>
+            </View>
+          )}
           <View style={[styles.row, { flexWrap: 'wrap', marginVertical: 8 }]}>
             {scopes.map(([k, label]) => (
               <Pressable

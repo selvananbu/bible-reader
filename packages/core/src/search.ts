@@ -1,5 +1,6 @@
 import { BOOKS } from './books';
 import type { CompactPack } from './content';
+import { allowedTypos, editDistance } from './fuzzy';
 import { toKey, type VerseKey } from './verseKey';
 
 /**
@@ -106,4 +107,47 @@ export function highlightParts(text: string, ranges: [number, number][]): { text
   }
   if (at < text.length) parts.push({ text: text.slice(at), match: false });
   return parts;
+}
+
+// Every word in a version with how often it appears, built once per pack (about 13k English words).
+const VOCAB = new WeakMap<CompactPack, Map<string, number>>();
+function vocabulary(pack: CompactPack): Map<string, number> {
+  let v = VOCAB.get(pack);
+  if (v) return v;
+  v = new Map();
+  const word = new RegExp(`[${WORD}]+`, 'gu');
+  for (const book of pack) for (const ch of book ?? []) for (const verse of ch ?? []) {
+    for (const m of (verse ?? '').toLowerCase().matchAll(word)) v.set(m[0], (v.get(m[0]) ?? 0) + 1);
+  }
+  VOCAB.set(pack, v);
+  return v;
+}
+
+/**
+ * Spelling help for a search that found nothing: each word that no Bible word starts with is replaced
+ * by the closest common word ("rightousness" -> "righteousness", "beleive" -> "believe").
+ * Returns the corrected query, or null when there is nothing to correct.
+ */
+export function suggestQuery(pack: CompactPack, query: string): string | null {
+  const vocab = vocabulary(pack);
+  const words = [...vocab.keys()];
+  let changed = false;
+  const out = parseQuery(query).map((term) => {
+    if (/\s/.test(term)) return `"${term}"`; // leave quoted phrases alone
+    const t = term.toLowerCase();
+    if (vocab.has(t) || words.some((w) => w.startsWith(t))) return term;
+    const max = allowedTypos([...t].length);
+    let best = '';
+    let bestScore = Infinity;
+    for (const w of words) {
+      const d = editDistance(t, w, max);
+      if (d > max) continue;
+      const score = d - Math.log10(vocab.get(w)!) / 10; // fewer typos first, then the more common word
+      if (score < bestScore) (bestScore = score), (best = w);
+    }
+    if (!best) return term;
+    changed = true;
+    return best;
+  });
+  return changed ? out.join(' ') : null;
 }

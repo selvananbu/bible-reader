@@ -368,3 +368,5 @@ html[data-theme='dark'] .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6
 .votd-hero .med-ico { color: var(--h-accent); background: color-mix(in srgb, var(--h-accent) 12%, transparent); }
 .votd-hero .meditate .chev { color: var(--h-accent); }
 .votd-hero .skeleton { background: color-mix(in srgb, var(--h-accent) 15%, transparent); }
+
+.link-btn { background: none; border: 0; padding: 8px 0; min-height: 44px; color: var(--accent); font-weight: 600; font-size: 16px; cursor: pointer; }

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BOOKS, fromKey, highlightParts, parseQuery, searchPack, type CompactPack } from './index';
+import { BOOKS, fromKey, highlightParts, parseQuery, searchPack, suggestQuery, type CompactPack } from './index';
 
 const packPath = path.resolve(__dirname, '../../../content/dist/packs/kjv.json');
 const kjv: CompactPack | null = fs.existsSync(packPath) ? JSON.parse(fs.readFileSync(packPath, 'utf8')) : null;
@@ -68,5 +68,28 @@ describe.runIf(kjv)('searchPack on the full KJV', () => {
     const r = searchPack(kjv!, 'lord', { limit: 50 });
     expect(r.hits).toHaveLength(50);
     expect(r.total).toBeGreaterThan(6000);
+  });
+});
+
+describe('spelling help', () => {
+  const pack = [[["In the beginning God created the heaven and the earth.", "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish."]], [["Blessed are they which do hunger and thirst after righteousness: for they shall be filled."]]] as unknown as CompactPack;
+  it('corrects misspelt words', () => {
+    expect(suggestQuery(pack, 'rightousness')).toBe('righteousness');
+    expect(suggestQuery(pack, 'beleiveth')).toBe('believeth');
+    expect(suggestQuery(pack, 'begining God')).toBe('beginning God');
+  });
+  it('leaves words that already match', () => {
+    expect(suggestQuery(pack, 'love')).toBeNull(); // "loved" starts with it
+    expect(suggestQuery(pack, 'zzzzqqq')).toBeNull();
+  });
+});
+
+describe.runIf(fs.existsSync(packPath))('spelling help on the KJV', () => {
+  it('finds the intended word', () => {
+    const kjv = JSON.parse(fs.readFileSync(packPath, 'utf8')) as CompactPack;
+    const t0 = Date.now();
+    expect(suggestQuery(kjv, 'rightousness')).toBe('righteousness');
+    expect(suggestQuery(kjv, 'shephered')).toBe('shepherd');
+    expect(Date.now() - t0).toBeLessThan(3000);
   });
 });

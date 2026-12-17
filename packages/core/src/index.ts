@@ -11,3 +11,4 @@ export * from './original';
 export * from './home';
 export * from './meditation';
 export * from './insights';
+export * from './fuzzy';

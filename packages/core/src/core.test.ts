@@ -112,3 +112,34 @@ describe('meditation', () => {
     for (const p of REFLECTION_PROMPTS) expect(p.ta.length).toBeGreaterThan(0);
   });
 });
+
+describe('forgiving references', () => {
+  const ref = (q: string) => {
+    const r = parseReference(q);
+    return r && `${r.book} ${r.chapter}:${r.verse}${r.fuzzy ? ' ~' : ''}`;
+  };
+  it('matches misspelt book names', () => {
+    expect(ref('Thimothy 5:8')).toBe('54 5:8 ~'); // only 1 Timothy has a chapter 5
+    expect(ref('Thimothy 2:15')).toBe('54 2:15 ~'); // both have it: the first is chosen
+    expect(ref('2 Thimothy 2:15')).toBe('55 2:15 ~');
+    expect(ref('jhon 3:16')).toBe('43 3:16 ~');
+    expect(ref('mathew 5:3')).toBe('40 5:3 ~');
+    expect(ref('revelations 21:4')).toBe('66 21:4 ~');
+    expect(ref('genisis 1:1')).toBe('1 1:1 ~');
+    expect(ref('psalm 23')).toBe('19 23:1');
+    expect(ref('salms 23')).toBe('19 23:1 ~');
+    expect(ref('corinthians 13:4')).toBe('46 13:4 ~');
+  });
+  it('matches partly typed names', () => {
+    expect(ref('phili 4:13')).toBe('50 4:13 ~');
+    expect(ref('deut 6:5')).toBe('5 6:5');
+    expect(ref('eccles 3:1')).toBe('21 3:1 ~');
+  });
+  it('matches Tamil with a typo', () => {
+    expect(ref('யோவன் 3:16')).toBe('43 3:16 ~');
+  });
+  it('leaves plain words for word search', () => {
+    for (const q of ['number', 'sun', 'love one another', 'grace', 'the lord 3']) expect(ref(q)).toBeNull();
+    expect(ref('John 99:1')).toBeNull();
+  });
+});

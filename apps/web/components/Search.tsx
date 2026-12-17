@@ -1,5 +1,5 @@
 'use client';
-import { bookName, fromKey, highlightParts, parseReference, searchPack, t, type CompactPack, type SearchScope, type VersionInfo } from '@bible/core';
+import { bookName, fromKey, highlightParts, parseReference, searchPack, suggestQuery, t, type CompactPack, type SearchScope, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -40,17 +40,25 @@ export function Search({ versions }: { versions: VersionInfo[] }) {
     };
   }, [version.id]);
 
-  const result = useMemo(() => (pack && urlQ ? searchPack(pack, urlQ, { scope: toScope(scope), limit: 2000 }) : null), [pack, urlQ, scope]);
+  // Nothing found? Try again with misspelt words corrected, and say so (with a way back).
+  const [strict, setStrict] = useState(false);
+  useEffect(() => setStrict(false), [urlQ]);
+  const corrected = useMemo(() => {
+    if (!pack || !urlQ || strict) return null;
+    return searchPack(pack, urlQ, { limit: 1 }).total ? null : suggestQuery(pack, urlQ);
+  }, [pack, urlQ, strict]);
+  const q = corrected ?? urlQ;
+  const result = useMemo(() => (pack && q ? searchPack(pack, q, { scope: toScope(scope), limit: 2000 }) : null), [pack, q, scope]);
   const ref = parseReference(urlQ);
 
   // Books that have hits, for the scope chips (counted over the whole Bible).
   const byBook = useMemo(() => {
-    if (!pack || !urlQ) return [];
-    const all = searchPack(pack, urlQ, { limit: 100000 });
+    if (!pack || !q) return [];
+    const all = searchPack(pack, q, { limit: 100000 });
     const counts = new Map<number, number>();
     for (const h of all.hits) counts.set(fromKey(h.key).book, (counts.get(fromKey(h.key).book) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
-  }, [pack, urlQ]);
+  }, [pack, q]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,6 +104,13 @@ export function Search({ versions }: { versions: VersionInfo[] }) {
 
       {result && (
         <>
+          {corrected && (
+            <p>
+              {t(lang, 'showingFor', { q: corrected })}
+              <br />
+              <button className="link-btn" onClick={() => setStrict(true)}>{t(lang, 'searchInstead', { q: urlQ })}</button>
+            </p>
+          )}
           <div className="row" style={{ margin: '12px 0' }} role="group" aria-label="Scope">
             {(['all', 'OT', 'NT'] as const).map((k) => (
               <button key={k} className="opt" aria-pressed={scope === k} onClick={() => setScope(k)}>
