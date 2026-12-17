@@ -7,11 +7,13 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { loadLexicon, loadOriginal } from './remote';
 import { useSettings } from './settings';
-import { Sheet } from './Sheet';
+import { Sheet, useLastValue } from './Sheet';
 import type { Palette } from './theme';
 
 /** The verse in Hebrew or Greek, word by word; tap a word for its lexicon entry. */
-export function OriginalSheet({ verseKey, onClose }: { verseKey: VerseKey | null; onClose: () => void }) {
+export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseKey | null; onClose: () => void }) {
+  // Keep showing the last verse while the sheet slides closed.
+  const verseKey = useLastValue(openKey);
   const { s, colors } = useSettings();
   const lang = s.uiLang;
   const ref = verseKey ? fromKey(verseKey) : null;
@@ -60,7 +62,7 @@ export function OriginalSheet({ verseKey, onClose }: { verseKey: VerseKey | null
   const w = picked !== null ? words[picked] : undefined;
 
   return (
-    <Sheet visible={verseKey !== null} title={verseKey ? `${t(lang, 'original')} · ${formatRange(verseKey, null, lang)} · ${t(lang, language)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'original')} · ${formatRange(verseKey, null, lang)} · ${t(lang, language)}` : ''} onClose={onClose}>
       {language === 'greek' && (
         <View style={styles.row}>
           {(['tr', 'critical'] as const).map((g) => (

@@ -53,7 +53,9 @@ export function Home() {
   const [contText, setContText] = useState('');
   const [texts, setTexts] = useState<Record<number, string>>({});
   const [query, setQuery] = useState('');
+  // The section stays set after closing so the sheet keeps its content while it slides away.
   const [sheet, setSheet] = useState<(typeof SECTIONS)[number] | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const recent = listMarks(marks).slice(0, 3);
   const recentIds = recent.map((m) => m.key).join(',');
 
@@ -178,7 +180,7 @@ export function Home() {
           {SECTIONS.map((sec) => (
             <Pressable
               key={sec.key}
-              onPress={() => setSheet(sec)}
+              onPress={() => (setSheet(sec), setSheetOpen(true))}
               accessibilityRole="button"
               accessibilityHint={t(lang, 'chooseBook')}
               style={({ pressed }) => [styles.jtab, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
@@ -191,7 +193,7 @@ export function Home() {
             </Pressable>
           ))}
         </View>
-        <BookPicker visible={!!sheet} section={sheet} onClose={() => setSheet(null)} onSearch={(q) => nav.search(q)} onPicked={() => nav.go('read')} />
+        <BookPicker visible={sheetOpen} section={sheet} onClose={() => setSheetOpen(false)} onSearch={(q) => nav.search(q)} onPicked={() => nav.go('read')} />
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'quickAccess')}</Text>
         <View style={styles.tiles}>

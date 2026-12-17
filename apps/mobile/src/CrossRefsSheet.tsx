@@ -4,12 +4,14 @@ import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { getXrefs, store } from './content';
 import { Button } from './ui';
 import { useSettings } from './settings';
-import { Sheet } from './Sheet';
+import { Sheet, useLastValue } from './Sheet';
 
 const FIRST = 8;
 
 /** Related verses for one verse, ranked by OpenBible.info votes, with text in the current version. */
-export function CrossRefsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKey | null; onClose: () => void; onOpen: () => void }) {
+export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey: VerseKey | null; onClose: () => void; onOpen: () => void }) {
+  // Keep showing the last verse while the sheet slides closed.
+  const verseKey = useLastValue(openKey);
   const { s, set, colors } = useSettings();
   const lang = s.uiLang;
   const [pack, setPack] = useState<CompactPack | null>(null);
@@ -35,7 +37,7 @@ export function CrossRefsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseK
   };
 
   return (
-    <Sheet visible={verseKey !== null} title={verseKey ? `${t(lang, 'crossRefs')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'crossRefs')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
       {refs.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noCrossRefs')}</Text>}
       {(all ? refs : refs.slice(0, FIRST)).map((r) => (
         <Pressable

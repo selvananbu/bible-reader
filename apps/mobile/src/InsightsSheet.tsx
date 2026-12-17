@@ -7,12 +7,14 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { loadCards, loadEntities, loadInsightIndex } from './remote';
 import { Button } from './ui';
 import { useSettings } from './settings';
-import { Sheet } from './Sheet';
+import { Sheet, useLastValue } from './Sheet';
 
 const ICON = { person: '👤', place: '📍', group: '👥' } as const;
 
 /** Insights for a verse: hand-written fact cards with sources, then the people and places it names (STEPBible TIPNR). */
-export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKey | null; onClose: () => void; onOpen: () => void }) {
+export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey: VerseKey | null; onClose: () => void; onOpen: () => void }) {
+  // Keep showing the last verse while the sheet slides closed.
+  const verseKey = useLastValue(openKey);
   const { s, colors, set } = useSettings();
   const lang = s.uiLang;
   const [data, setData] = useState<{ key: VerseKey; all: Entity[]; items: { id: number; e: Entity }[] } | null>(null);
@@ -54,7 +56,7 @@ export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKe
   const extra = ready && open !== null && !ready.items.some((x) => x.id === open) ? [{ id: open, e: ready.all[open]! }] : [];
 
   return (
-    <Sheet visible={verseKey !== null} title={verseKey ? `${t(lang, 'insights')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'insights')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
       {!ready && !failed && <ActivityIndicator style={{ marginVertical: 16 }} color={colors.accent} />}
       {failed && <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'originalOffline')}</Text>}
       {facts.length > 0 && <Text style={[styles.secTitle, { color: colors.muted }]}>💡 {t(lang, 'didYouKnow')}</Text>}

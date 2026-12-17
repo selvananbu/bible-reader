@@ -27,12 +27,17 @@ export function BookPicker({
   const [error, setError] = useState(false);
   const lang = s.uiLang;
 
-  const close = () => {
-    setBook(null);
-    setQuery('');
-    setError(false);
-    onClose();
-  };
+  // Start fresh each time it opens, not while it's closing (that made the sheet change as it slid away).
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setBook(null);
+      setQuery('');
+      setError(false);
+    }
+  }
+  const close = onClose;
   const go = (b: number, c: number, v = 1) => {
     set({ book: b, chapter: c, verse: v });
     close();

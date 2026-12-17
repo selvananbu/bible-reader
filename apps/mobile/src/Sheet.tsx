@@ -1,35 +1,86 @@
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
 
-/** Bottom sheet used for versions, book picker and settings. Large targets, no gesture needed to close. */
+/**
+ * Bottom sheet used for versions, book picker, search and settings. Large targets, no gesture needed to close.
+ * The backdrop fades while only the sheet slides, and the sheet stays mounted until it has slid away, so
+ * the screen behind doesn't jump and the sheet's content doesn't change while it closes.
+ */
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const { colors, s } = useSettings();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [progress] = useState(() => new Animated.Value(0));
+  const [mounted, setMounted] = useState(visible);
+  // Mount as soon as it should show (adjusted during render, as React recommends).
+  if (visible && !mounted) setMounted(true);
+
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (!live) return;
+        Animated.timing(progress, {
+          toValue: visible ? 1 : 0,
+          duration: reduce ? 0 : visible ? 260 : 200,
+          easing: visible ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (finished && !visible) setMounted(false);
+        });
+      });
+    return () => {
+      live = false;
+    };
+  }, [visible, progress]);
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t(s.uiLang, 'close')} />
-      <View style={[styles.sheet, { backgroundColor: colors.bg, borderColor: colors.border, paddingBottom: insets.bottom + 16 }]}>
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-            {title}
-          </Text>
-          <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'close')}>
-            <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
-          </Pressable>
-        </View>
-        <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+    <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t(s.uiLang, 'close')} />
+      </Animated.View>
+      <View style={styles.bottom} pointerEvents="box-none">
+        <Animated.View
+          style={[
+            styles.sheet,
+            { backgroundColor: colors.bg, borderColor: colors.border, paddingBottom: insets.bottom + 16 },
+            { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] },
+          ]}
+        >
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
+              {title}
+            </Text>
+            <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'close')}>
+              <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        </Animated.View>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.35)' },
+  bottom: { flex: 1, justifyContent: 'flex-end' },
   sheet: { maxHeight: '85%', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   title: { fontSize: 20, fontWeight: '700' },
   close: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
+
+/**
+ * For sheets opened "for" something (a verse) and closed by setting it to null: keeps the last value so
+ * the sheet still shows it while sliding away.
+ */
+export function useLastValue<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value);
+  if (value !== null && value !== last) setLast(value);
+  return value ?? last;
+}
