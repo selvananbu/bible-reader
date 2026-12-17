@@ -2,6 +2,7 @@ import { crossRefsFor, formatRange, fromKey, t, XREF_ATTRIBUTION, type CompactPa
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { getXrefs, store } from './content';
+import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -57,11 +58,7 @@ export function CrossRefsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseK
         </Pressable>
       ))}
       {refs.length > FIRST && !all && (
-        <Pressable onPress={() => setAll(true)} style={[styles.more, { borderColor: colors.border }]} accessibilityRole="button">
-          <Text style={{ color: colors.accent, fontWeight: '600' }}>
-            {t(lang, 'showAll')} ({refs.length})
-          </Text>
-        </Pressable>
+        <Button size="md" variant="tonal" icon="chevron-down" label={`${t(lang, 'showAll')} (${refs.length})`} onPress={() => setAll(true)} style={{ marginTop: 4 }} />
       )}
       <Text
         onPress={() => Linking.openURL('https://www.openbible.info/labs/cross-references/')}
@@ -76,5 +73,4 @@ export function CrossRefsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseK
 
 const styles = StyleSheet.create({
   item: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 8 },
-  more: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
 });

@@ -207,7 +207,7 @@ main.home { max-width: 1120px; padding-top: 0; }
 @media (prefers-color-scheme: dark) { :root[data-theme='system'] .btn-primary { color: #0b1a33; } }
 @media (min-width: 1024px) { .continue .btn-primary { width: auto; } }
 .btn-secondary { width: 100%; margin-top: 10px; border: 1.5px solid var(--border); color: var(--text); background: var(--bg); }
-.btn-ghost { flex: 1; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; }
+.btn-ghost { flex: 1; border: 1.5px solid var(--border); background: transparent; color: var(--text); font-weight: 700; }
 
 .card.daily { background: var(--chip); }
 .votd-text { font-size: calc(var(--fs) * 1.0); line-height: 1.6; margin: 4px 0 8px; }
@@ -293,8 +293,8 @@ main.med { max-width: 640px; }
 .med-body { margin: 0; font-size: 19px; line-height: 1.6; }
 .med-reflect { display: grid; gap: 8px; }
 .med-reflect textarea { width: 100%; font: inherit; font-size: 17px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); }
-.med-nav { display: flex; gap: 10px; }
-.med-nav .btn-primary { flex: 1.4; }
+.med-nav { display: flex; gap: 12px; }
+.med-nav > * { flex: 1 1 0; width: auto; }
 .med-done { text-align: center; }
 .med-done .med-title { font-size: 44px; }
 
@@ -337,28 +337,31 @@ main.med { max-width: 640px; }
 .hello h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; }
 .home > * + * { margin-top: 20px; }
 
-/* Verse of the day: colour follows the time of day */
-.votd-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px; color: #fff; background: #b4501a; }
-.votd-hero.greetAfternoon { background: #1f5fbf; }
-.votd-hero.greetEvening { background: #2e2a6b; }
-.votd-hero::before, .votd-hero::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }
+/* Verse of the day: soft tones that follow the time of day */
+.votd-hero { --h-bg: #fbf1e6; --h-text: #3a2a1c; --h-accent: #9c4a12; position: relative; overflow: hidden; border-radius: 24px; padding: 22px; color: var(--h-text); background: var(--h-bg); }
+.votd-hero.greetAfternoon { --h-bg: #eaf2fc; --h-text: #17304f; --h-accent: #1f5fbf; }
+.votd-hero.greetEvening { --h-bg: #eeebf8; --h-text: #28224f; --h-accent: #4d45a6; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero { --h-bg: #2a231c; --h-text: #efe6dc; --h-accent: #f0b27a; }
+  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetAfternoon { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
+  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
+}
+html[data-theme='dark'] .votd-hero { --h-bg: #2a231c; --h-text: #efe6dc; --h-accent: #f0b27a; }
+html[data-theme='dark'] .votd-hero.greetAfternoon { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
+html[data-theme='dark'] .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
+.votd-hero::before, .votd-hero::after { content: ''; position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--h-accent) 8%, transparent); pointer-events: none; }
 .votd-hero::before { width: 180px; height: 180px; top: -60px; right: -40px; }
 .votd-hero::after { width: 200px; height: 200px; bottom: -80px; left: -50px; }
 .votd-hero > * { position: relative; }
-.votd-hero .eyebrow { color: rgba(255,255,255,.8); letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
-.votd-hero .votd-text { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: #fff; }
-.votd-hero .votd-ref { color: #fff; margin: 0 0 14px; }
-.votd-hero .hint { color: rgba(255,255,255,.8); }
-.votd-hero .row { display: flex; gap: 10px; }
-.hero-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 24px; border: 0; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; }
-.hero-btn.solid { background: #fff; color: #b4501a; }
-.greetAfternoon .hero-btn.solid { color: #1f5fbf; }
-.greetEvening .hero-btn.solid { color: #2e2a6b; }
-.votd-hero .meditate { background: rgba(0,0,0,.18); border: 0; color: #fff; }
-.votd-hero .meditate small { color: rgba(255,255,255,.8); }
-.votd-hero .med-ico { color: #fff; background: rgba(255,255,255,.18); }
-.votd-hero .meditate .chev { color: #fff; }
-.votd-hero .skeleton { background: rgba(255,255,255,.2); }
-.bn-item[aria-current='page'] .fillable { fill: currentColor; }
-.bn-item[aria-current='page'] circle { stroke-width: 2.6; }
-.bn-lbl { font-size: 11px; font-weight: 600; letter-spacing: .01em; }
+.votd-hero .eyebrow { color: var(--h-accent); letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
+.votd-hero .votd-text { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: var(--h-text); }
+.votd-hero .votd-ref { color: var(--h-accent); margin: 0 0 14px; }
+.votd-hero .hint { color: var(--h-text); opacity: .8; }
+.votd-hero .row { display: flex; flex-wrap: nowrap; gap: 12px; }
+.hero-btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; border: 0; background: color-mix(in srgb, var(--h-accent) 12%, transparent); color: var(--h-accent); font-weight: 700; font-size: 17px; text-decoration: none; cursor: pointer; }
+.hero-btn.solid { background: var(--h-accent); color: var(--h-bg); }
+.votd-hero .meditate { background: color-mix(in srgb, var(--h-accent) 8%, transparent); border: 0; color: var(--h-text); }
+.votd-hero .meditate small { color: var(--h-text); opacity: .75; }
+.votd-hero .med-ico { color: var(--h-accent); background: color-mix(in srgb, var(--h-accent) 12%, transparent); }
+.votd-hero .meditate .chev { color: var(--h-accent); }
+.votd-hero .skeleton { background: color-mix(in srgb, var(--h-accent) 15%, transparent); }

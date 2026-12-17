@@ -5,6 +5,7 @@ import {
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { loadCards, loadEntities, loadInsightIndex } from './remote';
+import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -125,24 +126,18 @@ export function InsightsSheet({ verseKey, onClose, onOpen }: { verseKey: VerseKe
                   </Text>
                   <View style={styles.chips}>
                     {first && e.first !== verseKey && (
-                      <Pressable
-                        accessibilityRole="button"
-                        style={[styles.action, { borderColor: colors.border }]}
+                      <Button
+                        size="md"
+                        variant="tonal"
+                        icon="return-down-forward"
+                        label={`${t(lang, 'firstMention')}: ${bookName(first.book, lang)} ${first.chapter}:${first.verse}`}
                         onPress={() => {
                           set({ book: first.book, chapter: first.chapter, verse: first.verse });
                           onOpen();
                         }}
-                      >
-                        <Text style={{ color: colors.accent, fontWeight: '700' }}>
-                          {t(lang, 'firstMention')}: {bookName(first.book, lang)} {first.chapter}:{first.verse}
-                        </Text>
-                      </Pressable>
+                      />
                     )}
-                    {e.geo && (
-                      <Pressable accessibilityRole="link" style={[styles.action, { borderColor: colors.border }]} onPress={() => Linking.openURL(mapUrl(e.geo!))}>
-                        <Text style={{ color: colors.accent, fontWeight: '700' }}>📍 {t(lang, 'onMap')}</Text>
-                      </Pressable>
-                    )}
+                    {e.geo && <Button size="md" variant="tonal" icon="location-outline" label={t(lang, 'onMap')} onPress={() => Linking.openURL(mapUrl(e.geo!))} />}
                   </View>
                 </View>
               )}
@@ -166,7 +161,6 @@ const styles = StyleSheet.create({
   ico: { fontSize: 22, width: 32, textAlign: 'center' },
   body: { padding: 14, gap: 10 },
   famRow: { flexDirection: 'row', gap: 8 },
-  chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
-  action: { minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, justifyContent: 'center' },
 });

@@ -1,6 +1,7 @@
 import { t, type Lang } from '@bible/core';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { store, upcoming } from './content';
+import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -40,17 +41,17 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                     <Text style={[styles.licence, { color: colors.muted }]}>{v.licence}</Text>
                   </View>
                   {!active && (
-                    <Pressable
+                    <Button
+                      size="md"
+                      variant="tonal"
+                      label={t(s.uiLang, 'compare')}
+                      accessibilityLabel={`${t(s.uiLang, 'compare')} ${v.abbrev}`}
                       onPress={() => {
                         set({ compareWith: v.id });
                         onClose();
                       }}
-                      style={[styles.compare, { borderColor: colors.accent }]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${t(s.uiLang, 'compare')} ${v.abbrev}`}
-                    >
-                      <Text style={{ color: colors.accent, fontWeight: '600' }}>{t(s.uiLang, 'compare')}</Text>
-                    </Pressable>
+                      style={{ marginLeft: 8, alignSelf: 'center' }}
+                    />
                   )}
                 </Pressable>
               );
@@ -83,5 +84,4 @@ const styles = StyleSheet.create({
   abbrev: { fontSize: 20, fontWeight: '700' },
   name: { fontSize: 15, marginTop: 2 },
   licence: { fontSize: 13, marginTop: 2 },
-  compare: { minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
 });

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { useMarks } from './marks';
 import { useNav } from './nav';
+import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 
 /**
@@ -64,7 +65,7 @@ export function MeditationScreen() {
                   {i + 1}. {st.title[lang]}
                 </Text>
               ))}
-              <Big colors={colors} label={`${t(lang, 'begin')} →`} onPress={() => setStep(0)} />
+              <Button variant="primary" label={t(lang, 'begin')} iconRight="arrow-forward" onPress={() => setStep(0)} style={{ marginTop: 4 }} />
             </>
           )}
 
@@ -91,21 +92,18 @@ export function MeditationScreen() {
                   {saved && <Text style={{ color: colors.accent }}>✓ {t(lang, 'reflectionSaved')}</Text>}
                 </>
               )}
-              <View style={styles.nav}>
-                <Pressable onPress={() => setStep((n) => n - 1)} style={[styles.ghost, { borderColor: colors.border, backgroundColor: colors.bg }]} accessibilityRole="button">
-                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>← {t(lang, 'prevStep')}</Text>
-                </Pressable>
-                <View style={{ flex: 1.4 }}>
-                  <Big
-                    colors={colors}
-                    label={`${step === steps.length - 1 ? t(lang, 'done') : t(lang, 'nextStep')} →`}
-                    onPress={() => {
-                      if (cur.id === 'reflect' && reflection.trim() && !saved) save();
-                      setStep((n) => n + 1);
-                    }}
-                  />
-                </View>
-              </View>
+              <ButtonRow style={{ marginTop: 4 }}>
+                <Button label={t(lang, 'prevStep')} icon="arrow-back" onPress={() => setStep((n) => n - 1)} />
+                <Button
+                  variant="primary"
+                  label={step === steps.length - 1 ? t(lang, 'done') : t(lang, 'nextStep')}
+                  iconRight={step === steps.length - 1 ? 'checkmark' : 'arrow-forward'}
+                  onPress={() => {
+                    if (cur.id === 'reflect' && reflection.trim() && !saved) save();
+                    setStep((n) => n + 1);
+                  }}
+                />
+              </ButtonRow>
             </>
           )}
 
@@ -113,8 +111,9 @@ export function MeditationScreen() {
             <>
               <Text style={{ fontSize: 44, textAlign: 'center' }}>🕊</Text>
               <Text style={{ color: colors.text, fontSize: 19, textAlign: 'center' }}>{lang === 'ta' ? 'இன்றைய நாள் சமாதானமாக இருப்பதாக.' : 'Go in peace today.'}</Text>
-              <Big
-                colors={colors}
+              <Button
+                variant="primary"
+                iconRight="arrow-forward"
                 label={`${t(lang, 'open')} ${ref}`}
                 onPress={() => {
                   set({ book: r.book, chapter: r.chapter, verse: r.verse });
@@ -129,13 +128,6 @@ export function MeditationScreen() {
   );
 }
 
-function Big({ colors, label, onPress }: { colors: { accent: string; bg: string }; label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.big, { backgroundColor: colors.accent }]} accessibilityRole="button">
-      <Text style={{ color: colors.bg === '#121416' ? '#0B1A33' : '#FFFFFF', fontWeight: '700', fontSize: 17 }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
   page: { padding: 20, gap: 16, width: '100%', maxWidth: 640, alignSelf: 'center' },
@@ -147,7 +139,4 @@ const styles = StyleSheet.create({
   dot: { flex: 1, height: 6, borderRadius: 3 },
   title: { fontSize: 26, fontWeight: '800', marginTop: 4 },
   input: { minHeight: 110, borderWidth: 1.5, borderRadius: 12, padding: 12, fontSize: 17, textAlignVertical: 'top' },
-  nav: { flexDirection: 'row', gap: 10, marginTop: 6 },
-  ghost: { flex: 1, minHeight: 56, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  big: { minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
 });

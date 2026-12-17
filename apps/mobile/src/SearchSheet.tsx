@@ -2,6 +2,7 @@ import { bookName, fromKey, highlightParts, searchPack, t, type CompactPack, typ
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { store } from './content';
+import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import type { Palette } from './theme';
@@ -70,9 +71,7 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
           style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
           accessibilityLabel={t(lang, 'search')}
         />
-        <Pressable onPress={submit} style={[styles.go, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'search')}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{t(lang, 'search')}</Text>
-        </Pressable>
+        <Button variant="primary" label={t(lang, 'search')} onPress={submit} style={{ paddingHorizontal: 16 }} />
       </View>
       <Text style={[styles.hint, { color: colors.muted }]}>{t(lang, 'searchHint')}</Text>
 
@@ -135,7 +134,6 @@ function Hit(props: { hitKey: number; text: string; ranges: [number, number][]; 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
-  go: { minHeight: 52, paddingHorizontal: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 6 },
   scope: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   hit: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
+import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { CrossRefsSheet } from './CrossRefsSheet';
@@ -138,21 +139,17 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
           style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface, fontSize: Math.max(16, s.textSize * 0.85) }]}
           accessibilityLabel={t(lang, 'note')}
         />
-        <View style={[styles.row, { marginTop: 12, justifyContent: 'flex-end' }]}>
-          <Pressable onPress={() => setNoteOpen(false)} style={[styles.pill, { borderColor: colors.border }]} accessibilityRole="button">
-            <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'cancel')}</Text>
-          </Pressable>
-          <Pressable
+        <ButtonRow style={{ marginTop: 12 }}>
+          <Button label={t(lang, 'cancel')} onPress={() => setNoteOpen(false)} />
+          <Button
+            variant="primary"
+            label={t(lang, 'save')}
             onPress={() => {
               if (single) update((m) => setNote(m, single, draft));
               setNoteOpen(false);
             }}
-            style={[styles.pill, { borderColor: colors.accent, backgroundColor: colors.chipBg }]}
-            accessibilityRole="button"
-          >
-            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{t(lang, 'save')}</Text>
-          </Pressable>
-        </View>
+          />
+        </ButtonRow>
       </Sheet>
     </View>
   );
@@ -184,5 +181,4 @@ const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: '600' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },
-  pill: { minHeight: 48, paddingHorizontal: 20, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

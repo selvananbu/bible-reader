@@ -2,6 +2,7 @@ import {
   bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
   type SectionKey,
 } from '@bible/core';
+import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -9,11 +10,24 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
+import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 import type { Palette } from './theme';
 
-// Verse of the day card colour follows the time of day: warm morning, clear afternoon, deep evening.
-const HERO = { greetMorning: '#B4501A', greetAfternoon: '#1F5FBF', greetEvening: '#2E2A6B' } as const;
+// Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
+type Hero = { bg: string; text: string; accent: string };
+const HERO: Record<'light' | 'dark', Record<'greetMorning' | 'greetAfternoon' | 'greetEvening', Hero>> = {
+  light: {
+    greetMorning: { bg: '#FBF1E6', text: '#3A2A1C', accent: '#9C4A12' },
+    greetAfternoon: { bg: '#EAF2FC', text: '#17304F', accent: '#1F5FBF' },
+    greetEvening: { bg: '#EEEBF8', text: '#28224F', accent: '#4D45A6' },
+  },
+  dark: {
+    greetMorning: { bg: '#2A231C', text: '#EFE6DC', accent: '#F0B27A' },
+    greetAfternoon: { bg: '#1B2532', text: '#E3ECF7', accent: '#8AB4F8' },
+    greetEvening: { bg: '#221F33', text: '#E6E3F5', accent: '#B3ACF2' },
+  },
+};
 const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
 
 const SECTION_COLOR: Record<SectionKey, string> = {
@@ -30,6 +44,7 @@ export function Home() {
   const version = store.versions().find((v) => v.id === s.version) ?? store.versions()[0]!;
   const [now] = useState(() => new Date());
   const greet = greetingKey(now);
+  const hero = HERO[scheme === 'dark' ? 'dark' : 'light'][greet];
   const votdKey = dailyVerseKey(now);
   const votd = fromKey(votdKey);
   const [votdText, setVotdText] = useState('');
@@ -102,35 +117,33 @@ export function Home() {
         </View>
 
         {/* Verse of the day, with today's meditation */}
-        <View style={[styles.hero, { backgroundColor: HERO[greet] }]}>
-          <View style={[styles.orb, { top: -60, right: -40, width: 180, height: 180 }]} />
-          <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200 }]} />
-          <Text style={styles.heroEyebrow}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
-          <Text style={[styles.heroVerse, { fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }]}>{votdText ? `“${votdText}”` : ' '}</Text>
-          <Text style={styles.heroRef}>
+        <View style={[styles.hero, { backgroundColor: hero.bg }]}>
+          <View style={[styles.orb, { top: -60, right: -40, width: 180, height: 180, backgroundColor: `${hero.accent}14` }]} />
+          <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200, backgroundColor: `${hero.accent}0F` }]} />
+          <Text style={[styles.heroEyebrow, { color: hero.accent }]}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
+          <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }]}>{votdText ? `“${votdText}”` : ' '}</Text>
+          <Text style={[styles.heroRef, { color: hero.accent }]}>
             {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
           </Text>
-          {lang === 'ta' && <Text style={styles.heroNote}>{t(lang, 'tamilSoon')}</Text>}
-          <View style={styles.row}>
-            <Pressable onPress={shareVotd} style={styles.heroBtn} accessibilityRole="button">
-              <Text style={styles.heroBtnText}>{t(lang, 'share')}</Text>
-            </Pressable>
-            <Pressable onPress={() => read(votd.book, votd.chapter, votd.verse)} style={[styles.heroBtn, styles.heroBtnSolid]} accessibilityRole="button">
-              <Text style={[styles.heroBtnText, { color: HERO[greet] }]}>{t(lang, 'open')} →</Text>
-            </Pressable>
-          </View>
-          <Pressable onPress={() => nav.go('meditation')} style={styles.heroMed} accessibilityRole="button">
-            <Text style={{ fontSize: 22 }} accessibilityElementsHidden>🕊</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 17 }}>{t(lang, 'meditation')}</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 14 }}>{t(lang, 'meditationDesc')} · {t(lang, 'about5min')}</Text>
+          {lang === 'ta' && <Text style={[styles.heroNote, { color: hero.text }]}>{t(lang, 'tamilSoon')}</Text>}
+          <ButtonRow style={{ marginTop: 4 }}>
+            <Button variant="tonal" tint={hero.accent} icon="share-outline" label={t(lang, 'share')} onPress={shareVotd} />
+            <Button variant="primary" tint={hero.accent} iconRight="arrow-forward" label={t(lang, 'open')} onPress={() => read(votd.book, votd.chapter, votd.verse)} />
+          </ButtonRow>
+          <Pressable onPress={() => nav.go('meditation')} style={[styles.heroMed, { backgroundColor: `${hero.accent}14` }]} accessibilityRole="button">
+            <View style={[styles.medIcon, { backgroundColor: `${hero.accent}1F` }]}>
+              <Ionicons name="leaf-outline" size={20} color={hero.accent} />
             </View>
-            <Text style={{ color: '#FFFFFF', fontSize: 22 }}>›</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: hero.text, fontWeight: '700', fontSize: 17 }}>{t(lang, 'meditation')}</Text>
+              <Text style={{ color: hero.text, opacity: 0.75, fontSize: 14 }}>{t(lang, 'meditationDesc')} · {t(lang, 'about5min')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={hero.accent} />
           </Pressable>
         </View>
 
         <View style={[styles.goto, { borderColor: colors.border, backgroundColor: colors.bg }]}>
-          <Text style={{ fontSize: 18, color: colors.muted }} accessibilityElementsHidden>🔍</Text>
+          <Ionicons name="search-outline" size={20} color={colors.muted} />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -153,7 +166,7 @@ export function Home() {
             </Text>
             <Text style={{ color: colors.muted, marginBottom: 8 }}>{t(lang, 'verseN', { n: s.verse })}</Text>
             {!!contText && <Text style={[styles.excerpt, { color: colors.text }]} numberOfLines={4}>“{contText}”</Text>}
-            <Primary colors={colors} label={`${t(lang, 'continueReading')} →`} onPress={() => nav.go('read')} />
+            <Button variant="primary" iconRight="arrow-forward" label={t(lang, 'continueReading')} onPress={() => nav.go('read')} />
           </Card>
         )}
 
@@ -242,13 +255,6 @@ export function Home() {
 function Card({ colors, accent, children }: { colors: Palette; accent?: boolean; children: ReactNode }) {
   return <View style={[styles.card, { backgroundColor: colors.surface }, accent && { borderLeftWidth: 4, borderLeftColor: colors.accent }]}>{children}</View>;
 }
-function Primary({ colors, label, onPress }: { colors: Palette; label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.primary, { backgroundColor: colors.accent }]} accessibilityRole="button">
-      <Text style={{ color: colors.bg === '#121416' ? '#0B1A33' : '#FFFFFF', fontWeight: '700', fontSize: 17 }}>{label}</Text>
-    </Pressable>
-  );
-}
 function Tile({ colors, icon, label, sub, onPress }: { colors: Palette; icon: string; label: string; sub?: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tile, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={sub ? `${label} ${sub}` : label}>
@@ -283,15 +289,13 @@ const styles = StyleSheet.create({
   date: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },
   greet: { fontSize: 30, fontWeight: '800', lineHeight: 38, letterSpacing: -0.5, marginTop: 2 },
   hero: { borderRadius: 24, padding: 22, overflow: 'hidden', gap: 10 },
-  orb: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)' },
-  heroEyebrow: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
-  heroVerse: { color: '#FFFFFF', fontFamily: SERIF },
-  heroRef: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
-  heroNote: { color: 'rgba(255,255,255,0.8)', fontSize: 14 },
-  heroBtn: { flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
-  heroBtnSolid: { backgroundColor: '#FFFFFF' },
-  heroBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
-  heroMed: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.18)', marginTop: 4 },
+  orb: { position: 'absolute', borderRadius: 999 },
+  heroEyebrow: { fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
+  heroVerse: { fontFamily: SERIF },
+  heroRef: { fontWeight: '700', fontSize: 16 },
+  heroNote: { fontSize: 14, opacity: 0.8 },
+  heroMed: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, marginTop: 4 },
+  medIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   goto: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderWidth: 1.5, borderRadius: 28, paddingHorizontal: 18 },
   gotoInput: { flex: 1, fontSize: 17, minHeight: 52 },
   card: { borderRadius: 16, padding: 18 },
@@ -300,8 +304,6 @@ const styles = StyleSheet.create({
   contRef: { fontSize: 28, fontWeight: '800' },
   pill: { fontSize: 13, fontWeight: '700' },
   excerpt: { fontSize: 17, lineHeight: 26, marginBottom: 14 },
-  primary: { minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  secondary: { minHeight: 52, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sec: { fontSize: 19, fontWeight: '800', marginTop: 8 },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

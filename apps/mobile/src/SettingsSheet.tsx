@@ -84,6 +84,6 @@ function Option({ active, label, onPress, colors }: { active: boolean; label: st
 const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  option: { minHeight: 48, minWidth: 64, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  option: { minHeight: 44, minWidth: 64, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   footer: { marginTop: 24, fontSize: 14, textAlign: 'center' },
 });

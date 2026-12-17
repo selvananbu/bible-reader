@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
+import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 import { highlightBg, useMarks } from './marks';
 import type { Palette } from './theme';
@@ -196,14 +197,10 @@ export function Reader() {
         }
         contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: selected.length ? 200 : 16 }]}
         ListFooterComponent={
-          <View style={styles.nav}>
-            <Pressable onPress={() => step(-1)} style={[styles.navBtn, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'previous')}>
-              <Text style={{ color: colors.accent, fontSize: 17, fontWeight: '600' }}>‹ {t(s.uiLang, 'previous')}</Text>
-            </Pressable>
-            <Pressable onPress={() => step(1)} style={[styles.navBtn, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'next')}>
-              <Text style={{ color: colors.accent, fontSize: 17, fontWeight: '600' }}>{t(s.uiLang, 'next')} ›</Text>
-            </Pressable>
-          </View>
+          <ButtonRow style={styles.nav}>
+            <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={() => step(-1)} />
+            <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={() => step(1)} />
+          </ButtonRow>
         }
       />
 
@@ -250,5 +247,4 @@ const styles = StyleSheet.create({
   altStack: { marginTop: 6, paddingLeft: 10, borderLeftWidth: 3 },
   altLabel: { fontSize: 12, fontWeight: '700' },
   nav: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 24, marginBottom: 48 },
-  navBtn: { flex: 1, minHeight: 52, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
