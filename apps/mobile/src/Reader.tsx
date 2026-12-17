@@ -1,7 +1,7 @@
 import { bookName, chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { Button, ButtonRow } from './ui';
@@ -33,8 +33,18 @@ export function Reader() {
     if (!s.started) set({ started: true });
   }, [s.started, set]);
 
-  // When the reference changes from outside (picker, notification), jump to its verse.
+  // When the reference changes from outside (search, a link, Home), jump to its verse and briefly
+  // light it up so the reader sees exactly where they landed. Opening the reader on a verse does the same.
+  // (Chapter starts and our own "where you are" saves don't flash: those land on verse 1 or where you already are.)
+  const wantFlash = useRef(s.verse > 1 ? { verse: s.verse, at: `${s.book}:${s.chapter}` } : null);
+  const loadedAt = useRef('');
+  const [jump, setJump] = useState(0);
+  const [flash, setFlash] = useState<{ verse: number; id: number } | null>(null);
   useEffect(() => {
+    if (s.verse !== topVerse.current) {
+      if (s.verse > 1) wantFlash.current = { verse: s.verse, at: `${s.book}:${s.chapter}` };
+      setJump((n) => n + 1);
+    }
     topVerse.current = s.verse;
   }, [s.book, s.chapter, s.verse]);
 
@@ -43,6 +53,7 @@ export function Reader() {
     let live = true;
     Promise.all([store.chapter(current.id, s.book, s.chapter), otherId ? store.chapter(otherId, s.book, s.chapter) : Promise.resolve(null)]).then(([a, b]) => {
       if (!live) return;
+      loadedAt.current = `${s.book}:${s.chapter}`;
       setVerses(a);
       setCompare(b);
     });
@@ -70,9 +81,17 @@ export function Reader() {
     const go = () => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
     // Rows are measured as they render, so try again shortly after in case the first attempt was early.
     const ids = [0, 120, 350].map((ms) => setTimeout(go, ms));
-    const done = setTimeout(() => (settled.current = true), 600);
+    const done = setTimeout(() => {
+      settled.current = true;
+      const want = wantFlash.current;
+      // only once the chapter it belongs to is the one on screen
+      if (want && want.at === loadedAt.current && want.verse <= verses.length) {
+        setFlash({ verse: want.verse, id: Date.now() });
+        wantFlash.current = null;
+      }
+    }, 450);
     return () => [...ids, done].forEach(clearTimeout);
-  }, [verses, compare]);
+  }, [verses, compare, jump]);
 
   // Remember the verse at the top of the screen (debounced) for "Continue reading".
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -160,10 +179,11 @@ export function Reader() {
             )}
           </View>
           {other && sideBySide && <View style={styles.altSide}>{body(alt ?? undefined)}</View>}
+          {flash?.verse === n && <VerseFlash key={flash.id} color={colors.accent} />}
         </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, other, sideBySide, marks, selected, scheme, s.book, s.chapter],
+    [verses, compare, colors, s.textSize, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash],
   );
 
 
@@ -243,7 +263,41 @@ function Chip({ label, onPress, onLongPress, a11y, colors }: { label: string; on
   );
 }
 
+/**
+ * A short glow on the verse you landed on: fades in, holds a moment, fades out (about 1.5 s), with a
+ * coloured bar at its edge. With Reduce Motion on, it appears and disappears without animating.
+ */
+function VerseFlash({ color }: { color: string }) {
+  const [glow] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let off: ReturnType<typeof setTimeout> | undefined;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (reduce) {
+          glow.setValue(1);
+          off = setTimeout(() => glow.setValue(0), 1200);
+          return;
+        }
+        Animated.sequence([
+          Animated.timing(glow, { toValue: 1, duration: 220, useNativeDriver: true }),
+          Animated.delay(650),
+          Animated.timing(glow, { toValue: 0, duration: 650, useNativeDriver: true }),
+        ]).start();
+      });
+    return () => clearTimeout(off);
+  }, [glow]);
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.flash, { opacity: glow }]}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: color, opacity: 0.16, borderRadius: 8 }]} />
+      <View style={[styles.flashBar, { backgroundColor: color }]} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  flash: { borderRadius: 8, overflow: 'hidden' },
+  flashBar: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 4, borderRadius: 2 },
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', maxWidth: 220 },

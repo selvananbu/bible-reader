@@ -17,7 +17,7 @@ const verseText = (v: string, book: number, chapter: number, verse: number) =>
     .then((r) => r.json() as Promise<string[]>)
     .then((vs) => vs[verse - 1] ?? '');
 
-/** Home: date and greeting, verse of the day and meditation, search, continue reading, jumps, quick access, marks, study tools. */
+/** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home({ versions }: { versions: VersionInfo[] }) {
   const p = usePrefs();
   const lang = p.uiLang;
@@ -28,13 +28,13 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
 
   return (
     <main className="home">
+      <GoTo versionId={version.id} lang={lang} />
       <header className="hello" aria-labelledby="greet">
         <p className="hello-date">{now ? formatToday(now, lang) : '\u00a0'}</p>
         <h1 id="greet">{now ? t(lang, greet) : '\u00a0'}</h1>
       </header>
 
       <VerseOfDay version={version} lang={lang} greet={greet} />
-      <GoTo versionId={version.id} lang={lang} />
       {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
       {p.lastRead && <ContinueCard lang={lang} last={p.lastRead} />}
       <JumpTo lang={lang} versionId={version.id} />

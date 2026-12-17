@@ -36,7 +36,7 @@ const SECTION_COLOR: Record<SectionKey, string> = {
   sectionWisdom: '#2E8B57', sectionProphets: '#7B4FA0', sectionGospels: '#C0392B', sectionLetters: '#1F5FBF',
 };
 
-/** Home: date and greeting, verse of the day and meditation, search, continue reading, jumps, quick access, marks, study tools. */
+/** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
   const { s, set, colors, scheme } = useSettings();
   const nav = useNav();
@@ -112,6 +112,21 @@ export function Home() {
           </Pressable>
         </View>
 
+        <View style={[styles.goto, { borderColor: colors.border, backgroundColor: colors.bg }]}>
+          <Ionicons name="search-outline" size={20} color={colors.muted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={submit}
+            placeholder={t(lang, 'goTo')}
+            placeholderTextColor={colors.muted}
+            returnKeyType="go"
+            autoCorrect={false}
+            style={[styles.gotoInput, { color: colors.text }]}
+            accessibilityLabel={t(lang, 'goTo')}
+          />
+        </View>
+
         <View>
           <Text style={[styles.date, { color: colors.muted }]}>{formatToday(now, lang).toUpperCase()}</Text>
           <Text style={[styles.greet, { color: colors.text }]} accessibilityRole="header">{t(lang, greet)}</Text>
@@ -143,20 +158,6 @@ export function Home() {
           <Text style={[styles.heroNote, { color: hero.text, opacity: 0.6 }]}>{t(lang, 'votdHint')}</Text>
         </Pressable>
 
-        <View style={[styles.goto, { borderColor: colors.border, backgroundColor: colors.bg }]}>
-          <Ionicons name="search-outline" size={20} color={colors.muted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onSubmitEditing={submit}
-            placeholder={t(lang, 'goTo')}
-            placeholderTextColor={colors.muted}
-            returnKeyType="go"
-            autoCorrect={false}
-            style={[styles.gotoInput, { color: colors.text }]}
-            accessibilityLabel={t(lang, 'goTo')}
-          />
-        </View>
 
         {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
         {s.started && (

@@ -98,6 +98,29 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
     if (id) document.getElementById(id)?.scrollIntoView();
   }, [alt]);
 
+  // Landing on a verse (from search, a link or Home): give it a short glow so the reader sees exactly where
+  // they are. Verse 1 (a plain chapter start) doesn't flash.
+  useEffect(() => {
+    let off: number | undefined;
+    const flash = () => {
+      const m = location.hash.match(/^#v(\d+)$/);
+      const el = m && Number(m[1]) > 1 ? document.getElementById(`v${m[1]}`) : null;
+      if (!el) return;
+      el.classList.remove('flash');
+      void el.offsetWidth; // restart the animation if it's the same verse again
+      el.classList.add('flash');
+      window.clearTimeout(off);
+      off = window.setTimeout(() => el.classList.remove('flash'), 1700);
+    };
+    const first = window.setTimeout(flash, 350);
+    window.addEventListener('hashchange', flash);
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(off);
+      window.removeEventListener('hashchange', flash);
+    };
+  }, [slug, chapter]);
+
   const sideBySide = !!other && wide;
   const absent = <span className="absent">—</span>;
   return (
