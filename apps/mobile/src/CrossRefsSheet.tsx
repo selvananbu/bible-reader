@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { getXrefs, store } from './content';
 import { Button } from './ui';
+import { scriptStyle } from './theme';
 import { useSettings } from './settings';
 import { Sheet, useLastValue } from './Sheet';
 
@@ -52,7 +53,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
         >
           <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{formatRange(r.start, r.end, lang)}</Text>
           {!!text(r.start) && (
-            <Text style={{ color: colors.text, fontSize: Math.max(15, s.textSize * 0.8), lineHeight: Math.max(15, s.textSize * 0.8) * 1.5, marginTop: 2 }}>
+            <Text style={[{ color: colors.text, fontSize: Math.max(15, s.textSize * 0.8), lineHeight: Math.max(15, s.textSize * 0.8) * 1.5, marginTop: 2 }, scriptStyle(text(r.start), Math.max(15, s.textSize * 0.8))]}>
               {text(r.start)}
               {r.end ? ' …' : ''}
             </Text>

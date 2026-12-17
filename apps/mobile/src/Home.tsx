@@ -13,7 +13,7 @@ import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
 import { Button } from './ui';
 import { useSettings } from './settings';
-import type { Palette } from './theme';
+import { scriptStyle, type Palette } from './theme';
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -39,7 +39,7 @@ const SECTION_COLOR: Record<SectionKey, string> = {
 
 /** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
-  const { s, set, colors, scheme } = useSettings();
+  const { s, set, colors, scheme, switchLanguage } = useSettings();
   const nav = useNav();
   const { marks } = useMarks();
   const lang = s.uiLang;
@@ -107,7 +107,7 @@ export function Home() {
         <View style={styles.topbar}>
           <Text style={[styles.brand, { color: colors.text }]}>{t(lang, 'appName')}</Text>
           <View style={{ flex: 1 }} />
-          <Pressable onPress={() => set({ uiLang: lang === 'en' ? 'ta' : 'en' })} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
+          <Pressable onPress={() => switchLanguage(lang === 'en' ? 'ta' : 'en')} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>🌐 {lang === 'en' ? 'தமிழ்' : 'English'}</Text>
           </Pressable>
           <Pressable onPress={() => nav.openPanel('settings')} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
@@ -150,14 +150,14 @@ export function Home() {
           <View style={[styles.orb, { top: -60, right: -40, width: 180, height: 180, backgroundColor: `${hero.accent}14` }]} />
           <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200, backgroundColor: `${hero.accent}0F` }]} />
           <Text style={[styles.heroEyebrow, { color: hero.accent }]}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
-          <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }]}>{votdText ? `“${votdText}”` : ' '}</Text>
+          <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }, scriptStyle(votdText, s.textSize + 2)]}>{votdText ? `“${votdText}”` : ' '}</Text>
           <View style={styles.heroFoot}>
             <Text style={[styles.heroRef, { color: hero.accent }]}>
               {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
             </Text>
             <Ionicons name="arrow-forward" size={20} color={hero.accent} />
           </View>
-          {lang === 'ta' && <Text style={[styles.heroNote, { color: hero.text }]}>{t(lang, 'tamilSoon')}</Text>}
+          {lang === 'ta' && version.lang !== 'ta' && <Text style={[styles.heroNote, { color: hero.text }]}>{t(lang, 'tamilSoon')}</Text>}
           <Text style={[styles.heroNote, { color: hero.text, opacity: 0.6 }]}>{t(lang, 'votdHint')}</Text>
         </Pressable>
 
@@ -170,7 +170,7 @@ export function Home() {
               {bookName(s.book, lang)} {s.chapter} <Text style={[styles.pill, { color: colors.muted }]}> {version.abbrev} </Text>
             </Text>
             <Text style={{ color: colors.muted, marginBottom: 8 }}>{t(lang, 'verseN', { n: s.verse })}</Text>
-            {!!contText && <Text style={[styles.excerpt, { color: colors.text }]} numberOfLines={4}>“{contText}”</Text>}
+            {!!contText && <Text style={[styles.excerpt, { color: colors.text }, scriptStyle(contText, 17)]} numberOfLines={4}>“{contText}”</Text>}
             <Button variant="primary" iconRight="arrow-forward" label={t(lang, 'continueReading')} onPress={() => nav.go('read')} />
           </Card>
         )}
@@ -186,7 +186,7 @@ export function Home() {
               style={({ pressed }) => [styles.jtab, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }} numberOfLines={2}>{t(lang, sec.key)}</Text>
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }} numberOfLines={lang === 'ta' ? 1 : 2} adjustsFontSizeToFit minimumFontScale={0.7}>{t(lang, sec.key)}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13 }}>{t(lang, 'booksCount', { n: sec.last - sec.first + 1 })}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -228,7 +228,7 @@ export function Home() {
                   <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{bookName(r.book, lang)} {r.chapter}:{r.verse}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{m.note ? '✎' : m.bookmark ? '★' : '●'} {t(lang, kind)}</Text>
                 </View>
-                {!!texts[m.key] && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }} numberOfLines={2}>{texts[m.key]}</Text>}
+                {!!texts[m.key] && <Text style={[{ color: colors.text, fontSize: 15, lineHeight: 22 }, scriptStyle(texts[m.key], 15)]} numberOfLines={2}>{texts[m.key]}</Text>}
                 {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 2 }}>✎ {m.note}</Text>}
               </Pressable>
             );

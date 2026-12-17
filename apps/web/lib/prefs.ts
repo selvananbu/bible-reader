@@ -11,10 +11,12 @@ export interface Prefs {
   compareWith: string | null;
   lastVersion: string | null;
   currentVersion: string | null;
+  /** The Bible last read in each language: the language button switches back to it. */
+  langVersion: Partial<Record<Lang, string>>;
   /** Where the reader last was: continue reading on the home page. */
   lastRead: { v: string; book: number; chapter: number; verse: number } | null;
 }
-const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null, currentVersion: null, lastRead: null };
+const DEFAULTS: Prefs = { theme: 'system', textSize: 20, uiLang: 'en', compareWith: null, lastVersion: null, currentVersion: null, langVersion: {}, lastRead: null };
 import { PREFS_KEY as KEY } from './noflash';
 const EVENT = 'bible-prefs';
 

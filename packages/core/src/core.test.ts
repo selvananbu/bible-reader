@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOOKS, chapterCount, fromKey, parseReference, toKey } from './index';
+import { BOOKS, chapterCount, fromKey, parseReference, toKey, versionForLanguage } from './index';
 
 describe('verse keys', () => {
   it('encodes John 3:16 as 43003016 and back', () => {
@@ -141,5 +141,23 @@ describe('forgiving references', () => {
   it('leaves plain words for word search', () => {
     for (const q of ['number', 'sun', 'love one another', 'grace', 'the lord 3']) expect(ref(q)).toBeNull();
     expect(ref('John 99:1')).toBeNull();
+  });
+});
+
+describe('language follows the Bible', () => {
+  const vs = [
+    { id: 'kjv', lang: 'en' as const },
+    { id: 'bsb', lang: 'en' as const },
+    { id: 'tairv', lang: 'ta' as const },
+    { id: 'tatcv', lang: 'ta' as const },
+  ];
+  it('opens a Bible in the chosen language', () => {
+    expect(versionForLanguage(vs, 'ta', 'kjv')).toBe('tairv');
+    expect(versionForLanguage(vs, 'ta', 'kjv', { ta: 'tatcv' })).toBe('tatcv');
+    expect(versionForLanguage(vs, 'en', 'tatcv', { en: 'bsb' })).toBe('bsb');
+  });
+  it('stays put when already in that language or none exists', () => {
+    expect(versionForLanguage(vs, 'en', 'bsb')).toBeNull();
+    expect(versionForLanguage(vs.slice(0, 2), 'ta', 'kjv')).toBeNull();
   });
 });

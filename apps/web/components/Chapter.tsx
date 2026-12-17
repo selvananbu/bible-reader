@@ -135,7 +135,7 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
           <span>{other!.name}</span>
         </div>
       )}
-      <div className="verses">
+      <div className="verses" lang={current.lang}>
         {verses.map((text, i) => {
           const n = i + 1;
           const mark = marks[toKey({ book, chapter, verse: n })];

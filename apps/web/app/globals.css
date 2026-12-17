@@ -354,7 +354,7 @@ html[data-theme='dark'] .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6
 .votd-hero::after { width: 200px; height: 200px; bottom: -80px; left: -50px; }
 .votd-hero > * { position: relative; }
 .votd-hero .eyebrow { color: var(--h-accent); letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
-.votd-hero .votd-text { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: var(--h-text); }
+.votd-hero .votd-text { font-family: Georgia, 'Times New Roman', 'Noto Sans Tamil', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: var(--h-text); }
 .votd-hero { display: block; text-decoration: none; -webkit-touch-callout: none; user-select: none; transition: transform .15s; }
 .votd-hero:active { transform: scale(.98); }
 .votd-hero .votd-ref { color: var(--h-accent); margin: 0 0 8px; display: flex; justify-content: space-between; font-size: 17px; }
@@ -393,3 +393,8 @@ dialog.sheet::backdrop { background: rgba(0,0,0,.4); }
 .jchap { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 17px; text-decoration: none; }
 .jchap:hover { background: var(--chip); }
 button.jbook { font: inherit; text-align: left; cursor: pointer; border: 0; }
+
+/* Tamil scripture gets taller lines even when the menus are in English */
+[lang='ta'] .verses, .verses[lang='ta'], .votd-text[lang='ta'], .hit-text[lang='ta'] { line-height: 1.8; }
+.bn-lbl { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+html:lang(ta) .bn-lbl { font-size: 10px; letter-spacing: 0; }

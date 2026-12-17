@@ -6,6 +6,7 @@ import { store } from './content';
 import { useMarks } from './marks';
 import { useNav } from './nav';
 import { Button, ButtonRow } from './ui';
+import { scriptStyle } from './theme';
 import { useSettings } from './settings';
 
 /**
@@ -50,7 +51,7 @@ export function MeditationScreen() {
         </View>
 
         <View style={[styles.verse, { backgroundColor: colors.chipBg }]}>
-          <Text style={{ color: colors.text, fontSize: s.textSize * 1.1, lineHeight: s.textSize * 1.75 }}>{text || '…'}</Text>
+          <Text style={[{ color: colors.text, fontSize: s.textSize * 1.1, lineHeight: s.textSize * 1.75 }, scriptStyle(text, s.textSize * 1.1)]}>{text || '…'}</Text>
           <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 10 }}>
             {ref} · {version.abbrev}
           </Text>

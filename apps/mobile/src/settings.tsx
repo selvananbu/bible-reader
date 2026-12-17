@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Lang } from '@bible/core';
+import { versionForLanguage, type Lang } from '@bible/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { DEFAULT_VERSION } from './content';
+import { DEFAULT_VERSION, store } from './content';
 import { PALETTES, resolveScheme, type Palette, type Scheme, type ThemeMode } from './theme';
 
 export interface Settings {
@@ -12,6 +12,7 @@ export interface Settings {
   version: string;
   previousVersion: string | null; // long-press on the version chip toggles to this (FR-5)
   compareWith: string | null; // parallel view (FR-12)
+  langVersion: Partial<Record<Lang, string>>; // the Bible last read in each language
   book: number;
   chapter: number;
   verse: number;
@@ -27,6 +28,7 @@ const DEFAULTS: Settings = {
   version: DEFAULT_VERSION,
   previousVersion: null,
   compareWith: null,
+  langVersion: {},
   book: 43,
   chapter: 1,
   verse: 1,
@@ -41,6 +43,8 @@ interface Ctx {
   s: Settings;
   set: (patch: Partial<Settings>) => void;
   switchVersion: (id: string) => void;
+  /** Change the app's language; the Bible follows to that language when one is available. */
+  switchLanguage: (lang: Lang) => void;
   colors: Palette;
   scheme: Scheme;
   ready: boolean;
@@ -68,14 +72,42 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const set = useCallback((patch: Partial<Settings>) => setS((cur) => ({ ...cur, ...patch })), []);
   const switchVersion = useCallback(
     (id: string) =>
-      setS((cur) => (id === cur.version ? cur : { ...cur, version: id, previousVersion: cur.version, compareWith: cur.compareWith === id ? null : cur.compareWith })),
+      setS((cur) => {
+        if (id === cur.version) return cur;
+        const lang = store.versions().find((v) => v.id === id)?.lang;
+        return {
+          ...cur,
+          version: id,
+          previousVersion: cur.version,
+          compareWith: cur.compareWith === id ? null : cur.compareWith,
+          langVersion: lang ? { ...cur.langVersion, [lang]: id } : cur.langVersion,
+        };
+      }),
+    [],
+  );
+  const switchLanguage = useCallback(
+    (lang: Lang) =>
+      setS((cur) => {
+        const versions = store.versions();
+        const target = versionForLanguage(versions, lang, cur.version, cur.langVersion);
+        if (!target) return { ...cur, uiLang: lang };
+        const fromLang = versions.find((v) => v.id === cur.version)?.lang;
+        return {
+          ...cur,
+          uiLang: lang,
+          version: target,
+          previousVersion: cur.version,
+          compareWith: cur.compareWith === target ? null : cur.compareWith,
+          langVersion: fromLang ? { ...cur.langVersion, [fromLang]: cur.version } : cur.langVersion,
+        };
+      }),
     [],
   );
 
   const value = useMemo<Ctx>(() => {
     const scheme = resolveScheme(s.theme, system);
-    return { s, ready, scheme, colors: PALETTES[scheme], set, switchVersion };
-  }, [s, ready, system, set, switchVersion]);
+    return { s, ready, scheme, colors: PALETTES[scheme], set, switchVersion, switchLanguage };
+  }, [s, ready, system, set, switchVersion, switchLanguage]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

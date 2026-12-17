@@ -21,3 +21,14 @@ export const PALETTES: Record<Scheme, Palette> = {
 
 export const resolveScheme = (mode: ThemeMode, system: 'light' | 'dark' | null | undefined): Scheme =>
   mode === 'system' ? (system === 'dark' ? 'dark' : 'light') : mode;
+
+// Tamil text uses Noto Sans Tamil (bundled with the app) with more line spacing: Tamil letters carry vowel
+// signs above and below the line, and the phone's default fonts vary in quality between devices.
+const TAMIL = /[\u0B80-\u0BFF]/;
+export const TAMIL_FONT = 'NotoSansTamil_400Regular';
+export const TAMIL_FONT_BOLD = 'NotoSansTamil_600SemiBold';
+export const isTamil = (text: string | undefined | null) => !!text && TAMIL.test(text);
+/** Style for a piece of scripture or user text: Tamil gets its font and taller lines; anything else is unchanged. */
+export function scriptStyle(text: string | undefined | null, size: number, bold = false) {
+  return isTamil(text) ? { fontFamily: bold ? TAMIL_FONT_BOLD : TAMIL_FONT, fontWeight: 'normal' as const, lineHeight: Math.round(size * 1.8) } : null;
+}

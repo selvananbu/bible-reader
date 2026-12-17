@@ -1,9 +1,9 @@
 'use client';
-import { BOOKS, bookName, parseReference, t, type VersionInfo } from '@bible/core';
+import { BOOKS, bookName, parseReference, t, versionForLanguage, type Lang, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { usePrefs, writePrefs, type Theme } from '@/lib/prefs';
+import { BASE, usePrefs, writePrefs, type Theme } from '@/lib/prefs';
 
 type Upcoming = Pick<VersionInfo, 'id' | 'abbrev' | 'name' | 'lang'>;
 const slug = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
@@ -51,15 +51,28 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     if (open !== which && which === 'versions') anchor.current = topVerse();
     setOpen(open === which ? null : which);
   };
-  const switchTo = (id: string) => {
-    writePrefs({ lastVersion: versionId, compareWith: p.compareWith === id ? null : p.compareWith });
+  const switchTo = (id: string, patch: Partial<Parameters<typeof writePrefs>[0]> = {}) => {
+    const lang = versions.find((v) => v.id === id)?.lang;
+    writePrefs({
+      lastVersion: versionId,
+      compareWith: p.compareWith === id ? null : p.compareWith,
+      langVersion: lang ? { ...p.langVersion, [lang]: id } : p.langVersion,
+      ...patch,
+    });
     const hash = anchor.current || topVerse();
-    if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
+    if (location.pathname === `${BASE}/` || location.pathname === BASE || location.pathname === '/') writePrefs({ currentVersion: id }); // home: stay here
+    else if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
     else if (location.pathname.includes('/search')) {
       const q = new URLSearchParams(location.search).get('q') ?? '';
       router.replace(`/search/?v=${id}&q=${encodeURIComponent(q)}`);
     } else router.push(`/${id}/`);
     setOpen(null);
+  };
+  // The language button also switches the Bible to that language (to the one last read in it), when there is one.
+  const changeLanguage = (lang: Lang) => {
+    const target = versionForLanguage(versions, lang, versionId, p.langVersion);
+    if (target) switchTo(target, { uiLang: lang, langVersion: { ...p.langVersion, [current.lang]: versionId, [lang]: target } });
+    else writePrefs({ uiLang: lang });
   };
   const go = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +116,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
         <span className="spacer" />
         <button
           className="chip lang-chip push"
-          onClick={() => writePrefs({ uiLang: lang === 'en' ? 'ta' : 'en' })}
+          onClick={() => changeLanguage(lang === 'en' ? 'ta' : 'en')}
           aria-label={t(lang, 'switchLang')}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
@@ -171,8 +184,8 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           </div>
           <h2>{t(lang, 'uiLanguage')}</h2>
           <div className="row">
-            <button className="opt" aria-pressed={lang === 'en'} onClick={() => writePrefs({ uiLang: 'en' })}>English</button>
-            <button className="opt" aria-pressed={lang === 'ta'} onClick={() => writePrefs({ uiLang: 'ta' })}>தமிழ்</button>
+            <button className="opt" aria-pressed={lang === 'en'} onClick={() => changeLanguage('en')}>English</button>
+            <button className="opt" aria-pressed={lang === 'ta'} onClick={() => changeLanguage('ta')}>தமிழ்</button>
           </div>
         </div>
       )}

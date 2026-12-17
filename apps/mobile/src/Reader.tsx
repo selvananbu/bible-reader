@@ -1,13 +1,13 @@
 import { bookName, chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { store } from './content';
+import { isBundled, store } from './content';
 import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 import { highlightBg, useMarks } from './marks';
-import type { Palette } from './theme';
+import { scriptStyle, type Palette } from './theme';
 import { VerseActions } from './VerseActions';
 import { useNav } from './nav';
 
@@ -22,6 +22,9 @@ export function Reader() {
   const { marks } = useMarks();
   const toggleVerse = (n: number) => setSelected((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b)));
   const list = useRef<FlatList<number>>(null);
+  // Tamil (and other non-bundled) Bibles download the first time they're opened.
+  const [failed, setFailed] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const topVerse = useRef(s.verse); // verse at the top of the screen, kept across version switches
   const versions = store.versions();
   const current = versions.find((v) => v.id === s.version) ?? versions[0];
@@ -56,11 +59,12 @@ export function Reader() {
       loadedAt.current = `${s.book}:${s.chapter}`;
       setVerses(a);
       setCompare(b);
-    });
+      setFailed(null);
+    }).catch(() => live && setFailed(current.id));
     return () => {
       live = false;
     };
-  }, [current.id, otherId, s.book, s.chapter]);
+  }, [current.id, otherId, s.book, s.chapter, retry]);
 
   // Clear the selection when the chapter or version changes (reset during render, as React recommends).
   const chapterId = `${current.id}:${s.book}:${s.chapter}`;
@@ -145,7 +149,7 @@ export function Reader() {
       const alt = compare?.[n - 1];
       const body = (str: string | undefined, muted = false) =>
         str ? (
-          <Text style={{ color: muted ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6 }}>{str}</Text>
+          <Text style={[{ color: muted ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6 }, scriptStyle(str, s.textSize)]}>{str}</Text>
         ) : (
           <Text style={{ color: colors.muted, fontSize: s.textSize * 0.8, fontStyle: 'italic' }}>—</Text>
         );
@@ -205,6 +209,18 @@ export function Reader() {
         </Pressable>
       </View>
 
+      {failed === current.id && (
+        <View style={styles.notice}>
+          <Text style={{ color: colors.text, fontSize: 17, textAlign: 'center' }}>{t(s.uiLang, 'downloadFailed', { v: current.abbrev })}</Text>
+          <Button variant="primary" icon="refresh" label={t(s.uiLang, 'tryAgain')} onPress={() => setRetry((n) => n + 1)} />
+        </View>
+      )}
+      {failed !== current.id && !isBundled(current.id) && !verses.length && (
+        <View style={styles.notice}>
+          <ActivityIndicator color={colors.accent} />
+          <Text style={{ color: colors.muted, fontSize: 16, textAlign: 'center' }}>{t(s.uiLang, 'downloading', { v: current.abbrev })}</Text>
+        </View>
+      )}
       <FlatList
         ref={list}
         data={verses.map((_, i) => i + 1)}
@@ -296,6 +312,7 @@ function VerseFlash({ color }: { color: string }) {
 }
 
 const styles = StyleSheet.create({
+  notice: { padding: 24, gap: 14, alignItems: 'center' },
   flash: { borderRadius: 8, overflow: 'hidden' },
   flashBar: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 4, borderRadius: 2 },
   root: { flex: 1 },

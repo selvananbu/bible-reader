@@ -1,4 +1,4 @@
-import type { CardData, Entity, InsightIndex, LexBucket, OriginalBook } from '@bible/core';
+import type { CardData, CompactPack, Entity, InsightIndex, LexBucket, OriginalBook } from '@bible/core';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
@@ -15,9 +15,11 @@ export const DATA_BASE =
 
 const memory = new Map<string, Promise<unknown>>();
 const cacheDir = Platform.OS === 'web' ? null : new Directory(Paths.cache, 'bible-data');
+// Downloaded Bibles are kept with the app's documents (the system may clear the cache, not documents).
+const packDir = Platform.OS === 'web' ? null : new Directory(Paths.document, 'bibles');
 
-async function fromDiskOrNetwork<T>(path: string): Promise<T> {
-  const file = cacheDir ? new File(cacheDir, path.replace(/\//g, '__')) : null;
+async function fromDiskOrNetwork<T>(path: string, dir: Directory | null = cacheDir): Promise<T> {
+  const file = dir ? new File(dir, path.replace(/\//g, '__')) : null;
   if (file?.exists) {
     try {
       return JSON.parse(await file.text()) as T;
@@ -29,9 +31,9 @@ async function fromDiskOrNetwork<T>(path: string): Promise<T> {
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   const text = await res.text();
   const data = JSON.parse(text) as T;
-  if (file && cacheDir) {
+  if (file && dir) {
     try {
-      if (!cacheDir.exists) cacheDir.create({ intermediates: true, idempotent: true });
+      if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
       await file.write(text);
     } catch {
       // caching is best-effort
@@ -40,10 +42,10 @@ async function fromDiskOrNetwork<T>(path: string): Promise<T> {
   return data;
 }
 
-function load<T>(path: string): Promise<T> {
+function load<T>(path: string, dir?: Directory | null): Promise<T> {
   let p = memory.get(path) as Promise<T> | undefined;
   if (!p) {
-    p = fromDiskOrNetwork<T>(path);
+    p = fromDiskOrNetwork<T>(path, dir);
     p.catch(() => memory.delete(path));
     memory.set(path, p);
   }
@@ -55,3 +57,7 @@ export const loadLexicon = (bucket: string) => load<LexBucket>(`original/lex/${b
 export const loadEntities = () => load<Entity[]>('insights/entities.json');
 export const loadInsightIndex = (osisLower: string) => load<InsightIndex>(`insights/${osisLower}.json`);
 export const loadCards = () => load<CardData>('insights/cards.json');
+/** A Bible version not bundled with the app (e.g. Tamil): downloaded once, then read offline. */
+export const loadVersionPack = (id: string) => load<CompactPack>(`${id}/all.json`, packDir);
+/** Whether a downloadable version is already on the device (no network needed to open it). */
+export const isVersionDownloaded = (id: string) => (packDir ? new File(packDir, `${id}__all.json`).exists : false);

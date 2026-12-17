@@ -6,7 +6,7 @@ import type { Palette, ThemeMode } from './theme';
 
 /** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
-  const { s, set, colors } = useSettings();
+  const { s, set, colors, switchLanguage } = useSettings();
   const lang = s.uiLang;
   const themes: [ThemeMode, Parameters<typeof t>[1]][] = [
     ['system', 'themeSystem'],
@@ -38,7 +38,7 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'uiLanguage')}</Text>
       <View style={styles.row}>
         {langs.map(([l, label]) => (
-          <Option colors={colors} key={l} active={lang === l} label={label} onPress={() => set({ uiLang: l })} />
+          <Option colors={colors} key={l} active={lang === l} label={label} onPress={() => switchLanguage(l)} />
         ))}
       </View>
 

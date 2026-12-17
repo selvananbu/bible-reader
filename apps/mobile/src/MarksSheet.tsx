@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
+import { scriptStyle } from './theme';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -73,7 +74,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
               </Text>
               {m.bookmark && <Text style={{ color: '#C98A00' }}>★</Text>}
             </View>
-            {!!texts[m.key] && <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 4 }}>{texts[m.key]}</Text>}
+            {!!texts[m.key] && <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 4 }, scriptStyle(texts[m.key], 16)]}>{texts[m.key]}</Text>}
             {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 4 }}>✎ {m.note}</Text>}
           </Pressable>
         );

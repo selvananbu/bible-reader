@@ -8,7 +8,7 @@
   "scripts": {
     "test": "npm test -w @bible/core",
     "content": "python3 tools/pipeline/build_packs.py && python3 tools/pipeline/build_xrefs.py && bash tools/pipeline/fetch_stepbible.sh && python3 tools/pipeline/build_original.py && python3 tools/pipeline/build_insights.py && python3 tools/pipeline/build_cards.py && npm run content:sync",
-    "content:sync": "mkdir -p apps/mobile/assets/content && cp content/dist/manifest.json content/dist/packs/*.json content/dist/xrefs-all.json apps/mobile/assets/content/",
+    "content:sync": "mkdir -p apps/mobile/assets/content && cp content/dist/manifest.json content/dist/packs/kjv.json content/dist/packs/bsb.json content/dist/xrefs-all.json apps/mobile/assets/content/",
     "web": "npm run dev -w @bible/web",
     "mobile": "npm start -w @bible/mobile",
     "mobile:live": "npm run content && cd apps/mobile && npx expo start --tunnel"

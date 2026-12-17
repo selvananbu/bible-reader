@@ -54,3 +54,20 @@ export function compactStore(manifest: Manifest, packs: Record<string, () => Pro
     },
   };
 }
+
+/**
+ * Switching the app's language also switches the Bible to that language, so Tamil readers get a Tamil Bible
+ * in one tap. Returns the version to open, or null to stay put (already in that language, or none available).
+ * Prefers the version last used in that language, then the first one listed.
+ */
+export function versionForLanguage(
+  versions: Pick<VersionInfo, 'id' | 'lang'>[],
+  lang: Lang,
+  currentId: string,
+  remembered: Partial<Record<Lang, string>> = {},
+): string | null {
+  if (versions.find((v) => v.id === currentId)?.lang === lang) return null;
+  const inLang = versions.filter((v) => v.lang === lang);
+  if (!inLang.length) return null;
+  return inLang.find((v) => v.id === remembered[lang])?.id ?? inLang[0]!.id;
+}

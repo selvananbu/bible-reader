@@ -5,7 +5,7 @@ import { store } from './content';
 import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
-import type { Palette } from './theme';
+import { isTamil, scriptStyle, TAMIL_FONT_BOLD, type Palette } from './theme';
 
 const PAGE = 50;
 type ScopeKey = 'all' | 'OT' | 'NT';
@@ -145,10 +145,10 @@ function Hit(props: { hitKey: number; text: string; ranges: [number, number][]; 
       <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15, marginBottom: 4 }}>
         {bookName(r.book, lang)} {r.chapter}:{r.verse}
       </Text>
-      <Text style={{ color: colors.text, fontSize: Math.max(15, textSize * 0.85), lineHeight: Math.max(15, textSize * 0.85) * 1.5 }}>
+      <Text style={[{ color: colors.text, fontSize: Math.max(15, textSize * 0.85), lineHeight: Math.max(15, textSize * 0.85) * 1.5 }, scriptStyle(text, Math.max(15, textSize * 0.85))]}>
         {highlightParts(text, ranges).map((p, i) =>
           p.match ? (
-            <Text key={i} style={{ backgroundColor: 'rgba(255,214,10,0.4)', fontWeight: '600' }}>
+            <Text key={i} style={[{ backgroundColor: 'rgba(255,214,10,0.4)', fontWeight: '600' }, isTamil(p.text) && { fontFamily: TAMIL_FONT_BOLD, fontWeight: 'normal' }]}>
               {p.text}
             </Text>
           ) : (

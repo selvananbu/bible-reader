@@ -137,12 +137,12 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
       onContextMenu={(e) => (e.preventDefault(), cancel(), void share())}
     >
       <p className="eyebrow" id="votd">{t(lang, 'dailyVerse')}</p>
-      <p className="votd-text">“{state.text}”</p>
+      <p className="votd-text" lang={version.lang}>“{state.text}”</p>
       <p className="votd-ref">
         <span>{bookName(r.book, lang)} {r.chapter}:{r.verse} · {version.abbrev}</span>
         <span aria-hidden>→</span>
       </p>
-      {lang === 'ta' && <p className="hint">{t(lang, 'tamilSoon')}</p>}
+      {lang === 'ta' && version.lang !== 'ta' && <p className="hint">{t(lang, 'tamilSoon')}</p>}
       <p className="hint" id="votd-hint">{copied ? t(lang, 'copied') : t(lang, 'votdHint')}</p>
     </Link>
   );

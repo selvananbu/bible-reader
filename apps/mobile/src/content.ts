@@ -1,13 +1,18 @@
 import { compactStore, type CompactPack, type Manifest, type XrefData } from '@bible/core';
+import { loadVersionPack } from './remote';
 
 const manifest = require('../assets/content/manifest.json') as Manifest;
 
-// Bundled packs: the app reads fully offline from first launch.
-// Week 3+: swap for the SQLite store (same ContentStore interface) and download packs from the CDN.
-const packs: Record<string, () => CompactPack> = {
+// English Bibles ship inside the app, so it reads fully offline from first launch. Every other version in the
+// manifest (Tamil ones) downloads the first time it's opened and is kept on the device after that.
+const bundled: Record<string, () => CompactPack> = {
   kjv: () => require('../assets/content/kjv.json'),
   bsb: () => require('../assets/content/bsb.json'),
 };
+const packs: Record<string, () => CompactPack | Promise<CompactPack>> = Object.fromEntries(
+  manifest.versions.map((v) => [v.id, bundled[v.id] ?? (() => loadVersionPack(v.id))]),
+);
+export const isBundled = (id: string) => id in bundled;
 
 export const store = compactStore(manifest, packs);
 export const upcoming = manifest.upcoming ?? [];
