@@ -1,6 +1,6 @@
 'use client';
 import {
-  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
+  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, chapterCount, t,
   type Lang, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
@@ -175,31 +175,64 @@ function QuickAccess({ lang, versionId }: { lang: Lang; versionId: string }) {
   );
 }
 
-/** Quick jumps: whole testaments and the familiar sections of the Bible. */
+/** Quick jumps: whole testaments and the familiar sections. A tile opens its books in a bottom sheet: book, then chapter. */
 function JumpTo({ lang, versionId }: { lang: Lang; versionId: string }) {
-  const [open, setOpen] = useState<string>('oldTestament');
-  const books = sectionBooks(open as (typeof SECTIONS)[number]['key']);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const [sec, setSec] = useState<(typeof SECTIONS)[number] | null>(null);
+  const [book, setBook] = useState<number | null>(null);
+  const open = (s: (typeof SECTIONS)[number]) => {
+    setSec(s);
+    setBook(null);
+    dlg.current?.showModal();
+  };
+  const close = () => dlg.current?.close();
   return (
     <section id="jump" aria-labelledby="jump-h" className="jump">
       <h2 className="sec" id="jump-h">{t(lang, 'jumpTo')}</h2>
-      <div className="jump-tabs" role="tablist" aria-label={t(lang, 'jumpTo')}>
+      <div className="jump-tabs">
         {SECTIONS.map((s) => (
-          <button key={s.key} role="tab" aria-selected={open === s.key} className={`jtab ${s.key}`} onClick={() => setOpen(s.key)}>
+          <button key={s.key} className={`jtab ${s.key}`} onClick={() => open(s)} aria-haspopup="dialog">
             <span>{t(lang, s.key)}</span>
             <small>{t(lang, 'booksCount', { n: s.last - s.first + 1 })}</small>
           </button>
         ))}
       </div>
-      <div className="jump-books" role="tabpanel">
-        {books.map((b) => (
-          <Link key={b} className="jbook" href={`/${versionId}/${slugOf(b)}/1/`}>
-            {bookName(b, lang)}
-          </Link>
-        ))}
-      </div>
-      <p className="hint">
-        <Link href={`/${versionId}/`}>{t(lang, 'chooseBook')} →</Link>
-      </p>
+      <dialog ref={dlg} className="sheet" aria-labelledby="sheet-h" onClick={(e) => e.target === dlg.current && close()}>
+        {sec && (
+          <div className="sheet-body">
+            <div className="sheet-head">
+              {book ? (
+                <button className="link-btn" onClick={() => setBook(null)}>‹ {t(lang, sec.key)}</button>
+              ) : (
+                <span />
+              )}
+              <button className="act close" onClick={close} aria-label={t(lang, 'close')}>✕</button>
+            </div>
+            <h3 id="sheet-h">{book ? bookName(book, lang) : t(lang, sec.key)}</h3>
+            {!book && (
+              <div className="jump-books">
+                {sectionBooks(sec.key).map((b) =>
+                  chapterCount(b) === 1 ? (
+                    <Link key={b} className="jbook" href={`/${versionId}/${slugOf(b)}/1/`} onClick={close}>{bookName(b, lang)}</Link>
+                  ) : (
+                    <button key={b} className="jbook" onClick={() => setBook(b)}>{bookName(b, lang)}</button>
+                  ),
+                )}
+              </div>
+            )}
+            {book && (
+              <>
+                <p className="hint">{t(lang, 'chooseChapter')}</p>
+                <div className="chapter-grid">
+                  {Array.from({ length: chapterCount(book) }, (_, i) => i + 1).map((c) => (
+                    <Link key={c} className="jchap" href={`/${versionId}/${slugOf(book)}/${c}/`} onClick={close}>{c}</Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

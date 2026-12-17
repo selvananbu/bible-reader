@@ -1,11 +1,26 @@
-import { BOOKS, bookName, chapterCount, parseReference, t } from '@bible/core';
+import { BOOKS, bookName, chapterCount, parseReference, t, type SectionKey } from '@bible/core';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
-/** FR-7 (any verse in <= 3 taps) and FR-8 (typed references in English or Tamil). */
-export function BookPicker({ visible, onClose, onSearch, onPicked }: { visible: boolean; onClose: () => void; onSearch: (q: string) => void; onPicked?: () => void }) {
+/**
+ * FR-7 (any verse in <= 3 taps) and FR-8 (typed references in English or Tamil).
+ * With `section` (from Home's "Jump to"), it lists just that part of the Bible: tap a book, then a chapter.
+ */
+export function BookPicker({
+  visible,
+  onClose,
+  onSearch,
+  onPicked,
+  section,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onSearch: (q: string) => void;
+  onPicked?: () => void;
+  section?: { key: SectionKey; first: number; last: number } | null;
+}) {
   const { s, set, colors } = useSettings();
   const [book, setBook] = useState<number | null>(null);
   const [query, setQuery] = useState('');
@@ -33,11 +48,11 @@ export function BookPicker({ visible, onClose, onSearch, onPicked }: { visible: 
     onSearch(q);
   };
 
-  const grid = (testament: 'OT' | 'NT') => (
+  const grid = (label: string | null, books: typeof BOOKS) => (
     <>
-      <Text style={[styles.section, { color: colors.muted }]}>{t(lang, testament === 'OT' ? 'oldTestament' : 'newTestament')}</Text>
+      {label && <Text style={[styles.section, { color: colors.muted }]}>{label}</Text>}
       <View style={styles.grid}>
-        {BOOKS.filter((b) => b.testament === testament).map((b) => (
+        {books.map((b) => (
           <Pressable
             key={b.no}
             onPress={() => (chapterCount(b.no) === 1 ? go(b.no, 1) : setBook(b.no))}
@@ -54,8 +69,9 @@ export function BookPicker({ visible, onClose, onSearch, onPicked }: { visible: 
   );
 
   return (
-    <Sheet visible={visible} title={book ? bookName(book, lang) : t(lang, 'chooseBook')} onClose={close}>
-      {!book && (
+    <Sheet visible={visible} title={book ? bookName(book, lang) : section ? t(lang, section.key) : t(lang, 'chooseBook')} onClose={close}>
+      {!book && section && grid(t(lang, 'booksCount', { n: section.last - section.first + 1 }), BOOKS.filter((b) => b.no >= section.first && b.no <= section.last))}
+      {!book && !section && (
         <>
           <TextInput
             value={query}
@@ -72,14 +88,14 @@ export function BookPicker({ visible, onClose, onSearch, onPicked }: { visible: 
             accessibilityLabel={t(lang, 'goTo')}
           />
           {error && <Text style={styles.error}>{t(lang, 'notFound')}</Text>}
-          {grid('OT')}
-          {grid('NT')}
+          {grid(t(lang, 'oldTestament'), BOOKS.filter((b) => b.testament === 'OT'))}
+          {grid(t(lang, 'newTestament'), BOOKS.filter((b) => b.testament === 'NT'))}
         </>
       )}
       {book && (
         <>
           <Pressable onPress={() => setBook(null)} style={styles.back} accessibilityRole="button">
-            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>‹ {t(lang, 'chooseBook')}</Text>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>‹ {section ? t(lang, section.key) : t(lang, 'chooseBook')}</Text>
           </Pressable>
           <Text style={[styles.section, { color: colors.muted }]}>{t(lang, 'chooseChapter')}</Text>
           <View style={styles.grid}>

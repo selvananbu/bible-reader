@@ -1,5 +1,5 @@
 import {
-  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, t,
+  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, t,
   type SectionKey,
 } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
+import { BookPicker } from './BookPicker';
 import { Button } from './ui';
 import { useSettings } from './settings';
 import type { Palette } from './theme';
@@ -52,7 +53,7 @@ export function Home() {
   const [contText, setContText] = useState('');
   const [texts, setTexts] = useState<Record<number, string>>({});
   const [query, setQuery] = useState('');
-  const [section, setSection] = useState<SectionKey>('oldTestament');
+  const [sheet, setSheet] = useState<(typeof SECTIONS)[number] | null>(null);
   const recent = listMarks(marks).slice(0, 3);
   const recentIds = recent.map((m) => m.key).join(',');
 
@@ -174,29 +175,23 @@ export function Home() {
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'jumpTo')}</Text>
         <View style={styles.tiles}>
-          {SECTIONS.map((sec) => {
-            const on = section === sec.key;
-            return (
-              <Pressable
-                key={sec.key}
-                onPress={() => setSection(sec.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[styles.jtab, { borderColor: on ? colors.accent : colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: on ? colors.chipBg : colors.bg }]}
-              >
+          {SECTIONS.map((sec) => (
+            <Pressable
+              key={sec.key}
+              onPress={() => setSheet(sec)}
+              accessibilityRole="button"
+              accessibilityHint={t(lang, 'chooseBook')}
+              style={({ pressed }) => [styles.jtab, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
+            >
+              <View style={{ flex: 1 }}>
                 <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }} numberOfLines={2}>{t(lang, sec.key)}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13 }}>{t(lang, 'booksCount', { n: sec.last - sec.first + 1 })}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={[styles.tiles, { marginTop: 10 }]}>
-          {sectionBooks(section).map((b) => (
-            <Pressable key={b} onPress={() => read(b, 1)} style={[styles.jbook, { backgroundColor: colors.surface }]} accessibilityRole="button">
-              <Text style={{ color: colors.text, fontWeight: '600', fontSize: 16 }} numberOfLines={2}>{bookName(b, lang)}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Pressable>
           ))}
         </View>
+        <BookPicker visible={!!sheet} section={sheet} onClose={() => setSheet(null)} onSearch={(q) => nav.search(q)} onPicked={() => nav.go('read')} />
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'quickAccess')}</Text>
         <View style={styles.tiles}>
@@ -311,8 +306,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: '48%', flexGrow: 1, minHeight: 104, borderRadius: 16, padding: 14, gap: 4, justifyContent: 'flex-end' },
   tileIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 'auto' },
-  jtab: { width: '48%', flexGrow: 1, minHeight: 60, borderRadius: 14, borderWidth: 1.5, borderLeftWidth: 5, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center' },
-  jbook: { width: '48%', flexGrow: 1, minHeight: 52, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center' },
+  jtab: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: 14, borderWidth: 1.5, borderLeftWidth: 5, paddingLeft: 12, paddingRight: 8, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, padding: 18, textAlign: 'center', lineHeight: 23, fontSize: 16 },
   mark: { borderWidth: 1, borderLeftWidth: 5, borderRadius: 12, padding: 12, gap: 4 },
   tools: { borderRadius: 16, overflow: 'hidden', gap: StyleSheet.hairlineWidth },
