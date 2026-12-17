@@ -5,7 +5,7 @@ import {
 } from '@bible/core';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
 import { BASE, dataUrl, usePrefs } from '@/lib/prefs';
@@ -90,6 +90,8 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
 function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang; greet: string }) {
   const [state, setState] = useState<{ key: number; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  const held = useRef(false);
   useEffect(() => {
     const key = dailyVerseKey(new Date());
     const r = fromKey(key);
@@ -112,27 +114,37 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
+  // Tap opens the verse; press and hold (or right-click) shares it.
+  const onDown = () => {
+    held.current = false;
+    timer.current = window.setTimeout(() => {
+      held.current = true;
+      void share();
+    }, 450);
+  };
+  const cancel = () => window.clearTimeout(timer.current);
   return (
-    <section className={`votd-hero ${greet}`} aria-labelledby="votd">
+    <Link
+      href={href}
+      className={`votd-hero ${greet}`}
+      aria-labelledby="votd"
+      aria-describedby="votd-hint"
+      onPointerDown={onDown}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onClick={(e) => held.current && e.preventDefault()}
+      onContextMenu={(e) => (e.preventDefault(), cancel(), void share())}
+    >
       <p className="eyebrow" id="votd">{t(lang, 'dailyVerse')}</p>
       <p className="votd-text">“{state.text}”</p>
-      <p className="votd-ref">{bookName(r.book, lang)} {r.chapter}:{r.verse} · {version.abbrev}</p>
+      <p className="votd-ref">
+        <span>{bookName(r.book, lang)} {r.chapter}:{r.verse} · {version.abbrev}</span>
+        <span aria-hidden>→</span>
+      </p>
       {lang === 'ta' && <p className="hint">{t(lang, 'tamilSoon')}</p>}
-      <div className="row">
-        <button className="hero-btn" onClick={share}>{copied ? t(lang, 'copied') : t(lang, 'share')}</button>
-        <Link className="hero-btn solid" href={href}>{t(lang, 'open')} <span aria-hidden>→</span></Link>
-      </div>
-      <Link className="meditate" href="/meditation/">
-        <span className="med-ico" aria-hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z" /><path d="M12 8v5M9.5 10.5h5" /></svg>
-        </span>
-        <span>
-          <strong>{t(lang, 'meditation')}</strong>
-          <small>{t(lang, 'meditationDesc')} · {t(lang, 'about5min')}</small>
-        </span>
-        <span aria-hidden className="chev">›</span>
-      </Link>
-    </section>
+      <p className="hint" id="votd-hint">{copied ? t(lang, 'copied') : t(lang, 'votdHint')}</p>
+    </Link>
   );
 }
 
@@ -157,7 +169,7 @@ function QuickAccess({ lang, versionId }: { lang: Lang; versionId: string }) {
         <Tile href="#jump" label={t(lang, 'books')} icon={<svg {...ic}><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5zM20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>} />
         <Tile href={`/search/?v=${versionId}`} label={t(lang, 'search')} icon={<svg {...ic}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>} />
         <Tile href="/marks/" label={t(lang, 'myMarks')} icon={<svg {...ic}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>} />
-        <Tile onClick={() => openPanel('settings')} label={t(lang, 'textSize')} sub={t(lang, 'textSizeSub')} icon={<span style={{ fontWeight: 700, fontSize: 18 }}>Aa</span>} />
+        <Tile href="/meditation/" label={t(lang, 'meditation')} sub={t(lang, 'about5min')} icon={<svg {...ic}><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z" /><path d="M5 19 13 11" /></svg>} />
       </div>
     </section>
   );

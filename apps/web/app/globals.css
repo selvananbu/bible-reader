@@ -355,7 +355,10 @@ html[data-theme='dark'] .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6
 .votd-hero > * { position: relative; }
 .votd-hero .eyebrow { color: var(--h-accent); letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
 .votd-hero .votd-text { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--fs) * 1.1); line-height: 1.5; margin: 6px 0 10px; color: var(--h-text); }
-.votd-hero .votd-ref { color: var(--h-accent); margin: 0 0 14px; }
+.votd-hero { display: block; text-decoration: none; -webkit-touch-callout: none; user-select: none; transition: transform .15s; }
+.votd-hero:active { transform: scale(.98); }
+.votd-hero .votd-ref { color: var(--h-accent); margin: 0 0 8px; display: flex; justify-content: space-between; font-size: 17px; }
+.votd-hero #votd-hint { font-size: 14px; opacity: .6; margin: 0; }
 .votd-hero .hint { color: var(--h-text); opacity: .8; }
 .votd-hero .row { display: flex; flex-wrap: nowrap; gap: 12px; }
 .hero-btn { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; border: 0; background: color-mix(in srgb, var(--h-accent) 12%, transparent); color: var(--h-accent); font-weight: 700; font-size: 17px; text-decoration: none; cursor: pointer; }

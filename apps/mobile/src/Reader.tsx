@@ -60,11 +60,18 @@ export function Reader() {
   }
 
   // After the chapter's verses render, bring the remembered verse to the top (FR-5: same verse after a switch).
+  // Until that jump has landed, the list's "visible verse" reports must not overwrite the target
+  // (otherwise opening at the top would save verse 1 and cancel the jump).
+  const settled = useRef(false);
   useEffect(() => {
     if (!verses.length) return;
+    settled.current = false;
     const index = Math.max(0, Math.min(verses.length - 1, topVerse.current - 1));
-    const id = setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 0);
-    return () => clearTimeout(id);
+    const go = () => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
+    // Rows are measured as they render, so try again shortly after in case the first attempt was early.
+    const ids = [0, 120, 350].map((ms) => setTimeout(go, ms));
+    const done = setTimeout(() => (settled.current = true), 600);
+    return () => [...ids, done].forEach(clearTimeout);
   }, [verses, compare]);
 
   // Remember the verse at the top of the screen (debounced) for "Continue reading".
@@ -72,7 +79,7 @@ export function Reader() {
   const onViewable = useCallback(
     ({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
       const first = viewableItems.find((v) => v.isViewable);
-      if (!first?.item) return;
+      if (!first?.item || !settled.current) return;
       topVerse.current = first.item;
       clearTimeout(saveTimer.current);
       const verse = first.item;
@@ -185,7 +192,11 @@ export function Reader() {
         renderItem={renderVerse}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-        onScrollToIndexFailed={({ index }) => setTimeout(() => list.current?.scrollToIndex({ index, animated: false }), 50)}
+        onScrollToIndexFailed={({ index, averageItemLength }) => {
+          // The row isn't measured yet: jump close to it first, then land on it exactly.
+          list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+          setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 80);
+        }}
         ListHeaderComponent={
           sideBySide && other ? (
             <View style={[styles.verse, styles.verseRow, { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8 }]}>

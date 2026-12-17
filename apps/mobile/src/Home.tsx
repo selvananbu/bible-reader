@@ -4,17 +4,18 @@ import {
 } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
-import { Button, ButtonRow } from './ui';
+import { Button } from './ui';
 import { useSettings } from './settings';
 import type { Palette } from './theme';
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
+type IconName = ComponentProps<typeof Ionicons>['name'];
 type Hero = { bg: string; text: string; accent: string };
 const HERO: Record<'light' | 'dark', Record<'greetMorning' | 'greetAfternoon' | 'greetEvening', Hero>> = {
   light: {
@@ -117,30 +118,30 @@ export function Home() {
         </View>
 
         {/* Verse of the day, with today's meditation */}
-        <View style={[styles.hero, { backgroundColor: hero.bg }]}>
+        <Pressable
+          onPress={() => read(votd.book, votd.chapter, votd.verse)}
+          onLongPress={shareVotd}
+          delayLongPress={450}
+          accessibilityRole="button"
+          accessibilityLabel={`${t(lang, 'dailyVerse')}: ${bookName(votd.book, lang)} ${votd.chapter}:${votd.verse}`}
+          accessibilityHint={t(lang, 'votdHint')}
+          accessibilityActions={[{ name: 'activate' }, { name: 'longpress', label: t(lang, 'share') }]}
+          onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'longpress' ? shareVotd() : read(votd.book, votd.chapter, votd.verse))}
+          style={({ pressed }) => [styles.hero, { backgroundColor: hero.bg, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+        >
           <View style={[styles.orb, { top: -60, right: -40, width: 180, height: 180, backgroundColor: `${hero.accent}14` }]} />
           <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200, backgroundColor: `${hero.accent}0F` }]} />
           <Text style={[styles.heroEyebrow, { color: hero.accent }]}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
           <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }]}>{votdText ? `“${votdText}”` : ' '}</Text>
-          <Text style={[styles.heroRef, { color: hero.accent }]}>
-            {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
-          </Text>
+          <View style={styles.heroFoot}>
+            <Text style={[styles.heroRef, { color: hero.accent }]}>
+              {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
+            </Text>
+            <Ionicons name="arrow-forward" size={20} color={hero.accent} />
+          </View>
           {lang === 'ta' && <Text style={[styles.heroNote, { color: hero.text }]}>{t(lang, 'tamilSoon')}</Text>}
-          <ButtonRow style={{ marginTop: 4 }}>
-            <Button variant="tonal" tint={hero.accent} icon="share-outline" label={t(lang, 'share')} onPress={shareVotd} />
-            <Button variant="primary" tint={hero.accent} iconRight="arrow-forward" label={t(lang, 'open')} onPress={() => read(votd.book, votd.chapter, votd.verse)} />
-          </ButtonRow>
-          <Pressable onPress={() => nav.go('meditation')} style={[styles.heroMed, { backgroundColor: `${hero.accent}14` }]} accessibilityRole="button">
-            <View style={[styles.medIcon, { backgroundColor: `${hero.accent}1F` }]}>
-              <Ionicons name="leaf-outline" size={20} color={hero.accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: hero.text, fontWeight: '700', fontSize: 17 }}>{t(lang, 'meditation')}</Text>
-              <Text style={{ color: hero.text, opacity: 0.75, fontSize: 14 }}>{t(lang, 'meditationDesc')} · {t(lang, 'about5min')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={hero.accent} />
-          </Pressable>
-        </View>
+          <Text style={[styles.heroNote, { color: hero.text, opacity: 0.6 }]}>{t(lang, 'votdHint')}</Text>
+        </Pressable>
 
         <View style={[styles.goto, { borderColor: colors.border, backgroundColor: colors.bg }]}>
           <Ionicons name="search-outline" size={20} color={colors.muted} />
@@ -198,10 +199,10 @@ export function Home() {
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'quickAccess')}</Text>
         <View style={styles.tiles}>
-          <Tile colors={colors} icon="📖" label={t(lang, 'books')} onPress={() => nav.openPanel('books')} />
-          <Tile colors={colors} icon="🔍" label={t(lang, 'search')} onPress={() => nav.search('')} />
-          <Tile colors={colors} icon="★" label={t(lang, 'myMarks')} onPress={() => nav.openPanel('marks')} />
-          <Tile colors={colors} icon="Aa" label={t(lang, 'textSize')} sub={t(lang, 'textSizeSub')} onPress={() => nav.openPanel('settings')} />
+          <Tile colors={colors} icon="book-outline" label={t(lang, 'books')} onPress={() => nav.openPanel('books')} />
+          <Tile colors={colors} icon="search-outline" label={t(lang, 'search')} onPress={() => nav.search('')} />
+          <Tile colors={colors} icon="bookmark-outline" label={t(lang, 'myMarks')} onPress={() => nav.openPanel('marks')} />
+          <Tile colors={colors} icon="leaf-outline" label={t(lang, 'meditation')} sub={t(lang, 'about5min')} onPress={() => nav.go('meditation')} />
         </View>
 
         <View style={styles.secRow}>
@@ -238,9 +239,9 @@ export function Home() {
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'studyTools')}</Text>
         <View style={[styles.tools, { backgroundColor: colors.border }]}>
-          <ToolRow colors={colors} icon="▥" title={t(lang, 'compareVersions')} desc={t(lang, 'compareDesc')} onPress={() => nav.openPanel('versions')} />
-          <ToolRow colors={colors} icon="🔗" title={t(lang, 'crossRefs')} desc={t(lang, 'crossRefsDesc')} onPress={() => tool('xrefs')} />
-          <ToolRow colors={colors} icon="א" title={t(lang, 'originalLong')} desc={t(lang, 'originalDesc')} onPress={() => tool('original')} />
+          <ToolRow colors={colors} icon="git-compare-outline" title={t(lang, 'compareVersions')} desc={t(lang, 'compareDesc')} onPress={() => nav.openPanel('versions')} />
+          <ToolRow colors={colors} icon="link-outline" title={t(lang, 'crossRefs')} desc={t(lang, 'crossRefsDesc')} onPress={() => tool('xrefs')} />
+          <ToolRow colors={colors} icon="language-outline" title={t(lang, 'originalLong')} desc={t(lang, 'originalDesc')} onPress={() => tool('original')} />
         </View>
 
         <View style={[styles.foot, { borderTopColor: colors.border }]}>
@@ -255,22 +256,22 @@ export function Home() {
 function Card({ colors, accent, children }: { colors: Palette; accent?: boolean; children: ReactNode }) {
   return <View style={[styles.card, { backgroundColor: colors.surface }, accent && { borderLeftWidth: 4, borderLeftColor: colors.accent }]}>{children}</View>;
 }
-function Tile({ colors, icon, label, sub, onPress }: { colors: Palette; icon: string; label: string; sub?: string; onPress: () => void }) {
+function Tile({ colors, icon, label, sub, onPress }: { colors: Palette; icon: IconName; label: string; sub?: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tile, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={sub ? `${label} ${sub}` : label}>
       <View style={[styles.tileIcon, { backgroundColor: colors.chipBg }]}>
-        <Text style={{ color: colors.accent, fontSize: 18, fontWeight: '700' }}>{icon}</Text>
+        <Ionicons name={icon} size={22} color={colors.accent} />
       </View>
       <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }} numberOfLines={2}>{label}</Text>
       {!!sub && <Text style={{ color: colors.muted, fontSize: 14 }}>{sub}</Text>}
     </Pressable>
   );
 }
-function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon: string; title: string; desc: string; onPress: () => void }) {
+function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon: IconName; title: string; desc: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.toolRow, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityHint={desc}>
       <View style={[styles.tileIcon, { backgroundColor: colors.chipBg }]}>
-        <Text style={{ color: colors.accent, fontSize: 18, fontWeight: '700' }}>{icon}</Text>
+        <Ionicons name={icon} size={22} color={colors.accent} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>{title}</Text>
@@ -294,8 +295,7 @@ const styles = StyleSheet.create({
   heroVerse: { fontFamily: SERIF },
   heroRef: { fontWeight: '700', fontSize: 16 },
   heroNote: { fontSize: 14, opacity: 0.8 },
-  heroMed: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, marginTop: 4 },
-  medIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   goto: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderWidth: 1.5, borderRadius: 28, paddingHorizontal: 18 },
   gotoInput: { flex: 1, fontSize: 17, minHeight: 52 },
   card: { borderRadius: 16, padding: 18 },
