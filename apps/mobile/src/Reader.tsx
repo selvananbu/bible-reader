@@ -2,7 +2,8 @@ import { bookName, chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { isBundled, store } from './content';
 import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
@@ -16,9 +17,20 @@ export function Reader() {
   const { openPanel, pending, setPending } = useNav();
   const [initialTool, setInitialTool] = useState<'xrefs' | 'original' | null>(null);
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const chrome = useChrome();
+  const [barH, setBarH] = useState(60);
   const [verses, setVerses] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[] | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  // While verses are selected the verse action bar takes the tab bar's place, and the top bar stays in view.
+  const { setTabsAway, show } = chrome;
+  const selecting = selected.length > 0;
+  useEffect(() => {
+    setTabsAway(selecting);
+    if (selecting) show();
+  }, [selecting, setTabsAway, show]);
+  useEffect(() => () => setTabsAway(false), [setTabsAway]);
   const { marks } = useMarks();
   const toggleVerse = (n: number) => setSelected((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b)));
   const list = useRef<FlatList<number>>(null);
@@ -178,7 +190,11 @@ export function Reader() {
       const isSel = selected.includes(n);
       return (
         <Pressable
-          onPress={() => toggleVerse(n)}
+          onPress={() => {
+            // Reading mode: the first tap brings the bars back (like an e-reader); the next one selects.
+            if (chrome.isHidden() && !selected.length) return chrome.show();
+            toggleVerse(n);
+          }}
           accessibilityRole="button"
           accessibilityState={{ selected: isSel }}
           accessibilityLabel={`${n}. ${text ?? ''}`}
@@ -208,14 +224,22 @@ export function Reader() {
         </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash],
+    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash, chrome],
   );
 
 
   return (
-    <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]} edges={['top', 'left', 'right']}>
+    <View style={[styles.root, { backgroundColor: colors.bg, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+      {/* Reading mode: the top bar and the page move up together as you read (no overlay, so the verse
+          tracking stays exact); the area under the status bar stays covered so text never runs under the clock. */}
+      <Animated.View
+        style={[
+          styles.page,
+          { top: insets.top, bottom: -barH, transform: [{ translateY: chrome.hidden.interpolate({ inputRange: [0, 1], outputRange: [0, -barH] }) }] },
+        ]}
+      >
+      <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
         <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => openPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
         <Chip
           colors={colors}
@@ -268,7 +292,9 @@ export function Reader() {
             </View>
           ) : undefined
         }
-        contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: selected.length ? 200 : 16 }]}
+        onScroll={(e) => chrome.onScroll(e, !settled.current)}
+        scrollEventThrottle={16}
+        contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: (selected.length ? 220 : TAB_BAR_SPACE) + insets.bottom + barH }]}
         ListFooterComponent={
           <ButtonRow style={styles.nav}>
             <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={() => step(-1)} />
@@ -276,6 +302,8 @@ export function Reader() {
           </ButtonRow>
         }
       />
+      </Animated.View>
+      <View pointerEvents="none" style={[styles.statusCover, { height: insets.top, backgroundColor: colors.bg }]} />
 
       {selected.length > 0 && (
         <VerseActions
@@ -291,7 +319,7 @@ export function Reader() {
           }}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -342,6 +370,8 @@ const styles = StyleSheet.create({
   flash: { borderRadius: 8, overflow: 'hidden' },
   flashBar: { position: 'absolute', left: 0, top: 4, bottom: 4, width: 4, borderRadius: 2 },
   root: { flex: 1 },
+  page: { position: 'absolute', left: 0, right: 0 },
+  statusCover: { position: 'absolute', top: 0, left: 0, right: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', maxWidth: 220 },
   chipText: { fontSize: 17, fontWeight: '700' },

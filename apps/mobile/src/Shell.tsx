@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { TAB_BAR_HEIGHT, useChrome } from './chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
 import { Home } from './Home';
@@ -43,6 +44,10 @@ export function Shell() {
   );
 
   const close = () => nav.openPanel(null);
+  const chrome = useChrome();
+  // A new screen always starts with its bars in view.
+  const { show } = chrome;
+  useEffect(() => show(), [nav.screen, show]);
 
   // Android back button: close an open panel first, then return Home from any other screen; only exit from Home.
   const { screen, panel, openPanel } = nav;
@@ -77,23 +82,38 @@ export function Shell() {
         {nav.screen === 'meditation' && <MeditationScreen />}
       </View>
 
-      <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.bg, paddingBottom: Math.max(insets.bottom, 6) }]} accessibilityRole="tabbar">
-        {tabs.map((tab) => (
-          <Pressable
-            key={tab.key}
-            onPress={tab.onPress}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab.active }}
-            accessibilityLabel={tab.label}
-            style={styles.tab}
-          >
-            <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={24} color={tab.active ? colors.accent : colors.muted} />
-            <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={2}>
-              {tab.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {/* Floating tab bar: slides down out of the way while reading, back on scroll up or a tap on the page. */}
+      <Animated.View
+        pointerEvents="box-none"
+        style={[
+          styles.float,
+          {
+            bottom: Math.max(insets.bottom, 10),
+            transform: [{ translateY: Animated.add(chrome.hidden, chrome.tabsAway).interpolate({ inputRange: [0, 1, 2], outputRange: [0, TAB_BAR_HEIGHT + 40, TAB_BAR_HEIGHT + 40] }) }],
+            opacity: Animated.add(chrome.hidden, chrome.tabsAway).interpolate({ inputRange: [0, 0.6, 2], outputRange: [1, 0, 0] }),
+          },
+        ]}
+      >
+        <View style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole={Platform.OS === 'web' ? undefined : 'tabbar'}>
+          {tabs.map((tab) => (
+            <Pressable
+              key={tab.key}
+              onPress={tab.onPress}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab.active }}
+              accessibilityLabel={tab.label}
+              style={styles.tab}
+            >
+              <View style={[styles.pill, tab.active && { backgroundColor: colors.chipBg }]}>
+                <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={22} color={tab.active ? colors.accent : colors.muted} />
+              </View>
+              <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {tab.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Animated.View>
 
       <MarksSheet
         visible={nav.panel === 'marks'}
@@ -116,7 +136,22 @@ export function Shell() {
 type TabIcon = 'home' | 'book' | 'search' | 'bookmark';
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 6 },
+  float: { position: 'absolute', left: 12, right: 12, alignItems: 'center' },
+  bar: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 560,
+    height: TAB_BAR_HEIGHT,
+    borderRadius: TAB_BAR_HEIGHT / 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   tabLabel: { fontSize: 11, fontWeight: '600', textAlign: 'center', letterSpacing: 0.1 },
 });

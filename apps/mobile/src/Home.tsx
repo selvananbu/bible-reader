@@ -6,13 +6,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { Button } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
 import { useSettings } from './settings';
+import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { scriptStyle, type Palette } from './theme';
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
@@ -40,6 +41,8 @@ const SECTION_COLOR: Record<SectionKey, string> = {
 /** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
   const { s, set, colors, scheme, switchLanguage } = useSettings();
+  const chrome = useChrome();
+  const insets = useSafeAreaInsets();
   const nav = useNav();
   const { marks } = useMarks();
   const lang = s.uiLang;
@@ -127,7 +130,7 @@ export function Home() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
         {/* Top bar: language in its own script, and text size */}
         <View style={styles.topbar}>
           <Text style={[styles.brand, { color: colors.text }]}>{t(lang, 'appName')}</Text>

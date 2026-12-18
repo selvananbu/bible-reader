@@ -170,7 +170,7 @@ function Btn({ icon, glyph, label, onPress, active, colors }: { icon?: keyof typ
       <View style={styles.iconBox}>
         {icon ? <Ionicons name={icon} size={22} color={tint} /> : <Text style={[styles.glyph, { color: tint }]}>{glyph}</Text>}
       </View>
-      <Text style={[styles.label, { color: colors.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+      <Text style={[styles.label, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {label}
       </Text>
     </Pressable>

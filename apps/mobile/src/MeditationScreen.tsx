@@ -1,13 +1,14 @@
 import { bookName, fromKey, meditationFor, setNote, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { store } from './content';
 import { useMarks } from './marks';
 import { useNav } from './nav';
 import { Button, ButtonRow } from './ui';
 import { scriptStyle } from './theme';
 import { useSettings } from './settings';
+import { TAB_BAR_SPACE, useChrome } from './chrome';
 
 /**
  * Today's meditation: the verse of the day in five short steps, one per screen. No timers or streaks.
@@ -15,6 +16,8 @@ import { useSettings } from './settings';
  */
 export function MeditationScreen() {
   const { s, set, colors } = useSettings();
+  const chrome = useChrome();
+  const insets = useSafeAreaInsets();
   const { marks, update } = useMarks();
   const nav = useNav();
   const lang = s.uiLang;
@@ -40,7 +43,7 @@ export function MeditationScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
         <View style={styles.top}>
           <Pressable onPress={() => nav.go('home')} style={[styles.back, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'home')}>
             <Text style={{ color: colors.text, fontSize: 18 }}>←</Text>
