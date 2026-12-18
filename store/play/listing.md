@@ -5,7 +5,7 @@
 | Field | English | தமிழ் (ta-IN) |
 |---|---|---|
 | App name (≤ 30) | The Bible – English & Tamil | வேதாகமம் – தமிழ் & English |
-| Short description (≤ 80) | Read the Bible in English and Tamil. Free, no ads, works offline. | தமிழிலும் ஆங்கிலத்திலும் வேதாகமம். இலவசம், விளம்பரமில்லை, இணையமின்றியும் இயங்கும். |
+| Short description (≤ 80) | Read the Bible in English and Tamil. Free, no ads, works offline. | தமிழ், ஆங்கில வேதாகமம். இலவசம், விளம்பரமில்லை, இணையமின்றியும் இயங்கும். |
 | Category | Books & Reference | |
 | Tags | Bible, Books & Reference, Religion | |
 | Contact email | (owner's email) | |
@@ -50,10 +50,10 @@ Bible texts: King James Version (public domain); Berean Standard Bible (public d
 ## Graphics (in this folder)
 
 - App icon: `play-icon-512.png` (512 × 512)
-- Feature graphic: `feature-graphic-1024x500.png`
-- Phone screenshots (1080 × 1920, in order): `screenshots/1-home-en.png` … `6-daily-verse-en.png`
-  Suggested captions: 1 "Verse of the day, every morning" · 2 "Tap a verse to highlight, note or share" ·
-  3 "முழுவதும் தமிழில்" · 4 "People and places, in Tamil" · 5 "Compare English and Tamil" · 6 "A gentle daily reminder"
+- Feature graphic: `en/feature-graphic.png`, `ta/feature-graphic.png` (1024 × 500)
+- Phone screenshots (1080 × 1920, in order): `en/phone-1.png` … `phone-8.png`, and the Tamil set in `ta/`
+- App Store assets are in `../app-store/`. The review draft with captions and App Store text is the
+  "Store listing draft" doc. Regenerate everything with the scripts in `../tools/`.
 
 ## Data safety form (answers)
 

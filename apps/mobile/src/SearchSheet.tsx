@@ -80,7 +80,7 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
           style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
           accessibilityLabel={t(lang, 'search')}
         />
-        <Button variant="primary" label={t(lang, 'search')} onPress={submit} style={{ paddingHorizontal: 16 }} />
+        <Button variant="primary" label={t(lang, 'search')} onPress={submit} style={{ paddingHorizontal: 16, flexShrink: 0 }} />
       </View>
       <Text style={[styles.hint, { color: colors.muted }]}>{t(lang, 'searchHint')}</Text>
 
@@ -164,7 +164,7 @@ function Hit(props: { hitKey: number; text: string; ranges: [number, number][]; 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
+  input: { flex: 1, minWidth: 0, minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 6 },
   scope: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   hit: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
