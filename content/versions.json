@@ -36,7 +36,8 @@
     "source": {
       "format": "usfm",
       "path": "content/sources/tairv/"
-    }
+    },
+    "shareCredit": "IRV Tamil © Bridge Connectivity Solutions · CC BY-SA 4.0"
   },
   {
     "id": "tatcv",
@@ -49,7 +50,8 @@
     "source": {
       "format": "usfm",
       "path": "content/sources/tatcv/"
-    }
+    },
+    "shareCredit": "Biblica® Tamil Contemporary Version™ © Biblica, Inc. · CC BY-SA 4.0"
   },
   {
     "id": "taov",
@@ -62,6 +64,7 @@
     "source": {
       "format": "usfm",
       "path": "content/sources/taov/"
-    }
+    },
+    "shareCredit": "© The Bible Society of India. Used by permission."
   }
 ]

@@ -1,5 +1,5 @@
 import {
-  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, t,
+  BOOKS, bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, t,
   type SectionKey,
 } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
+import { passageUrl } from './remote';
 import { Button } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
@@ -119,7 +120,8 @@ export function Home() {
     Share.share({
       message: formatShare({
         book: votd.book, chapter: votd.chapter, verses: [{ n: votd.verse, text: votdText }], lang, versionAbbrev: version.abbrev,
-        notice: needsNotice(version.licence) ? version.attribution : undefined,
+        notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined,
+        url: passageUrl(version.id, BOOKS[votd.book - 1]!.osis, votd.chapter, votd.verse),
       }),
     }).catch(() => {});
   const tool = (which: 'xrefs' | 'original') => {

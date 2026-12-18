@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type VersionInfo } from '@bible/core';
+import { BOOKS, formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type VersionInfo } from '@bible/core';
 import * as Clipboard from 'expo-clipboard';
+import { passageUrl } from './remote';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,7 +57,8 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
       verses: selected.map((n) => ({ n, text: verses[n - 1] ?? '' })),
       lang,
       versionAbbrev: version.abbrev,
-      notice: needsNotice(version.licence) ? version.attribution : undefined,
+      notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined,
+      url: passageUrl(version.id, BOOKS[book - 1]!.osis, chapter, Math.min(...selected)),
     });
 
   const color = (c: Highlight) => update((m) => setHighlight(m, keys, sharedColor === c ? null : c));

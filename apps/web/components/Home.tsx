@@ -103,7 +103,7 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
   const share = async () => {
     const body = formatShare({
       book: r.book, chapter: r.chapter, verses: [{ n: r.verse, text: state.text }], lang, versionAbbrev: version.abbrev,
-      notice: needsNotice(version.licence) ? version.attribution : undefined, url: `${location.origin}${BASE}${href}`,
+      notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined, url: `${location.origin}${BASE}${href}`,
     });
     try {
       if (navigator.share) return void (await navigator.share({ text: body }));

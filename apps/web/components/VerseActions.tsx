@@ -53,7 +53,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
       verses: selected.map((n) => ({ n, text: verses[n - 1] ?? '' })),
       lang,
       versionAbbrev: version.abbrev,
-      notice: needsNotice(version.licence) ? version.attribution : undefined,
+      notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined,
       url: `${location.origin}${BASE}/${version.id}/${slug}/${chapter}/#v${Math.min(...selected)}`,
     });
 

@@ -7,7 +7,9 @@ export interface VersionInfo {
   name: string; // "King James Version"
   lang: Lang;
   licence: string; // "Public domain"
-  attribution: string; // shown on the version info screen and in shared verses
+  attribution: string; // shown on the version info screen
+  /** One short credit line for shared verses (licensed texts); falls back to `attribution`. */
+  shareCredit?: string;
   packVersion: string; // content release, e.g. "2026.12.16"
   verseCount: number;
   bytes: { json: number; sqlite: number };

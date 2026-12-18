@@ -6,7 +6,9 @@ import { Platform } from 'react-native';
  * Large study data (Hebrew/Greek words and lexicon) is not bundled in the app: it is downloaded from the
  * website's static data the first time it's needed, then kept on the device so it works offline after that.
  */
-const SITE_DATA = 'https://selvananbu.github.io/bible-reader/data';
+/** The public website; shared verses link to the passage there. */
+export const SITE = 'https://selvananbu.github.io/bible-reader';
+const SITE_DATA = `${SITE}/data`;
 /** On the web preview (served at <site>/app/), use the same site's data; native apps use the public site. */
 export const DATA_BASE =
   Platform.OS === 'web' && typeof window !== 'undefined' && /\/app(\/|$)/.test(window.location.pathname)
@@ -82,3 +84,7 @@ export const loadCards = () => load<CardData>('insights/cards.json', undefined, 
 export const loadVersionPack = (id: string) => load<CompactPack>(`${id}/all.json`, packDir);
 /** Whether a downloadable version is already on the device (no network needed to open it). */
 export const isVersionDownloaded = (id: string) => (packDir ? new File(packDir, `${id}__all.json`).exists : false);
+
+/** Link to a passage on the website, e.g. …/kjv/john/3/#v16 (opens the verse for whoever receives a share). */
+export const passageUrl = (versionId: string, osis: string, chapter: number, verse: number) =>
+  `${SITE}/${versionId}/${osis.toLowerCase()}/${chapter}/#v${verse}`;

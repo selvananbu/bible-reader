@@ -165,6 +165,8 @@ def main() -> int:
         verses = read_csv(src) if v["source"]["format"] == "csv" else read_usfm(src)
         grid, report = align(verses)
         info = {k: v[k] for k in ("id", "abbrev", "name", "lang", "licence", "attribution")} | {"packVersion": pack_version}
+        if v.get("shareCredit"):
+            info["shareCredit"] = v["shareCredit"]  # short credit line for shared verses
 
         status = "OK"
         if report["extra"]:

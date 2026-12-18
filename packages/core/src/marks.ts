@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { bookName, type Lang } from './books';
 import { fromKey, toKey, type VerseKey } from './verseKey';
 
@@ -88,17 +89,34 @@ export interface ShareInput {
   verses: { n: number; text: string }[];
   lang: Lang;
   versionAbbrev: string;
-  /** Copyright notice for licensed versions; omitted for public-domain texts. */
+  /** Short credit line for licensed versions; omitted for public-domain texts. */
   notice?: string;
+  /** Link to the passage in the app's website (shown last, after the quiet "Shared from" line). */
   url?: string;
 }
 
-/** Plain text for share and copy: reference, verse text, version, and any required notice. */
+const SUPER = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const superscript = (n: number) => String(n).replace(/\d/g, (d) => SUPER[Number(d)]!);
+
+/**
+ * Plain text for share and copy, built to read well in WhatsApp, SMS or email (no markup that shows up as * or _):
+ *
+ *   “For God so loved the world, …”
+ *   — John 3:16 · KJV
+ *
+ *   Shared from The Bible app · free, no ads
+ *   https://…/kjv/john/3/#v16
+ *
+ * The verse comes first and stands alone; the source is one quiet line after it. Several verses read as one
+ * passage with small raised numbers (¹⁶ … ¹⁷ …). A licensed version adds its short credit line.
+ */
 export function formatShare({ book, chapter, verses, lang, versionAbbrev, notice, url }: ShareInput): string {
   const sorted = [...verses].filter((v) => v.text).sort((a, b) => a.n - b.n);
-  const ref = `${bookName(book, lang)} ${verseRangeLabel(chapter, sorted.map((v) => v.n))} (${versionAbbrev})`;
-  const body = sorted.length === 1 ? sorted[0]!.text : sorted.map((v) => `${v.n} ${v.text}`).join('\n');
-  return [ref, body, notice, url].filter(Boolean).join('\n\n');
+  const range = verseRangeLabel(chapter, sorted.map((v) => v.n)).replace(/(\d)-(\d)/g, '$1–$2');
+  const body = sorted.length === 1 ? sorted[0]!.text : sorted.map((v) => `${superscript(v.n)} ${v.text}`).join(' ');
+  const quote = `“${body}”\n— ${bookName(book, lang)} ${range} · ${versionAbbrev}`;
+  const credit = [notice, url ? `${t(lang, 'sharedFrom')}\n${url}` : t(lang, 'sharedFrom')].filter(Boolean).join('\n');
+  return `${quote}\n\n${credit}`;
 }
 
 /** Public-domain and CC0 texts need no notice when shared. */
