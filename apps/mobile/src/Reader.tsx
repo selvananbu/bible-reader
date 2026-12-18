@@ -101,24 +101,22 @@ export function Reader() {
   // After the chapter's verses render, bring the remembered verse to the top (FR-5: same verse after a switch).
   // Until that jump has landed, the list's "visible verse" reports must not overwrite the target
   // (otherwise opening at the top would save verse 1 and cancel the jump).
+  //
+  // The reader always wins: the moment they touch or scroll the list, landing stops (no snapping back),
+  // and the verse highlight still plays, because it is drawn on the verse and doesn't depend on the scroll.
+  const landing = useRef<{ cancel: () => void } | null>(null);
+  const lastGo = useRef(0); // when we last scrolled the list ourselves
+  const lastVisible = useRef(0); // last visible verse (the end of a chapter can't scroll to the top)
   useEffect(() => {
     if (!verses.length) return;
     settled.current = false;
     const target = Math.max(1, Math.min(verses.length, topVerse.current));
-    const go = () => list.current?.scrollToIndex({ index: target - 1, animated: false, viewPosition: 0 });
     const timers: ReturnType<typeof setTimeout>[] = [];
-    // Rows are measured as they render, so try again shortly after in case the first attempt was early.
-    for (const ms of [0, 120, 350]) timers.push(setTimeout(go, ms));
-    // Then check that the target really is at the top before trusting the list again (up to ~2 s).
-    let tries = 0;
-    const settle = () => {
-      if (seenFirst.current !== target && tries < 14) {
-        tries += 1;
-        go();
-        timers.push(setTimeout(settle, 220));
-        return;
-      }
-      settled.current = true;
+    const go = () => {
+      lastGo.current = Date.now();
+      list.current?.scrollToIndex({ index: target - 1, animated: false, viewPosition: 0 });
+    };
+    const flashNow = () => {
       const want = wantFlash.current;
       // only once the chapter it belongs to is the one on screen
       if (want && want.at === loadedAt.current && want.verse <= verses.length) {
@@ -126,16 +124,41 @@ export function Reader() {
         wantFlash.current = null;
       }
     };
-    timers.push(setTimeout(settle, 450));
-    return () => timers.forEach(clearTimeout);
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      settled.current = true;
+      landing.current = null;
+      flashNow();
+    };
+    // Landed when the verse is at the top, or is on screen with the chapter's end showing (it can't go higher).
+    const landed = () => seenFirst.current === target || (seenFirst.current > 0 && seenFirst.current <= target && lastVisible.current >= verses.length);
+    // Rows are measured as they render, so try a few times; check after each try (about 1.5 s at most).
+    let tries = 0;
+    const attempt = () => {
+      if (landed() || tries >= 6) return finish();
+      tries += 1;
+      go();
+      timers.push(setTimeout(attempt, tries === 1 ? 150 : 220));
+    };
+    go();
+    timers.push(setTimeout(attempt, 120));
+    landing.current = { cancel: finish };
+    return () => {
+      timers.forEach(clearTimeout);
+      landing.current = null;
+    };
   }, [verses, compare, jump]);
+  // A scroll we didn't start (finger, wheel, keyboard) means the reader has taken over.
+  const userScrolled = useCallback(() => landing.current?.cancel(), []);
 
   // Remember the verse at the top of the screen (debounced) for "Continue reading".
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onViewable = useCallback(
     ({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
-      const first = viewableItems.find((v) => v.isViewable);
+      const visible = viewableItems.filter((v) => v.isViewable);
+      const first = visible[0];
       if (first?.item) seenFirst.current = first.item;
+      if (visible.length) lastVisible.current = visible[visible.length - 1]!.item;
       if (!first?.item || !settled.current) return;
       topVerse.current = first.item;
       clearTimeout(saveTimer.current);
@@ -285,9 +308,15 @@ export function Reader() {
         onScrollToIndexFailed={({ index, highestMeasuredFrameIndex, averageItemLength }) => {
           // The row isn't measured yet. Step to the furthest measured row (which renders the next ones), or
           // estimate if none are; then try the target again. Row heights change while comparing, so estimates alone drift.
+          if (landing.current === null) return; // the reader has taken over: don't pull them back
+          lastGo.current = Date.now();
           if (highestMeasuredFrameIndex > 0 && highestMeasuredFrameIndex < index) list.current?.scrollToIndex({ index: highestMeasuredFrameIndex, animated: false, viewPosition: 0 });
           else list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
-          setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 60);
+          setTimeout(() => {
+            if (landing.current === null) return;
+            lastGo.current = Date.now();
+            list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
+          }, 60);
         }}
         ListHeaderComponent={
           sideBySide && other ? (
@@ -298,7 +327,12 @@ export function Reader() {
             </View>
           ) : undefined
         }
-        onScroll={(e) => chrome.onScroll(e, !settled.current)}
+        onScrollBeginDrag={userScrolled}
+        onScroll={(e) => {
+          // Our own jumps report a scroll right away; anything else while landing is the reader.
+          if (!settled.current && Date.now() - lastGo.current > 120) userScrolled();
+          chrome.onScroll(e, !settled.current);
+        }}
         scrollEventThrottle={16}
         contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: (selected.length ? 220 : TAB_BAR_SPACE) + insets.bottom + barH }]}
         ListFooterComponent={
