@@ -113,7 +113,9 @@ export function Shell() {
               accessibilityLabel={tab.label}
               style={styles.tab}
             >
-              <View style={[styles.pill, tab.active && { backgroundColor: colors.chipBg }]}>
+              {/* Always keep a background and never let Android flatten this view: adding the
+                  background later (when the tab becomes active) loses the rounded corners there. */}
+              <View collapsable={false} style={[styles.pill, { backgroundColor: tab.active ? colors.chipBg : 'transparent' }]}>
                 <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={22} color={tab.active ? colors.accent : colors.muted} />
               </View>
               <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
