@@ -4,14 +4,13 @@ import {
 } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
-import { Button } from './ui';
 import { useSettings } from './settings';
 import { scriptStyle, type Palette } from './theme';
 
@@ -164,15 +163,22 @@ export function Home() {
 
         {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
         {s.started && (
-          <Card colors={colors} accent>
-            <Text style={[styles.eyebrow, { color: colors.muted }]}>{t(lang, 'continueReading')}</Text>
+          <Pressable
+            onPress={() => nav.go('read')}
+            accessibilityRole="button"
+            accessibilityLabel={`${t(lang, 'continueReading')}: ${bookName(s.book, lang)} ${s.chapter}, ${t(lang, 'verseN', { n: s.verse })}`}
+            style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.accent, opacity: pressed ? 0.75 : 1 }]}
+          >
+            <View style={styles.contHead}>
+              <Text style={[styles.eyebrow, { color: colors.muted, marginBottom: 0 }]}>{t(lang, 'continueReading')}</Text>
+              <Ionicons name="chevron-forward" size={22} color={colors.accent} />
+            </View>
             <Text style={[styles.contRef, { color: colors.text }]}>
               {bookName(s.book, lang)} {s.chapter} <Text style={[styles.pill, { color: colors.muted }]}> {version.abbrev} </Text>
             </Text>
-            <Text style={{ color: colors.muted, marginBottom: 8 }}>{t(lang, 'verseN', { n: s.verse })}</Text>
-            {!!contText && <Text style={[styles.excerpt, { color: colors.text }, scriptStyle(contText, 17)]} numberOfLines={4}>“{contText}”</Text>}
-            <Button variant="primary" iconRight="arrow-forward" label={t(lang, 'continueReading')} onPress={() => nav.go('read')} />
-          </Card>
+            <Text style={{ color: colors.muted, marginBottom: contText ? 8 : 0 }}>{t(lang, 'verseN', { n: s.verse })}</Text>
+            {!!contText && <Text style={[styles.excerpt, { color: colors.text, marginBottom: 0 }, scriptStyle(contText, 17)]} numberOfLines={3}>“{contText}”</Text>}
+          </Pressable>
         )}
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'jumpTo')}</Text>
@@ -251,9 +257,6 @@ export function Home() {
   );
 }
 
-function Card({ colors, accent, children }: { colors: Palette; accent?: boolean; children: ReactNode }) {
-  return <View style={[styles.card, { backgroundColor: colors.surface }, accent && { borderLeftWidth: 4, borderLeftColor: colors.accent }]}>{children}</View>;
-}
 function Tile({ colors, icon, label, sub, onPress }: { colors: Palette; icon: IconName; label: string; sub?: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tile, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={sub ? `${label} ${sub}` : label}>
@@ -280,6 +283,7 @@ function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon
   );
 }
 const styles = StyleSheet.create({
+  contHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
   brand: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4, fontFamily: SERIF },

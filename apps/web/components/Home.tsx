@@ -70,8 +70,11 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
   }, [last.v, last.book, last.chapter, last.verse]);
   const href = `/${last.v}/${slugOf(last.book)}/${last.chapter}/#v${last.verse}`;
   return (
-    <section className="card continue" aria-labelledby="cont">
-      <p className="eyebrow" id="cont">{t(lang, 'continueReading')}</p>
+    <Link className="card continue" href={href} aria-label={`${t(lang, 'continueReading')}: ${bookName(last.book, lang)} ${last.chapter}, ${t(lang, 'verseN', { n: last.verse })}`}>
+      <p className="eyebrow cont-head">
+        <span>{t(lang, 'continueReading')}</span>
+        <span aria-hidden className="chev">›</span>
+      </p>
       <p className="cont-ref">
         <strong>
           {bookName(last.book, lang)} {last.chapter}
@@ -80,10 +83,7 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
       </p>
       <p className="hint" style={{ margin: '2px 0 8px' }}>{t(lang, 'verseN', { n: last.verse })}</p>
       {text && <p className="excerpt">“{text}”</p>}
-      <Link className="btn-primary" href={href}>
-        {t(lang, 'continueReading')} <span aria-hidden>→</span>
-      </Link>
-    </section>
+    </Link>
   );
 }
 
