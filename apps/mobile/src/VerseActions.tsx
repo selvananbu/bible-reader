@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { passageUrl } from './remote';
 import { guard, shareGuarded } from './overlay';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
 import { Button, ButtonRow } from './ui';
@@ -31,6 +31,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   const { s, colors } = useSettings();
   const { marks, update } = useMarks();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const lang = s.uiLang;
   const [toast, setToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -70,51 +71,103 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   const share = () => shareGuarded({ message: text() });
 
 
+  const actions: ActionSpec[] = [
+    { key: 'bookmark', icon: allBookmarked ? 'bookmark' : 'bookmark-outline', label: t(lang, 'bookmark'), active: allBookmarked, onPress: () => update((m) => toggleBookmark(m, keys)) },
+    ...(single
+      ? ([
+          { key: 'note', icon: marks[single]?.note ? 'document-text' : 'document-text-outline', label: t(lang, 'note'), active: !!marks[single]?.note, onPress: () => { setDraft(marks[single]?.note ?? ''); setNoteOpen(true); } },
+          { key: 'xrefs', icon: 'link-outline', label: t(lang, 'crossRefsShort'), onPress: () => setXrefKey(single) },
+          { key: 'original', icon: 'language-outline', label: t(lang, 'original'), onPress: () => setOrigKey(single) },
+          { key: 'insights', icon: 'bulb-outline', label: t(lang, 'insightsShort'), onPress: () => setPeopleKey(single) },
+        ] as ActionSpec[])
+      : ([{ key: 'copy', icon: 'copy-outline', label: t(lang, 'copy'), onPress: copy }] as ActionSpec[])),
+    { key: 'share', icon: 'share-outline', label: t(lang, 'share'), onPress: share },
+  ];
+  // Pick the layout from the real width of the longest label in this language and font size (so it holds for
+  // Tamil fonts and larger system text too): one row at 12pt, else one row at 11pt, else two even rows at 12pt.
+  // Every label in the bar always has the same size; none is shrunk on its own.
+  const [labelW, setLabelW] = useState<Record<string, number>>({});
+  const widths = actions.map((a) => labelW[a.label] ?? 0);
+  const measured = widths.every((w) => w > 0);
+  const cell = (Math.min(width, MAX_W + 24) - 24) / actions.length;
+  // Fits when every label sits inside its own cell and neighbouring labels keep a clear gap between them.
+  const fits = (size: number) => {
+    const k = size / LABEL;
+    return widths.every((w, i) => w * k + 4 <= cell && (i === 0 || cell - ((widths[i - 1]! + w) * k) / 2 >= MIN_GAP));
+  };
+  const perRow = !measured || fits(LABEL) || fits(LABEL_SMALL) ? actions.length : Math.ceil(actions.length / 2);
+  const labelSize = !measured || perRow < actions.length || fits(LABEL) ? LABEL : LABEL_SMALL;
+  const rows: ActionSpec[][] = [];
+  for (let i = 0; i < actions.length; i += perRow) rows.push(actions.slice(i, i + perRow));
+
   return (
-    <View style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: insets.bottom + 10 }]}>
+    <View style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
       {toast && (
         <View style={[styles.toast, { backgroundColor: colors.text }]} accessibilityLiveRegion="polite">
           <Text style={{ color: colors.bg, fontWeight: '600' }}>{toast}</Text>
         </View>
       )}
       <View style={styles.row}>
-        <Text style={[styles.count, { color: colors.muted }]}>
+        <Text style={[styles.count, { color: colors.muted }]} numberOfLines={1}>
           {selected.length} {t(lang, 'selected')}
         </Text>
-        {HIGHLIGHTS.map((c) => (
-          <Pressable
-            key={c}
-            onPress={guard(() => color(c))}
-            accessibilityRole="button"
-            accessibilityLabel={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${t(lang, `color_${c}`)}`}
-            hitSlop={4}
-            style={[styles.swatch, { backgroundColor: SWATCH[c], borderColor: sharedColor === c ? colors.text : colors.border, borderWidth: sharedColor === c ? 3 : 2 }]}
-          />
-        ))}
-        <View style={{ flex: 1 }} />
-        <Pressable onPress={guard(onClear)} style={[styles.close, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(lang, 'clearSelection')}>
-          <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
+        <View style={styles.swatches}>
+          {HIGHLIGHTS.map((c) => {
+            const on = sharedColor === c;
+            return (
+              <Pressable
+                key={c}
+                onPress={guard(() => color(c))}
+                accessibilityRole="button"
+                accessibilityLabel={on ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${t(lang, `color_${c}`)}`}
+                accessibilityState={{ selected: on }}
+                style={styles.swatchHit}
+              >
+                {({ pressed }) => (
+                  <View style={[styles.ring, { borderColor: on ? colors.text : 'transparent', transform: [{ scale: pressed ? 0.92 : 1 }] }]}>
+                    <View style={[styles.swatch, { backgroundColor: SWATCH[c] }]}>
+                      {on && <Ionicons name="checkmark" size={18} color="#1A1C1E" />}
+                    </View>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+        <Pressable
+          onPress={guard(onClear)}
+          hitSlop={4}
+          style={({ pressed }) => [styles.close, { backgroundColor: pressed ? colors.border : colors.chipBg }]}
+          accessibilityRole="button"
+          accessibilityLabel={t(lang, 'clearSelection')}
+        >
+          <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>
       </View>
-      <View style={[styles.row, { marginTop: 10 }]}>
-        <Btn colors={colors} icon={allBookmarked ? 'star' : 'star-outline'} label={t(lang, 'bookmark')} active={allBookmarked} onPress={() => update((m) => toggleBookmark(m, keys))} />
-        {single && (
-          <Btn
-            colors={colors}
-            icon="create-outline"
-            label={t(lang, 'note')}
-            onPress={() => {
-              setDraft(marks[single]?.note ?? '');
-              setNoteOpen(true);
+      {/* Invisible copies of the labels at their natural width, used only to choose the layout above. */}
+      <View style={styles.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {actions.map((a) => (
+          <Text
+            key={a.key}
+            style={styles.label}
+            onLayout={(e) => {
+              const w = Math.ceil(e.nativeEvent.layout.width);
+              setLabelW((m) => (m[a.label] === w ? m : { ...m, [a.label]: w }));
             }}
-          />
-        )}
-        {single && <Btn colors={colors} icon="swap-horizontal" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
-        {single && <Btn colors={colors} glyph="א" label={t(lang, 'original')} onPress={() => setOrigKey(single)} />}
-        {single && <Btn colors={colors} icon="bulb-outline" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
-        {!single && <Btn colors={colors} icon="copy-outline" label={t(lang, 'copy')} onPress={copy} />}
-        <Btn colors={colors} icon="share-outline" label={t(lang, 'share')} onPress={share} />
+          >
+            {a.label}
+          </Text>
+        ))}
       </View>
+      {rows.map((row, i) => (
+        <View key={i} style={[styles.row, styles.actions]}>
+          {row.map((a) => (
+            <Btn colors={colors} size={labelSize} {...a} key={a.key} />
+          ))}
+          {/* Keep the second row's buttons the same width as the first. */}
+          {Array.from({ length: perRow - row.length }, (_, k) => <View key={`pad${k}`} style={styles.btn} />)}
+        </View>
+      ))}
 
       <OriginalSheet verseKey={origKey} onClose={() => setOrigKey(null)} />
       <InsightsSheet
@@ -160,36 +213,55 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   );
 }
 
-function Btn({ icon, glyph, label, onPress, active, colors }: { icon?: keyof typeof Ionicons.glyphMap; glyph?: string; label: string; onPress: () => void; active?: boolean; colors: Palette }) {
+type IconName = keyof typeof Ionicons.glyphMap;
+interface ActionSpec {
+  key: string;
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+}
+
+const MAX_W = 760;
+/** Label sizes: 12pt normally; 11pt (the tab bar's size) when that keeps six actions on one row. */
+const LABEL = 12;
+const LABEL_SMALL = 11;
+/** Smallest space between two neighbouring labels, so words never run together. */
+const MIN_GAP = 16;
+
+/** Borderless action, the same shape as the tab bar: icon in a soft pill, label underneath. */
+function Btn({ icon, label, onPress, active, colors, size }: ActionSpec & { colors: Palette; size: number }) {
   const tint = active ? colors.accent : colors.text;
   return (
-    <Pressable
-      onPress={guard(onPress)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: !!active }}
-      style={({ pressed }) => [styles.btn, { borderColor: active ? colors.accent : colors.border, backgroundColor: active ? colors.chipBg : colors.bg, opacity: pressed ? 0.7 : 1 }]}
-    >
-      <View style={styles.iconBox}>
-        {icon ? <Ionicons name={icon} size={22} color={tint} /> : <Text style={[styles.glyph, { color: tint }]}>{glyph}</Text>}
-      </View>
-      <Text style={[styles.label, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {label}
-      </Text>
+    <Pressable onPress={guard(onPress)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active }} style={styles.btn}>
+      {({ pressed }) => (
+        <>
+          <View style={[styles.pill, { backgroundColor: active || pressed ? colors.chipBg : 'transparent' }]}>
+            <Ionicons name={icon} size={22} color={tint} />
+          </View>
+          <Text style={[styles.label, { color: tint, fontSize: size, lineHeight: size + 4 }]} numberOfLines={1}>
+            {label}
+          </Text>
+        </>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  count: { fontSize: 14, fontWeight: '600', marginRight: 4 },
-  swatch: { width: 36, height: 36, borderRadius: 18 },
-  close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btn: { flex: 1, height: 64, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 4 },
-  iconBox: { height: 24, alignItems: 'center', justifyContent: 'center' },
-  glyph: { fontSize: 20, lineHeight: 24, fontWeight: '600' },
-  label: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center' },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
+  count: { flexShrink: 1, fontSize: 14, fontWeight: '600', marginRight: 4 },
+  swatches: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
+  swatchHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  ring: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  swatch: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(0,0,0,0.18)' },
+  close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  actions: { marginTop: 4 },
+  btn: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 0 },
+  pill: { width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  label: { fontSize: LABEL, lineHeight: LABEL + 4, fontWeight: '600', textAlign: 'center' },
+  measure: { position: 'absolute', left: 0, top: 0, opacity: 0, alignItems: 'flex-start' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },
 });
