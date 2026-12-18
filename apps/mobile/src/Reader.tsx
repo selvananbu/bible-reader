@@ -7,6 +7,7 @@ import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { isBundled, store } from './content';
 import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
+import { guard } from './overlay';
 import { highlightBg, useMarks } from './marks';
 import { scriptStyle, type Palette } from './theme';
 import { VerseActions } from './VerseActions';
@@ -219,11 +220,11 @@ export function Reader() {
       const isSel = selected.includes(n);
       return (
         <Pressable
-          onPress={() => {
+          onPress={guard(() => {
             // Reading mode: the first tap brings the bars back (like an e-reader); the next one selects.
             if (chrome.isHidden() && !selected.length) return chrome.show();
             toggleVerse(n);
-          }}
+          })}
           accessibilityRole="button"
           accessibilityState={{ selected: isSel }}
           accessibilityLabel={`${n}. ${text ?? ''}`}
@@ -269,16 +270,16 @@ export function Reader() {
         ]}
       >
       <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
-        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={() => openPanel('books')} a11y={t(s.uiLang, 'chooseBook')} />
+        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={guard(() => openPanel('books'))} a11y={t(s.uiLang, 'chooseBook')} />
         <Chip
           colors={colors}
           label={other ? `${current.abbrev} + ${other.abbrev} ▾` : `${current.abbrev} ▾`}
-          onPress={() => openPanel('versions')}
-          onLongPress={toggleLast}
+          onPress={guard(() => openPanel('versions'))}
+          onLongPress={guard(toggleLast)}
           a11y={t(s.uiLang, 'versions')}
         />
         <View style={{ flex: 1 }} />
-        <Pressable onPress={() => openPanel('settings')} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
+        <Pressable onPress={guard(() => openPanel('settings'))} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
           <Text style={{ fontSize: 22, color: colors.text }}>Aa</Text>
         </Pressable>
       </View>
@@ -286,7 +287,7 @@ export function Reader() {
       {failed === current.id && (
         <View style={styles.notice}>
           <Text style={{ color: colors.text, fontSize: 17, textAlign: 'center' }}>{t(s.uiLang, 'downloadFailed', { v: current.abbrev })}</Text>
-          <Button variant="primary" icon="refresh" label={t(s.uiLang, 'tryAgain')} onPress={() => setRetry((n) => n + 1)} />
+          <Button variant="primary" icon="refresh" label={t(s.uiLang, 'tryAgain')} onPress={guard(() => setRetry((n) => n + 1))} />
         </View>
       )}
       {failed !== current.id && !isBundled(current.id) && !verses.length && (
@@ -338,8 +339,8 @@ export function Reader() {
         ListFooterComponent={
           <ButtonRow style={styles.nav}>
             {/* No "Previous" on Genesis 1 or "Next" on Revelation 22: there is nowhere to go. */}
-            {s.book === 1 && s.chapter === 1 ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={() => step(-1)} />}
-            {s.book === 66 && s.chapter === chapterCount(66) ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={() => step(1)} />}
+            {s.book === 1 && s.chapter === 1 ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={guard(() => step(-1))} />}
+            {s.book === 66 && s.chapter === chapterCount(66) ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={guard(() => step(1))} />}
           </ButtonRow>
         }
       />

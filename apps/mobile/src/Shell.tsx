@@ -14,6 +14,7 @@ import { Reader } from './Reader';
 import { SearchSheet } from './SearchSheet';
 import { SettingsSheet } from './SettingsSheet';
 import { useSettings } from './settings';
+import { guard } from './overlay';
 import { VersionSheet } from './VersionSheet';
 
 /** Screens, the shared sheets, and a visible labelled bottom bar (older readers rarely find hidden menus). */
@@ -103,7 +104,7 @@ export function Shell() {
           {tabs.map((tab) => (
             <Pressable
               key={tab.key}
-              onPress={tab.onPress}
+              onPress={guard(tab.onPress)}
               accessibilityRole="tab"
               accessibilityState={{ selected: tab.active }}
               accessibilityLabel={tab.label}

@@ -1,7 +1,8 @@
 import { bookName, exportMarks, fromKey, listMarks, removeMark, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { alertGuarded, shareGuarded } from './overlay';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { scriptStyle } from './theme';
@@ -22,7 +23,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
       if (window.confirm(msg)) go();
       return;
     }
-    Alert.alert(t(lang, 'removeMark'), msg, [
+    alertGuarded(t(lang, 'removeMark'), msg, [
       { text: t(lang, 'cancelLabel'), style: 'cancel' },
       { text: t(lang, 'removeMark'), style: 'destructive', onPress: go },
     ]);
@@ -104,7 +105,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
         );
       })}
       {Object.keys(marks).length > 0 && (
-        <Pressable onPress={() => Share.share({ message: exportMarks(marks) }).catch(() => {})} style={[styles.filter, { borderColor: colors.border, alignSelf: 'flex-start', marginTop: 12 }]} accessibilityRole="button">
+        <Pressable onPress={() => shareGuarded({ message: exportMarks(marks) })} style={[styles.filter, { borderColor: colors.border, alignSelf: 'flex-start', marginTop: 12 }]} accessibilityRole="button">
           <Text style={{ color: colors.text }}>⇩ {t(lang, 'exportMarks')}</Text>
         </Pressable>
       )}

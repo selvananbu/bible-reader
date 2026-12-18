@@ -1,4 +1,5 @@
 'use client';
+import { tapsBlocked } from '@/lib/overlay';
 import { bookName, t, toKey, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -161,6 +162,7 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
               aria-pressed={isSel}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('a')) return;
+                if (tapsBlocked()) return; // the tap that closed the share sheet only closes it
                 toggle(n);
               }}
               onKeyDown={(e) => {

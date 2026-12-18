@@ -1,4 +1,5 @@
 'use client';
+import { shareGuarded } from '@/lib/overlay';
 import {
   bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, chapterCount, t,
   type Lang, type VersionInfo,
@@ -105,11 +106,7 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
       book: r.book, chapter: r.chapter, verses: [{ n: r.verse, text: state.text }], lang, versionAbbrev: version.abbrev,
       notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined, url: `${location.origin}${BASE}${href}`,
     });
-    try {
-      if (navigator.share) return void (await navigator.share({ text: body }));
-    } catch (e) {
-      if ((e as DOMException)?.name === 'AbortError') return;
-    }
+    if (await shareGuarded({ text: body })) return;
     await navigator.clipboard.writeText(body).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);

@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platf
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
+import { overlayClosed, overlayOpened } from './overlay';
 
 /**
  * Bottom sheet used for versions, book picker, search and settings. Large targets, no gesture needed to close.
@@ -15,6 +16,13 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
   const { height } = useWindowDimensions();
   const [progress] = useState(() => new Animated.Value(0));
   const [mounted, setMounted] = useState(visible);
+  // While the sheet is up (and just after it closes), taps on the page behind are ignored: the tap that closes
+  // a sheet only closes it.
+  useEffect(() => {
+    if (!visible) return;
+    overlayOpened();
+    return overlayClosed;
+  }, [visible]);
   // Mount as soon as it should show (adjusted during render, as React recommends).
   if (visible && !mounted) setMounted(true);
 

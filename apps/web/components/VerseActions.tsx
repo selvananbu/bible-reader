@@ -1,4 +1,5 @@
 'use client';
+import { shareGuarded } from '@/lib/overlay';
 import { formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type Lang, type Marks, type VersionInfo } from '@bible/core';
 import { useEffect, useState } from 'react';
 import { readMarks, writeMarks } from '@/lib/marks';
@@ -67,14 +68,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
   };
   const share = async () => {
     const body = text();
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: body });
-        return;
-      } catch (e) {
-        if ((e as DOMException)?.name === 'AbortError') return;
-      }
-    }
+    if (await shareGuarded({ text: body })) return;
     await copy();
   };
   const apply = (fn: (m: Marks) => Marks) => writeMarks(fn(readMarks()));

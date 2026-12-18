@@ -5,10 +5,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
+import { guard, shareGuarded } from './overlay';
 import { Button } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
@@ -117,13 +118,13 @@ export function Home() {
     else nav.search(q);
   };
   const shareVotd = () =>
-    Share.share({
+    shareGuarded({
       message: formatShare({
         book: votd.book, chapter: votd.chapter, verses: [{ n: votd.verse, text: votdText }], lang, versionAbbrev: version.abbrev,
         notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined,
         url: passageUrl(version.id, BOOKS[votd.book - 1]!.osis, votd.chapter, votd.verse),
       }),
-    }).catch(() => {});
+    });
   const tool = (which: 'xrefs' | 'original') => {
     nav.setPending({ tool: which, verse: s.verse });
     nav.go('read');
@@ -137,10 +138,10 @@ export function Home() {
         <View style={styles.topbar}>
           <Text style={[styles.brand, { color: colors.text }]}>{t(lang, 'appName')}</Text>
           <View style={{ flex: 1 }} />
-          <Pressable onPress={() => switchLanguage(lang === 'en' ? 'ta' : 'en')} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
+          <Pressable onPress={guard(() => switchLanguage(lang === 'en' ? 'ta' : 'en'))} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>🌐 {lang === 'en' ? 'தமிழ்' : 'English'}</Text>
           </Pressable>
-          <Pressable onPress={() => nav.openPanel('settings')} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
+          <Pressable onPress={guard(() => nav.openPanel('settings'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>Aa</Text>
           </Pressable>
         </View>
@@ -167,8 +168,8 @@ export function Home() {
 
         {/* Verse of the day, with today's meditation */}
         <Pressable
-          onPress={() => read(votd.book, votd.chapter, votd.verse)}
-          onLongPress={shareVotd}
+          onPress={guard(() => read(votd.book, votd.chapter, votd.verse))}
+          onLongPress={guard(shareVotd)}
           delayLongPress={450}
           accessibilityRole="button"
           accessibilityLabel={`${t(lang, 'dailyVerse')}: ${bookName(votd.book, lang)} ${votd.chapter}:${votd.verse}`}
@@ -192,7 +193,7 @@ export function Home() {
           {votdState === 'failed' && (
             <View style={{ gap: 10, marginBottom: 12 }}>
               <Text style={[styles.heroNote, { color: hero.text, marginTop: 0 }]}>{t(lang, 'downloadFailed', { v: version.abbrev })}</Text>
-              <Button size="md" variant="secondary" icon="refresh" label={t(lang, 'tryAgain')} onPress={() => setVotdRetry((n) => n + 1)} style={{ alignSelf: 'flex-start' }} />
+              <Button size="md" variant="secondary" icon="refresh" label={t(lang, 'tryAgain')} onPress={guard(() => setVotdRetry((n) => n + 1))} style={{ alignSelf: 'flex-start' }} />
             </View>
           )}
           <View style={styles.heroFoot}>
@@ -205,14 +206,14 @@ export function Home() {
         </Pressable>
         {/* Meditation belongs to today's verse, so it sits right under it (Books, Search and Saved are in the tab bar). */}
         <View style={[styles.medRow, { backgroundColor: colors.surface }]}>
-          <ToolRow colors={colors} icon="leaf-outline" title={t(lang, 'meditation')} desc={t(lang, 'about5min')} onPress={() => nav.go('meditation')} />
+          <ToolRow colors={colors} icon="leaf-outline" title={t(lang, 'meditation')} desc={t(lang, 'about5min')} onPress={guard(() => nav.go('meditation'))} />
         </View>
 
 
         {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
         {s.started && (
           <Pressable
-            onPress={() => nav.go('read')}
+            onPress={guard(() => nav.go('read'))}
             accessibilityRole="button"
             accessibilityLabel={`${t(lang, 'continueReading')}: ${bookName(s.book, lang)} ${s.chapter}, ${t(lang, 'verseN', { n: s.verse })}`}
             style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.accent, opacity: pressed ? 0.75 : 1 }]}
@@ -234,7 +235,7 @@ export function Home() {
           {SECTIONS.map((sec) => (
             <Pressable
               key={sec.key}
-              onPress={() => (setSheet(sec), setSheetOpen(true))}
+              onPress={guard(() => (setSheet(sec), setSheetOpen(true)))}
               accessibilityRole="button"
               accessibilityHint={t(lang, 'chooseBook')}
               style={({ pressed }) => [styles.jtab, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
@@ -252,7 +253,7 @@ export function Home() {
         <View style={styles.secRow}>
           <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'myMarks')}</Text>
           {recent.length > 0 && (
-            <Pressable onPress={() => nav.openPanel('marks')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Pressable onPress={guard(() => nav.openPanel('marks'))} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
               <Text style={{ color: colors.accent, fontWeight: '700' }}>{t(lang, 'seeAll')} ›</Text>
             </Pressable>
           )}
@@ -266,7 +267,7 @@ export function Home() {
             return (
               <Pressable
                 key={m.key}
-                onPress={() => read(r.book, r.chapter, r.verse)}
+                onPress={guard(() => read(r.book, r.chapter, r.verse))}
                 accessibilityRole="button"
                 style={[styles.mark, { borderColor: colors.border, borderLeftColor: m.highlight ? SWATCH[m.highlight] : colors.border }]}
               >
@@ -283,9 +284,9 @@ export function Home() {
 
         <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'studyTools')}</Text>
         <View style={[styles.tools, { backgroundColor: colors.border }]}>
-          <ToolRow colors={colors} icon="git-compare-outline" title={t(lang, 'compareVersions')} desc={t(lang, 'compareDesc')} onPress={() => nav.openPanel('versions')} />
-          <ToolRow colors={colors} icon="link-outline" title={t(lang, 'crossRefs')} desc={t(lang, 'crossRefsDesc')} onPress={() => tool('xrefs')} />
-          <ToolRow colors={colors} icon="language-outline" title={t(lang, 'originalLong')} desc={t(lang, 'originalDesc')} onPress={() => tool('original')} />
+          <ToolRow colors={colors} icon="git-compare-outline" title={t(lang, 'compareVersions')} desc={t(lang, 'compareDesc')} onPress={guard(() => nav.openPanel('versions'))} />
+          <ToolRow colors={colors} icon="link-outline" title={t(lang, 'crossRefs')} desc={t(lang, 'crossRefsDesc')} onPress={guard(() => tool('xrefs'))} />
+          <ToolRow colors={colors} icon="language-outline" title={t(lang, 'originalLong')} desc={t(lang, 'originalDesc')} onPress={guard(() => tool('original'))} />
         </View>
 
         <View style={[styles.foot, { borderTopColor: colors.border }]}>

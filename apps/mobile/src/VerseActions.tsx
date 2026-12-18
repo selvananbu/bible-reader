@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { BOOKS, formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type VersionInfo } from '@bible/core';
 import * as Clipboard from 'expo-clipboard';
 import { passageUrl } from './remote';
+import { guard, shareGuarded } from './overlay';
 import { useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
 import { Button, ButtonRow } from './ui';
@@ -66,7 +67,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
     await Clipboard.setStringAsync(text());
     setToast(t(lang, 'copied'));
   };
-  const share = () => Share.share({ message: text() }).catch(() => {});
+  const share = () => shareGuarded({ message: text() });
 
 
   return (
@@ -83,7 +84,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
         {HIGHLIGHTS.map((c) => (
           <Pressable
             key={c}
-            onPress={() => color(c)}
+            onPress={guard(() => color(c))}
             accessibilityRole="button"
             accessibilityLabel={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${t(lang, `color_${c}`)}`}
             hitSlop={4}
@@ -91,7 +92,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
           />
         ))}
         <View style={{ flex: 1 }} />
-        <Pressable onPress={onClear} style={[styles.close, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(lang, 'clearSelection')}>
+        <Pressable onPress={guard(onClear)} style={[styles.close, { borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel={t(lang, 'clearSelection')}>
           <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
         </Pressable>
       </View>
@@ -163,7 +164,7 @@ function Btn({ icon, glyph, label, onPress, active, colors }: { icon?: keyof typ
   const tint = active ? colors.accent : colors.text;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={guard(onPress)}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!active }}

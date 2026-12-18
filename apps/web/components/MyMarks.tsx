@@ -1,4 +1,5 @@
 'use client';
+import { confirmGuarded } from '@/lib/overlay';
 import { bookName, exportMarks, fromKey, importMarks, listMarks, removeMark, t, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -92,7 +93,7 @@ export function MyMarks({ versions }: { versions: VersionInfo[] }) {
                 aria-label={`${t(lang, 'removeMark')}: ${bookName(r.book, lang)} ${r.chapter}:${r.verse}`}
                 title={t(lang, 'removeMark')}
                 onClick={() => {
-                  if (window.confirm(t(lang, 'removeMarkConfirm', { ref: `${bookName(r.book, lang)} ${r.chapter}:${r.verse}` }))) writeMarks(removeMark(readMarks(), m.key));
+                  if (confirmGuarded(t(lang, 'removeMarkConfirm', { ref: `${bookName(r.book, lang)} ${r.chapter}:${r.verse}` }))) writeMarks(removeMark(readMarks(), m.key));
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
