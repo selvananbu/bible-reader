@@ -75,7 +75,7 @@ function load<T>(path: string, dir?: Directory | null, fresh = false): Promise<T
 
 export const loadOriginal = (osisLower: string) => load<OriginalBook>(`original/${osisLower}.json`);
 export const loadLexicon = (bucket: string) => load<LexBucket>(`original/lex/${bucket}.json`);
-export const loadEntities = () => load<Entity[]>('insights/entities.json');
+export const loadEntities = () => load<Entity[]>('insights/entities.json', undefined, true);
 export const loadInsightIndex = (osisLower: string) => load<InsightIndex>(`insights/${osisLower}.json`);
 export const loadCards = () => load<CardData>('insights/cards.json', undefined, true);
 /** A Bible version not bundled with the app (e.g. Tamil): downloaded once, then read offline. */
