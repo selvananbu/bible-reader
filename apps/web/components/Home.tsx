@@ -210,12 +210,18 @@ function JumpTo({ lang, versionId }: { lang: Lang; versionId: string }) {
             </div>
             <h3 id="sheet-h">{book ? bookName(book, lang) : t(lang, sec.key)}</h3>
             {!book && (
-              <div className="jump-books">
+              <div className={`jump-books ${lang}`}>
                 {sectionBooks(sec.key).map((b) =>
                   chapterCount(b) === 1 ? (
-                    <Link key={b} className="jbook" href={`/${versionId}/${slugOf(b)}/1/`} onClick={close}>{bookName(b, lang)}</Link>
+                    <Link key={b} className="jbook" href={`/${versionId}/${slugOf(b)}/1/`} onClick={close}>
+                      <span className="jb-name">{bookName(b, lang)}</span>
+                      <small>{t(lang, 'oneChapter')}</small>
+                    </Link>
                   ) : (
-                    <button key={b} className="jbook" onClick={() => setBook(b)}>{bookName(b, lang)}</button>
+                    <button key={b} className="jbook" onClick={() => setBook(b)}>
+                      <span className="jb-name">{bookName(b, lang)}</span>
+                      <small>{t(lang, 'chaptersN', { n: chapterCount(b) })}</small>
+                    </button>
                   ),
                 )}
               </div>

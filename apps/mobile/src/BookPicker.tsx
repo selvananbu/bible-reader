@@ -57,18 +57,36 @@ export function BookPicker({
     <>
       {label && <Text style={[styles.section, { color: colors.muted }]}>{label}</Text>}
       <View style={styles.grid}>
-        {books.map((b) => (
-          <Pressable
-            key={b.no}
-            onPress={() => (chapterCount(b.no) === 1 ? go(b.no, 1) : setBook(b.no))}
-            style={[styles.book, { backgroundColor: b.no === s.book ? colors.chipBg : colors.surface, borderColor: colors.border }]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.bookText, { color: colors.text }]} numberOfLines={2}>
-              {b.name[lang]}
-            </Text>
-          </Pressable>
-        ))}
+        {books.map((b) => {
+          const n = chapterCount(b.no);
+          const current = b.no === s.book;
+          return (
+            <Pressable
+              key={b.no}
+              onPress={() => (n === 1 ? go(b.no, 1) : setBook(b.no))}
+              style={({ pressed }) => [
+                styles.book,
+                {
+                  width: lang === 'ta' ? '48.5%' : '31.5%',
+                  backgroundColor: current ? colors.chipBg : colors.surface,
+                  borderColor: current ? colors.accent : colors.border,
+                  borderWidth: current ? 2 : 1,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: current }}
+              accessibilityLabel={`${b.name[lang]}, ${n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}`}
+            >
+              <Text style={[styles.bookText, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {b.name[lang]}
+              </Text>
+              <Text style={[styles.bookSub, { color: colors.muted }]} numberOfLines={1}>
+                {n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </>
   );
@@ -121,8 +139,9 @@ const styles = StyleSheet.create({
   error: { color: '#C62828', fontSize: 14, marginBottom: 6 },
   section: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 14, marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  book: { width: '31.5%', minHeight: 56, borderRadius: 10, borderWidth: 1, padding: 8, justifyContent: 'center' },
-  bookText: { fontSize: 15, fontWeight: '600' },
+  book: { height: 64, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 2 },
+  bookText: { fontSize: 16, fontWeight: '600' },
+  bookSub: { fontSize: 12 },
   back: { minHeight: 48, justifyContent: 'center' },
   chapter: { width: 56, height: 56, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chapterText: { fontSize: 18, fontWeight: '600' },

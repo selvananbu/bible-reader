@@ -248,7 +248,10 @@ main.home { max-width: 1120px; padding-top: 0; }
 .jtab.sectionProphets { border-left-color: #7b4fa0; } .jtab.sectionGospels { border-left-color: #c0392b; } .jtab.sectionLetters { border-left-color: #1f5fbf; }
 .jtab.oldTestament { border-left-color: #6b5b3e; } .jtab.newTestament { border-left-color: #1f5fbf; }
 .jump-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.jbook { display: flex; align-items: center; min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--surface); text-decoration: none; color: var(--text); font-weight: 600; }
+.jump-books.ta { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.jbook { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; padding: 0 12px; border-radius: 12px; background: var(--surface); text-decoration: none; color: var(--text); font-weight: 600; min-width: 0; }
+.jbook .jb-name { font-size: 16px; line-height: 1.25; overflow-wrap: normal; word-break: keep-all; }
+.jbook small { color: var(--muted); font-weight: 400; font-size: 12px; }
 
 .empty { border: 1.5px dashed var(--border); border-radius: 14px; padding: 18px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0; }
 .mark-item.mp { border-left-width: 5px; }
