@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { entityName, cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
+import { entityName, regionLabel, cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
 
 const dir = path.resolve(__dirname, '../../../content/dist/insights');
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -69,5 +69,19 @@ describe('entityName', () => {
     expect(entityName({ n: 'Pilate', t: 'பிலாத்து' }, 'en')).toBe('Pilate');
     expect(entityName({ n: 'Abi' }, 'ta')).toBe('Abi');
     expect(entityName(undefined, 'ta')).toBe('');
+  });
+});
+
+describe('regionLabel', () => {
+  it('drops the empty marker and translates tribes and regions into Tamil', () => {
+    expect(regionLabel('>', 'ta')).toBe('');
+    expect(regionLabel('>', 'en')).toBe('');
+    expect(regionLabel('Tribe of Judah', 'en')).toBe('Tribe of Judah');
+    expect(regionLabel('Tribe of Judah', 'ta')).toBe('யூதா கோத்திரம்');
+    expect(regionLabel('Tribe of Judah(?)', 'ta')).toBe('யூதா கோத்திரம் (?)');
+    expect(regionLabel('>Tribe of Judah', 'ta')).toBe('யூதா கோத்திரம்');
+    expect(regionLabel('Edom', 'ta')).toBe('ஏதோம்');
+    expect(regionLabel('Tribe of Simeon then Judah', 'ta')).toBe('சிமியோன், பின்பு யூதா கோத்திரம்');
+    expect(regionLabel('Mesopotamia(?)', 'ta')).toBe('மெசொப்பொத்தாமியா (?)');
   });
 });

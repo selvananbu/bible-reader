@@ -1,6 +1,6 @@
 'use client';
 import {
-  bookName, cardsFor, entitiesFor, entityName, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  bookName, cardsFor, entitiesFor, entityName, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type Lang, type VerseKey, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
@@ -129,8 +129,8 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
                     </dl>
                   )}
                   <p className="hint">
-                    {e.tribe && <>{t(lang, 'tribe')}: {e.tribe} · </>}
-                    {e.area && <>{t(lang, 'region')}: {e.area} · </>}
+                    {regionLabel(e.tribe, lang) && <>{t(lang, 'tribe')}: {regionLabel(e.tribe, lang)} · </>}
+                    {regionLabel(e.area, lang) && <>{t(lang, 'region')}: {regionLabel(e.area, lang)} · </>}
                     {e.count ? t(lang, 'mentions', { n: e.count }) : ''}
                   </p>
                   <div className="row">

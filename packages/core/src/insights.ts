@@ -71,3 +71,30 @@ export function entityName(e: Pick<Entity, 'n' | 't'> | undefined, lang: 'en' | 
   if (!e) return '';
   return lang === 'ta' && e.t ? e.t : e.n;
 }
+
+const TA_PLACES: Record<string, string> = {
+  Judah: 'யூதா', Levi: 'லேவி', Benjamin: 'பென்யமீன்', Asher: 'ஆசேர்', Simeon: 'சிமியோன்', Manasseh: 'மனாசே', Gad: 'காத்',
+  Reuben: 'ரூபன்', Ephraim: 'எப்பிராயீம்', Issachar: 'இசக்கார்', Naphtali: 'நப்தலி', Zebulun: 'செபுலோன்', Dan: 'தாண்',
+  Edom: 'ஏதோம்', Israel: 'இஸ்ரவேல்', Canaan: 'கானான்', Egypt: 'எகிப்து', Sinai: 'சீனாய்', Arabia: 'அரேபியா',
+  Ammon: 'அம்மோன்', Syria: 'சீரியா', Moab: 'மோவாப்', Mesopotamia: 'மெசொப்பொத்தாமியா', Persia: 'பெர்சியா',
+  Persian: 'பெர்சியா', Assyria: 'அசீரியா', Italy: 'இத்தாலியா', Midian: 'மீதியான்', Philistia: 'பெலிஸ்தியா', Cush: 'எத்தியோப்பியா',
+  Judea: 'யூதேயா', Asia: 'ஆசியா', Cyprus: 'சீப்புரு', Greece: 'கிரேக்கு', 'Early Patriarch': 'ஆதி முற்பிதாக்கள்',
+};
+
+/**
+ * A tribe or region label from STEPBible, cleaned up ('>' means none) and, in Tamil, translated:
+ * "Tribe of Judah" -> "யூதா கோத்திரம்", "Edom" -> "ஏதோம்", "Tribe of Judah(?)" -> "யூதா கோத்திரம் (?)".
+ */
+export function regionLabel(raw: string | undefined, lang: 'en' | 'ta' = 'en'): string {
+  let s = (raw ?? '').replace(/^>/, '').trim();
+  if (!s) return '';
+  if (lang !== 'ta') return s;
+  const unsure = /\?/.test(s);
+  s = s.replace(/\s*\(?\?\)?.*$/, '').trim();
+  const then = s.match(/^Tribe of (\w+) then (\w+)$/);
+  if (then && TA_PLACES[then[1]!] && TA_PLACES[then[2]!]) return `${TA_PLACES[then[1]!]}, பின்பு ${TA_PLACES[then[2]!]} கோத்திரம்`;
+  const tribe = s.match(/^Tribe of (\w+)$/);
+  const out = tribe ? (TA_PLACES[tribe[1]!] ? `${TA_PLACES[tribe[1]!]} கோத்திரம்` : null) : TA_PLACES[s] ?? null;
+  if (!out) return (raw ?? '').replace(/^>/, '').trim();
+  return unsure ? `${out} (?)` : out;
+}

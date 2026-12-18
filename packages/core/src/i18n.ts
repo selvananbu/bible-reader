@@ -186,7 +186,7 @@ const STRINGS = {
     close: 'மூடு',
     licence: 'உரிமம்',
     noAds: 'இலவசம். விளம்பரங்கள் இல்லை.',
-    insights: 'குறிப்புகள்',
+    insights: 'விவரம்',
     insightsShort: 'விவரம்',
     didYouKnow: 'உங்களுக்குத் தெரியுமா?',
     votdHint: 'படிக்க தொடவும் · பகிர அழுத்திப் பிடிக்கவும்',

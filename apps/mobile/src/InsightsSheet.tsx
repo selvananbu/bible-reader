@@ -1,5 +1,5 @@
 import {
-  BOOKS, bookName, cardsFor, entitiesFor, entityName, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  BOOKS, bookName, cardsFor, entitiesFor, entityName, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type VerseKey,
 } from '@bible/core';
 import { useEffect, useState } from 'react';
@@ -126,7 +126,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                     </View>
                   ))}
                   <Text style={{ color: colors.muted, fontSize: 14 }}>
-                    {[e.tribe && `${t(lang, 'tribe')}: ${e.tribe}`, e.area && `${t(lang, 'region')}: ${e.area}`, e.count && t(lang, 'mentions', { n: e.count })]
+                    {[regionLabel(e.tribe, lang) && `${t(lang, 'tribe')}: ${regionLabel(e.tribe, lang)}`, regionLabel(e.area, lang) && `${t(lang, 'region')}: ${regionLabel(e.area, lang)}`, e.count && t(lang, 'mentions', { n: e.count })]
                       .filter(Boolean)
                       .join(' · ')}
                   </Text>
