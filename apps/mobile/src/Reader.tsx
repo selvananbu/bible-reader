@@ -56,8 +56,10 @@ export function Reader() {
   const seenFirst = useRef(0); // first visible verse, tracked even while not settled
   useEffect(() => {
     let live = true;
-    // Rows are about to change height (e.g. a compared Tamil text arriving): stop trusting "visible verse" reports.
+    // Rows are about to change height (e.g. a compared Tamil text arriving): stop trusting "visible verse" reports,
+    // including the last one, which describes the old layout.
     settled.current = false;
+    seenFirst.current = 0;
     Promise.all([store.chapter(current.id, s.book, s.chapter), otherId ? store.chapter(otherId, s.book, s.chapter) : Promise.resolve(null)]).then(([a, b]) => {
       if (!live) return;
       loadedAt.current = `${s.book}:${s.chapter}`;
@@ -92,7 +94,7 @@ export function Reader() {
     // Then check that the target really is at the top before trusting the list again (up to ~2 s).
     let tries = 0;
     const settle = () => {
-      if (seenFirst.current !== target && tries < 8) {
+      if (seenFirst.current !== target && tries < 14) {
         tries += 1;
         go();
         timers.push(setTimeout(settle, 220));
@@ -164,7 +166,7 @@ export function Reader() {
       const body = (str: string | undefined, muted = false) =>
         str ? (
           <Text
-            style={[{ color: muted || str === '↑' ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6 }, scriptStyle(str, s.textSize)]}
+            style={[{ color: muted || str === '↑' ? colors.muted : colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.6, writingDirection: 'ltr', textAlign: 'left' }, scriptStyle(str, s.textSize)]}
             accessibilityLabel={str === '↑' ? t(s.uiLang, 'joinedVerse') : undefined}
           >
             {str}
@@ -241,16 +243,21 @@ export function Reader() {
         </View>
       )}
       <FlatList
+        // A new list for each version / comparison: row heights change completely, and a reused list keeps
+        // stale row positions, so jumping back to the verse would land several verses early.
+        key={`${current.id}:${otherId ?? ''}`}
         ref={list}
         data={verses.map((_, i) => i + 1)}
         keyExtractor={(n) => String(n)}
         renderItem={renderVerse}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-        onScrollToIndexFailed={({ index, averageItemLength }) => {
-          // The row isn't measured yet: jump close to it first, then land on it exactly.
-          list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
-          setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 80);
+        onScrollToIndexFailed={({ index, highestMeasuredFrameIndex, averageItemLength }) => {
+          // The row isn't measured yet. Step to the furthest measured row (which renders the next ones), or
+          // estimate if none are; then try the target again. Row heights change while comparing, so estimates alone drift.
+          if (highestMeasuredFrameIndex > 0 && highestMeasuredFrameIndex < index) list.current?.scrollToIndex({ index: highestMeasuredFrameIndex, animated: false, viewPosition: 0 });
+          else list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
+          setTimeout(() => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 }), 60);
         }}
         ListHeaderComponent={
           sideBySide && other ? (

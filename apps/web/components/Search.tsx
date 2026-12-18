@@ -43,8 +43,10 @@ export function Search({ versions }: { versions: VersionInfo[] }) {
   // Nothing found? Try again with misspelt words corrected, and say so (with a way back).
   const [strict, setStrict] = useState(false);
   useEffect(() => setStrict(false), [urlQ]);
+  const isRef = !!parseReference(urlQ);
+  const plainHits = useMemo(() => (pack && urlQ ? searchPack(pack, urlQ, { limit: 1 }).total : 0), [pack, urlQ]);
   const corrected = useMemo(() => {
-    if (!pack || !urlQ || strict) return null;
+    if (!pack || !urlQ || strict || isRef) return null;
     return searchPack(pack, urlQ, { limit: 1 }).total ? null : suggestQuery(pack, urlQ);
   }, [pack, urlQ, strict]);
   const q = corrected ?? urlQ;
@@ -100,9 +102,10 @@ export function Search({ versions }: { versions: VersionInfo[] }) {
       )}
 
       {urlQ && !pack && !failed && <p className="hint" aria-busy>…</p>}
-      {failed && <p role="alert">Could not load {version.abbrev}. Check your connection and try again.</p>}
+      {failed && <p role="alert">{t(lang, 'downloadFailed', { v: version.abbrev })}</p>}
 
-      {result && (
+      {/* A Bible reference is answered by its own link: no "0 verses" or spelling fix under it. */}
+      {result && !(isRef && !plainHits) && (
         <>
           {corrected && (
             <p>

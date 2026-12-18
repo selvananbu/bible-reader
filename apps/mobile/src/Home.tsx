@@ -196,8 +196,12 @@ export function Home() {
             </Text>
             <Ionicons name="arrow-forward" size={20} color={hero.accent} />
           </View>
-          <Text style={[styles.heroNote, { color: hero.text, opacity: 0.6 }]}>{t(lang, 'votdHint')}</Text>
+          <Text style={[styles.heroNote, { color: hero.text, opacity: 0.85 }]}>{t(lang, 'votdHint')}</Text>
         </Pressable>
+        {/* Meditation belongs to today's verse, so it sits right under it (Books, Search and Saved are in the tab bar). */}
+        <View style={[styles.medRow, { backgroundColor: colors.surface }]}>
+          <ToolRow colors={colors} icon="leaf-outline" title={t(lang, 'meditation')} desc={t(lang, 'about5min')} onPress={() => nav.go('meditation')} />
+        </View>
 
 
         {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
@@ -239,14 +243,6 @@ export function Home() {
           ))}
         </View>
         <BookPicker visible={sheetOpen} section={sheet} onClose={() => setSheetOpen(false)} onSearch={(q) => nav.search(q)} onPicked={() => nav.go('read')} />
-
-        <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'quickAccess')}</Text>
-        <View style={styles.tiles}>
-          <Tile colors={colors} icon="book-outline" label={t(lang, 'books')} onPress={() => nav.openPanel('books')} />
-          <Tile colors={colors} icon="search-outline" label={t(lang, 'search')} onPress={() => nav.search('')} />
-          <Tile colors={colors} icon="bookmark-outline" label={t(lang, 'myMarks')} onPress={() => nav.openPanel('marks')} />
-          <Tile colors={colors} icon="leaf-outline" label={t(lang, 'meditation')} sub={t(lang, 'about5min')} onPress={() => nav.go('meditation')} />
-        </View>
 
         <View style={styles.secRow}>
           <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'myMarks')}</Text>
@@ -296,17 +292,6 @@ export function Home() {
   );
 }
 
-function Tile({ colors, icon, label, sub, onPress }: { colors: Palette; icon: IconName; label: string; sub?: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.tile, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={sub ? `${label} ${sub}` : label}>
-      <View style={[styles.tileIcon, { backgroundColor: colors.chipBg }]}>
-        <Ionicons name={icon} size={22} color={colors.accent} />
-      </View>
-      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }} numberOfLines={2}>{label}</Text>
-      {!!sub && <Text style={{ color: colors.muted, fontSize: 14 }}>{sub}</Text>}
-    </Pressable>
-  );
-}
 function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon: IconName; title: string; desc: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.toolRow, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityHint={desc}>
@@ -317,7 +302,7 @@ function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>{title}</Text>
         <Text style={{ color: colors.muted, fontSize: 14 }}>{desc}</Text>
       </View>
-      <Text style={{ color: colors.muted, fontSize: 22 }}>›</Text>
+      <Ionicons name="chevron-forward" size={20} color={colors.muted} />
     </Pressable>
   );
 }
@@ -356,6 +341,7 @@ const styles = StyleSheet.create({
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, padding: 18, textAlign: 'center', lineHeight: 23, fontSize: 16 },
   mark: { borderWidth: 1, borderLeftWidth: 5, borderRadius: 12, padding: 12, gap: 4 },
   tools: { borderRadius: 16, overflow: 'hidden', gap: StyleSheet.hairlineWidth },
+  medRow: { borderRadius: 16, overflow: 'hidden', marginTop: 12 },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingHorizontal: 16, paddingVertical: 10 },
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 20, alignItems: 'center', marginTop: 8 },
 });

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
 import { Home } from './Home';
@@ -47,6 +47,7 @@ export function Shell() {
   // Android back button: close an open panel first, then return Home from any other screen; only exit from Home.
   const { screen, panel, openPanel } = nav;
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (panel) {
         openPanel(null);

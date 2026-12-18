@@ -152,8 +152,11 @@ function Tile({ href, onClick, icon, label, sub }: { href?: string; onClick?: ()
   const body = (
     <>
       <span className="tile-ico" aria-hidden>{icon}</span>
-      <span className="tile-lbl">{label}</span>
-      {sub && <span className="tile-sub">{sub}</span>}
+      <span className="tile-txt">
+        <span className="tile-lbl">{label}</span>
+        {sub && <span className="tile-sub">{sub}</span>}
+      </span>
+      <span className="tile-chev" aria-hidden>›</span>
     </>
   );
   return href ? <Link className="tile" href={href}>{body}</Link> : <button className="tile" onClick={onClick}>{body}</button>;

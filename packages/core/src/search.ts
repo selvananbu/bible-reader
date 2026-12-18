@@ -39,7 +39,11 @@ export function parseQuery(query: string): string[] {
 }
 
 function termRegex(term: string): RegExp {
-  const body = term.split(/\s+/).map(escape).join('\\s+');
+  // Straight and curly apostrophes match each other: phone keyboards type ' but the KJV prints ’ (God’s).
+  const body = term
+    .split(/\s+/)
+    .map((w) => escape(w).replace(/['’‘]/g, "['’‘]"))
+    .join('\\s+');
   return new RegExp(`(?<![${WORD}])${body}`, 'giu');
 }
 

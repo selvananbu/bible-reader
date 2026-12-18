@@ -27,15 +27,8 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
               const active = v.id === s.version;
               const comparing = !active && v.id === s.compareWith;
               return (
-                <Pressable
+                <View
                   key={v.id}
-                  onPress={() => {
-                    switchVersion(v.id);
-                    onClose();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={`${v.abbrev}, ${v.name}${active ? `, ${t(s.uiLang, 'readingNow')}` : comparing ? `, ${t(s.uiLang, 'comparing')}` : ''}`}
                   style={[
                     styles.row,
                     {
@@ -45,7 +38,17 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                     },
                   ]}
                 >
-                  <View style={{ flex: 1 }}>
+                  {/* The card reads this version; its Compare / stop button is a sibling, so screen readers reach both. */}
+                  <Pressable
+                    onPress={() => {
+                      switchVersion(v.id);
+                      onClose();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={`${v.abbrev}, ${v.name}${active ? `, ${t(s.uiLang, 'readingNow')}` : comparing ? `, ${t(s.uiLang, 'comparing')}` : ''}`}
+                    style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}
+                  >
                     <View style={styles.titleRow}>
                       <Text style={[styles.abbrev, { color: colors.text }]}>{v.abbrev}</Text>
                       {active && (
@@ -63,7 +66,7 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                     </View>
                     <Text style={[styles.name, { color: colors.muted }]}>{v.name}</Text>
                     <Text style={[styles.licence, { color: colors.muted }]}>{v.licence}</Text>
-                  </View>
+                  </Pressable>
                   {!active && !comparing && (
                     <Button
                       size="md"
@@ -78,21 +81,21 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                     />
                   )}
                   {comparing && (
-                    <Button
-                      size="md"
-                      variant="secondary"
-                      icon="close"
-                      label={t(s.uiLang, 'stopComparing')}
-                      accessibilityLabel={`${t(s.uiLang, 'stopComparing')} ${v.abbrev}`}
+                    <Pressable
                       onPress={() => set({ compareWith: null })}
-                      style={{ marginLeft: 8, alignSelf: 'center', maxWidth: 150 }}
-                    />
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t(s.uiLang, 'stopComparing')} ${v.abbrev}`}
+                      style={[styles.stop, { borderColor: colors.accent }]}
+                      hitSlop={6}
+                    >
+                      <Ionicons name="close" size={22} color={colors.accent} />
+                    </Pressable>
                   )}
-                </Pressable>
+                </View>
               );
             })}
             {soon.map((v) => (
-              <View key={v.id} style={[styles.row, { opacity: 0.6, borderColor: colors.border, backgroundColor: colors.surface }]}>
+              <View key={v.id} style={[styles.row, { borderColor: colors.border, borderStyle: 'dashed', backgroundColor: colors.bg }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.abbrev, { color: colors.text }]}>{v.abbrev}</Text>
                   <Text style={[styles.name, { color: colors.muted }]}>{v.name}</Text>
@@ -115,6 +118,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   badgeText: { fontSize: 13, fontWeight: '700' },
+  stop: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginLeft: 8, alignSelf: 'center' },
   name: { fontSize: 15, marginTop: 2 },
   licence: { fontSize: 13, marginTop: 2 },
 });

@@ -44,6 +44,8 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
   const result = useMemo((): (SearchResult & { corrected?: string }) | null => {
     if (!pack || !query.trim()) return null;
     const exact = searchPack(pack, query, { scope: scope as SearchScope, limit: 2000 });
+    // A Bible reference ("John 3:16", "Thimothy 5:8") is answered by its own button: no "0 verses" or spelling fix under it.
+    if (!exact.total && parseReference(query.trim())) return null;
     if (exact.total || strict) return exact;
     const fixed = suggestQuery(pack, query);
     return fixed ? { ...searchPack(pack, fixed, { scope: scope as SearchScope, limit: 2000 }), corrected: fixed } : exact;

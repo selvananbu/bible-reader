@@ -24,32 +24,50 @@ export interface DailyOptions {
 
 export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' | 'off' | 'denied'> {
   if (Platform.OS === 'web') return 'off'; // web preview: no native notifications
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  if (!o.enabled) return 'off';
+  if (!o.enabled) {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    return 'off';
+  }
 
-  const perm = await Notifications.requestPermissionsAsync();
-  if (!perm.granted) return 'denied';
+  // Android 13+: the channel must exist before asking, or the permission prompt may not appear.
   if (Platform.OS === 'android') {
     // eslint-disable-next-line import/namespace -- exported at runtime (build/index.js re-exports it); the plugin misreads the compiled enum
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: o.lang === 'ta' ? 'இன்றைய வசனம்' : 'Verse of the day', importance: Notifications.AndroidImportance.DEFAULT });
   }
+  const perm = await Notifications.requestPermissionsAsync();
+  if (!perm.granted) return 'denied';
 
-  const abbrev = store.versions().find((v) => v.id === o.versionId)?.abbrev ?? '';
+  // Build every reminder first; only then replace the old ones, so a failed load never leaves none.
+  // If the reader's Bible can't be read right now (e.g. a Tamil download is missing), use the bundled KJV text.
+  const fallback = 'kjv';
   const now = new Date();
+  const contents: { at: Date; content: Notifications.NotificationContentInput }[] = [];
   for (let i = 0; i < DAYS; i++) {
     const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, o.hour, 0, 0);
     if (at <= now) continue;
     const ref = fromKey(dailyVerseKey(at));
-    const verses = await store.chapter(o.versionId, ref.book, ref.chapter);
+    let id = o.versionId;
+    let verses: string[];
+    try {
+      verses = await store.chapter(id, ref.book, ref.chapter);
+    } catch {
+      id = fallback;
+      verses = await store.chapter(id, ref.book, ref.chapter);
+    }
+    const abbrev = store.versions().find((v) => v.id === id)?.abbrev ?? '';
     const text = verses[ref.verse - 1] ?? '';
-    await Notifications.scheduleNotificationAsync({
+    contents.push({
+      at,
       content: {
         title: `${bookName(ref.book, o.lang)} ${ref.chapter}:${ref.verse} · ${abbrev}`,
         body: text.length > 180 ? `${text.slice(0, 177)}…` : text,
         data: { book: ref.book, chapter: ref.chapter, verse: ref.verse },
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
+  }
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  for (const { at, content } of contents) {
+    await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } });
   }
   return 'scheduled';
 }

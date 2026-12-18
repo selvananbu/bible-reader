@@ -83,7 +83,8 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
             key={c}
             onPress={() => color(c)}
             accessibilityRole="button"
-            accessibilityLabel={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${c}`}
+            accessibilityLabel={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${t(lang, `color_${c}`)}`}
+            hitSlop={4}
             style={[styles.swatch, { backgroundColor: SWATCH[c], borderColor: sharedColor === c ? colors.text : colors.border, borderWidth: sharedColor === c ? 3 : 2 }]}
           />
         ))}
@@ -169,7 +170,7 @@ function Btn({ icon, glyph, label, onPress, active, colors }: { icon?: keyof typ
       <View style={styles.iconBox}>
         {icon ? <Ionicons name={icon} size={22} color={tint} /> : <Text style={[styles.glyph, { color: tint }]}>{glyph}</Text>}
       </View>
-      <Text style={[styles.label, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+      <Text style={[styles.label, { color: colors.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
       </Text>
     </Pressable>
@@ -182,10 +183,10 @@ const styles = StyleSheet.create({
   count: { fontSize: 14, fontWeight: '600', marginRight: 4 },
   swatch: { width: 36, height: 36, borderRadius: 18 },
   close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btn: { flex: 1, height: 60, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 4 },
+  btn: { flex: 1, height: 64, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 4 },
   iconBox: { height: 24, alignItems: 'center', justifyContent: 'center' },
   glyph: { fontSize: 20, lineHeight: 24, fontWeight: '600' },
-  label: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  label: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },
 });

@@ -44,12 +44,17 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const current = versions.find((v) => v.id === versionId)!;
   const other = p.compareWith && p.compareWith !== versionId ? versions.find((v) => v.id === p.compareWith) : undefined;
 
-  // Keep the verse at the top of the screen when switching version. Measured from the bar itself, not the whole
-  // header: an open panel makes the header taller and would pick a verse several lines too early.
+  // Keep the verse at the top of the screen when switching version: the first verse mostly below the header.
+  // Measured only while no panel is open (an open panel makes the header taller); panels remember it when they open.
   const topVerse = () => {
-    const below = bar.current?.getBoundingClientRect().bottom ?? 0;
+    const below = header.current?.getBoundingClientRect().bottom ?? 0;
     const els = Array.from(document.querySelectorAll<HTMLElement>('.v[id]'));
-    return els.find((el) => el.getBoundingClientRect().bottom > below + 8)?.id ?? '';
+    return (
+      els.find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom - below > r.height / 2;
+      })?.id ?? ''
+    );
   };
   const toggle = (which: 'versions' | 'settings') => {
     if (open !== which && !open) anchor.current = topVerse();
@@ -183,9 +188,9 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           </div>
           <h2>{t(lang, 'textSize')}</h2>
           <div className="row">
-            <button className="opt" onClick={() => writePrefs({ textSize: Math.max(14, p.textSize - 2) })} aria-label="Smaller text">A−</button>
+            <button className="opt" onClick={() => writePrefs({ textSize: Math.max(14, p.textSize - 2) })} aria-label={t(lang, 'smallerText')}>A−</button>
             <span style={{ minWidth: 48, textAlign: 'center' }}>{p.textSize}</span>
-            <button className="opt" onClick={() => writePrefs({ textSize: Math.min(36, p.textSize + 2) })} aria-label="Larger text">A+</button>
+            <button className="opt" onClick={() => writePrefs({ textSize: Math.min(36, p.textSize + 2) })} aria-label={t(lang, 'largerText')}>A+</button>
           </div>
           <h2>{t(lang, 'uiLanguage')}</h2>
           <div className="row">

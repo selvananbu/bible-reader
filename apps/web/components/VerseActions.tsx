@@ -106,7 +106,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
         <span className="count">{selected.length} {t(lang, 'selected')}</span>
         <div className="swatches" role="group" aria-label={t(lang, 'highlight')}>
           {HIGHLIGHTS.map((c) => (
-            <button key={c} className={`swatch hl-${c}`} aria-pressed={sharedColor === c} aria-label={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${c}`} onClick={() => color(c)} />
+            <button key={c} className={`swatch hl-${c}`} aria-pressed={sharedColor === c} aria-label={sharedColor === c ? t(lang, 'removeHighlight') : `${t(lang, 'highlight')}: ${t(lang, `color_${c}`)}`} onClick={() => color(c)} />
           ))}
         </div>
         <button className="act close" onClick={onClear} aria-label={t(lang, 'clearSelection')}>✕</button>

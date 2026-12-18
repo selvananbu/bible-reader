@@ -93,3 +93,11 @@ describe.runIf(fs.existsSync(packPath))('spelling help on the KJV', () => {
     expect(Date.now() - t0).toBeLessThan(3000);
   });
 });
+
+describe('apostrophes', () => {
+  it("finds God’s when typing God's", () => {
+    const pack = [[["the LORD God’s house", 'other']]] as unknown as Parameters<typeof searchPack>[0];
+    expect(searchPack(pack, "God's").total).toBe(1);
+    expect(searchPack(pack, 'God’s').total).toBe(1);
+  });
+});

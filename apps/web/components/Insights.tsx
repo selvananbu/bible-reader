@@ -17,6 +17,7 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
   const [items, setItems] = useState<{ id: number; e: Entity }[] | null>(null);
   const [cards, setCards] = useState<CardData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [open, setOpen] = useState<number | null>(null); // expanded entity (also reached through family links)
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
     return () => {
       live = false;
     };
-  }, [verseKey, ref.book]);
+  }, [verseKey, ref.book, retry]);
 
   useEffect(() => {
     loadCards().then(setCards, () => setCards({ cards: [], index: {} }));
@@ -63,7 +64,12 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
         </strong>
         <button className="act close" onClick={onClose} aria-label={t(lang, 'close')}>✕</button>
       </div>
-      {failed && <p role="alert">{t(lang, 'originalOffline')}</p>}
+      {failed && (
+        <div role="alert">
+          <p>{t(lang, 'insightsOffline')}</p>
+          <button className="opt" onClick={() => (setFailed(false), setRetry((n) => n + 1))}>{t(lang, 'tryAgain')}</button>
+        </div>
+      )}
       {!items && !failed && <p className="hint" aria-busy>…</p>}
       {facts.length > 0 && (
         <section className="facts" aria-label={t(lang, 'didYouKnow')}>

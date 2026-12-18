@@ -20,6 +20,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
   const [data, setData] = useState<{ key: VerseKey; all: Entity[]; items: { id: number; e: Entity }[] } | null>(null);
   const [cards, setCards] = useState<CardData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [showSources, setShowSources] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -45,7 +46,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
     return () => {
       live = false;
     };
-  }, [verseKey]);
+  }, [verseKey, retry]);
 
   useEffect(() => {
     loadCards().then(setCards, () => setCards({ cards: [], index: {} }));
@@ -58,7 +59,12 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
   return (
     <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'insights')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
       {!ready && !failed && <ActivityIndicator style={{ marginVertical: 16 }} color={colors.accent} />}
-      {failed && <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'originalOffline')}</Text>}
+      {failed && (
+        <View style={{ gap: 10, marginBottom: 12 }}>
+          <Text style={{ color: colors.text, fontSize: 16 }}>{t(lang, 'insightsOffline')}</Text>
+          <Button size="md" variant="secondary" icon="refresh" label={t(lang, 'tryAgain')} onPress={() => (setFailed(false), setRetry((n) => n + 1))} style={{ alignSelf: 'flex-start' }} />
+        </View>
+      )}
       {facts.length > 0 && <Text style={[styles.secTitle, { color: colors.muted }]}>💡 {t(lang, 'didYouKnow')}</Text>}
       {facts.map((c) => (
         <View key={c.id} style={[styles.fact, { borderColor: colors.border, borderLeftColor: colors.accent, backgroundColor: colors.surface }]}>
