@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { entityName, regionLabel, cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
+import { entityName, entityText, regionLabel, cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
 
 const dir = path.resolve(__dirname, '../../../content/dist/insights');
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -83,5 +83,16 @@ describe('regionLabel', () => {
     expect(regionLabel('Edom', 'ta')).toBe('ஏதோம்');
     expect(regionLabel('Tribe of Simeon then Judah', 'ta')).toBe('சிமியோன், பின்பு யூதா கோத்திரம்');
     expect(regionLabel('Mesopotamia(?)', 'ta')).toBe('மெசொப்பொத்தாமியா (?)');
+  });
+});
+
+describe('entityText', () => {
+  const e = { b: 'Roman governor', d: '', s: 'Pontius Pilate…', tb: 'ரோம அதிபதி', ts: 'பொந்தியு பிலாத்து…' };
+  it('uses the Tamil descriptions in Tamil when present', () => {
+    expect(entityText(e, 'ta')).toEqual({ brief: 'ரோம அதிபதி', summary: 'பொந்தியு பிலாத்து…', english: false });
+  });
+  it('falls back to English, and says so', () => {
+    expect(entityText({ b: 'x', d: '', s: 'y' }, 'ta').english).toBe(true);
+    expect(entityText(e, 'en')).toEqual({ brief: 'Roman governor', summary: 'Pontius Pilate…', english: false });
   });
 });

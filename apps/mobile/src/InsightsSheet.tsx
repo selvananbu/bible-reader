@@ -1,5 +1,5 @@
 import {
-  BOOKS, bookName, cardsFor, entitiesFor, entityName, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  BOOKS, bookName, cardsFor, entitiesFor, entityName, entityText, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type VerseKey,
 } from '@bible/core';
 import { useEffect, useState } from 'react';
@@ -93,7 +93,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
         </View>
       ))}
       {ready && ready.items.length > 0 && (facts.length > 0 || lang === 'ta') && <Text style={[styles.secTitle, { color: colors.muted }]}>👤 {t(lang, 'peoplePlaces')}</Text>}
-      {ready && ready.items.length > 0 && lang === 'ta' && <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 8 }}>{t(lang, 'peopleEnglishOnly')}</Text>}
+      {ready && ready.items.length > 0 && lang === 'ta' && ready.items.some((x) => !x.e.tb) && <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 8 }}>{t(lang, 'peopleEnglishOnly')}</Text>}
       {ready && ready.items.length === 0 && facts.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noInsights')}</Text>}
       {ready &&
         [...extra, ...ready.items].map(({ id, e }) => {
@@ -112,14 +112,16 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                   <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{entityName(e, lang)}</Text>
                   <Text style={{ color: colors.muted, fontSize: 14, marginTop: 2 }}>
                     {lang === 'ta' && e.t ? `${e.n} · ` : ''}
-                    {e.b || e.d || t(lang, e.k)}
+                    {entityText(e, lang).brief || t(lang, e.k)}
                   </Text>
                 </View>
                 <Text style={{ color: colors.muted }}>{expanded ? '▾' : '▸'}</Text>
               </Pressable>
               {expanded && (
                 <View style={styles.body}>
-                  {!!e.s && <Text style={{ color: colors.text, fontSize: 16, lineHeight: 24 }}>{e.s}</Text>}
+                  {!!entityText(e, lang).summary && (
+                    <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 24 }, scriptStyle(entityText(e, lang).summary, 16)]}>{entityText(e, lang).summary}</Text>
+                  )}
                   {FAMILY_ROLES.filter((r) => e.fam?.[r]?.length).map((role) => (
                     <View key={role} style={styles.famRow}>
                       <Text style={{ color: colors.muted, fontSize: 14, width: 96, paddingTop: 10 }}>{t(lang, role)}</Text>

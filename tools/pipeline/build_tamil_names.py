@@ -133,6 +133,11 @@ def stems(w: str):
     return {s for s in out if len(s) >= 2 and s[-1] not in 'வய' or s == w}
 
 
+def fix_name(s: str) -> str:
+    # A stem ending in a doubled consonant can get a second virama (ஆமாத்த் -> ஆமாத்).
+    return re.sub('(.)\u0BCD\\1\u0BCD$', lambda m: m.group(1) + VIRAMA, s)
+
+
 def main() -> None:
     ents = json.load(open(os.path.join(DIST, 'insights', 'entities.json')))
     pack = json.load(open(os.path.join(DIST, 'packs', 'tairv.json')))
@@ -199,10 +204,24 @@ def main() -> None:
             picked[name] = s
 
     json.dump(picked, open(OUT, 'w'), ensure_ascii=False, indent=1, sort_keys=True)
-    # Add the Tamil name to each entity in the built names list (field `t`).
+    # Add the Tamil name to each entity in the built names list (field `t`), then the hand-translated
+    # descriptions for the most-mentioned people and places (content/insights/entities-ta.json, reviewed by hand):
+    # `tb` (one line) and `ts` (paragraph); a reviewed name there overrides the matched one.
     for e in ents:
         if e.get('n') in picked:
-            e['t'] = picked[e['n']]
+            e['t'] = fix_name(picked[e['n']])
+    manual_path = os.path.join(ROOT, 'content', 'insights', 'entities-ta.json')
+    manual = json.load(open(manual_path)) if os.path.exists(manual_path) else {}
+    used = 0
+    for e in ents:
+        m = manual.get(f"{e.get('n')}|{e.get('first', '')}")
+        if not m:
+            continue
+        used += 1
+        e['tb'], e['ts'] = m['b'], m['s']
+        if m.get('t'):
+            e['t'] = m['t']
+    print(f'tamil descriptions: {used} of {len(manual)}', file=sys.stderr)
     with open(os.path.join(DIST, 'insights', 'entities.json'), 'w') as fh:
         json.dump(ents, fh, ensure_ascii=False, separators=(',', ':'))
     with open(REVIEW, 'w') as fh:

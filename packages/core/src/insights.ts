@@ -9,6 +9,8 @@ export interface Entity {
   k: 'person' | 'place' | 'group';
   n: string; // English name (ESV/KJV form)
   t?: string; // Tamil Bible spelling, when matched with confidence (build_tamil_names.py)
+  tb?: string; // Tamil one-line description (hand-translated, most-mentioned entries only)
+  ts?: string; // Tamil paragraph
   d: string; // short label, e.g. "Man living at the time of the Patriarchs"
   b: string; // brief description
   s: string; // short description
@@ -97,4 +99,10 @@ export function regionLabel(raw: string | undefined, lang: 'en' | 'ta' = 'en'): 
   const out = tribe ? (TA_PLACES[tribe[1]!] ? `${TA_PLACES[tribe[1]!]} கோத்திரம்` : null) : TA_PLACES[s] ?? null;
   if (!out) return (raw ?? '').replace(/^>/, '').trim();
   return unsure ? `${out} (?)` : out;
+}
+
+/** One-line and paragraph descriptions in the reader's language, with whether they had to fall back to English. */
+export function entityText(e: Pick<Entity, 'b' | 'd' | 's' | 'tb' | 'ts'>, lang: 'en' | 'ta' = 'en'): { brief: string; summary: string; english: boolean } {
+  if (lang === 'ta' && e.tb) return { brief: e.tb, summary: e.ts ?? '', english: false };
+  return { brief: e.b || e.d, summary: e.s, english: lang === 'ta' };
 }

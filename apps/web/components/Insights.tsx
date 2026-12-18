@@ -1,6 +1,6 @@
 'use client';
 import {
-  bookName, cardsFor, entitiesFor, entityName, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  bookName, cardsFor, entitiesFor, entityName, entityText, regionLabel, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type Lang, type VerseKey, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
@@ -110,14 +110,14 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
                   <strong>{entityName(e, lang)}</strong>
                   <small>
                     {lang === 'ta' && e.t ? `${e.n} · ` : ''}
-                    {e.b || e.d || t(lang, e.k)}
+                    {entityText(e, lang).brief || t(lang, e.k)}
                   </small>
                 </span>
                 <span className="chev" aria-hidden>{expanded ? '▾' : '▸'}</span>
               </button>
               {expanded && (
                 <div className="ent-body">
-                  {e.s && <p>{e.s}</p>}
+                  {entityText(e, lang).summary && <p lang={entityText(e, lang).english ? 'en' : lang}>{entityText(e, lang).summary}</p>}
                   {e.fam && all && (
                     <dl className="ent-fam">
                       {FAMILY_ROLES.filter((r) => e.fam?.[r]?.length).map((role) => (
