@@ -79,14 +79,19 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
     return () => mq.removeEventListener('change', on);
   }, []);
 
+  const [altFailed, setAltFailed] = useState(false);
   useEffect(() => {
     setAlt(null);
+    setAltFailed(false);
     if (!other) return;
     let live = true;
     fetch(dataUrl(other.id, slug, chapter))
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((d: string[]) => live && setAlt(d))
-      .catch(() => {});
+      .catch(() => live && setAltFailed(true));
     return () => {
       live = false;
     };
@@ -135,6 +140,11 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
           <span>{other!.name}</span>
         </div>
       )}
+      {other && altFailed && (
+        <p className="hint" role="alert">
+          {t(lang, 'downloadFailed', { v: other.abbrev })}
+        </p>
+      )}
       <div className="verses" lang={current.lang}>
         {verses.map((text, i) => {
           const n = i + 1;
@@ -147,6 +157,7 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
               id={`v${n}`}
               key={i}
               tabIndex={0}
+              role="button"
               aria-pressed={isSel}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('a')) return;
@@ -155,7 +166,10 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
+                  const selecting = !isSel;
                   toggle(n);
+                  // Keyboard users go straight to the verse actions instead of tabbing through the rest of the chapter.
+                  if (selecting) setTimeout(() => document.querySelector<HTMLElement>('.actions button')?.focus(), 50);
                 }
               }}
             >

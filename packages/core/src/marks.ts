@@ -56,6 +56,13 @@ export const setNote = (marks: Marks, key: VerseKey, note: string, now = Date.no
     return m;
   }, now);
 
+/** Removes everything saved on a verse (highlight, bookmark and note). */
+export function removeMark(marks: Marks, key: VerseKey): Marks {
+  const next = { ...marks };
+  delete next[key];
+  return next;
+}
+
 /** Marks as a list, newest first. */
 export const listMarks = (marks: Marks): ({ key: VerseKey } & Mark)[] =>
   Object.entries(marks)

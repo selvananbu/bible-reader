@@ -7,6 +7,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { loadCards, loadEntities, loadInsightIndex } from './remote';
 import { Button } from './ui';
 import { useSettings } from './settings';
+import { scriptStyle } from './theme';
 import { Sheet, useLastValue } from './Sheet';
 
 const ICON = { person: '👤', place: '📍', group: '👥' } as const;
@@ -72,8 +73,8 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
             <Text style={[styles.badge, { color: colors.accent, backgroundColor: colors.chipBg }]}>{t(lang, `cat_${c.category}`)}</Text>
             {c.status === 'draft' && <Text style={[styles.badge, { color: colors.text, backgroundColor: 'rgba(224,168,0,0.25)' }]}>{t(lang, 'draftCard')}</Text>}
           </View>
-          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700', marginBottom: 6 }}>{c.shownTitle}</Text>
-          <Text style={{ color: colors.text, fontSize: 16, lineHeight: 25 }}>{c.shownBody}</Text>
+          <Text style={[{ color: colors.text, fontSize: 17, fontWeight: '700', marginBottom: 6 }, scriptStyle(c.shownTitle, 17, true)]}>{c.shownTitle}</Text>
+          <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 25 }, scriptStyle(c.shownBody, 16)]}>{c.shownBody}</Text>
           {lang === 'ta' && !c.ta && <Text style={{ color: colors.muted, fontSize: 14, marginTop: 6 }}>{t(lang, 'englishOnly')}</Text>}
           <Pressable
             accessibilityRole="button"

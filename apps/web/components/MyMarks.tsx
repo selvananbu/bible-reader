@@ -1,5 +1,5 @@
 'use client';
-import { bookName, exportMarks, fromKey, importMarks, listMarks, t, type VersionInfo } from '@bible/core';
+import { bookName, exportMarks, fromKey, importMarks, listMarks, removeMark, t, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readMarks, useMarks, writeMarks } from '@/lib/marks';
@@ -77,15 +77,27 @@ export function MyMarks({ versions }: { versions: VersionInfo[] }) {
             const r = fromKey(m.key);
             const text = texts[`${version.id}:${r.book}:${r.chapter}`]?.[r.verse - 1];
             return (
-              <Link key={m.key} className="mark-item" href={`/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`}>
+              <div key={m.key} className="mark-row">
+              <Link className="mark-item" href={`/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`}>
                 <span className="ref">
-                  {m.highlight && <span className={`dot hl-${m.highlight}`} aria-label={m.highlight} />}
+                  {m.highlight && <span className={`dot hl-${m.highlight}`} aria-label={t(lang, `color_${m.highlight}`)} />}
                   {bookName(r.book, lang)} {r.chapter}:{r.verse}
                   {m.bookmark && <span className="mk">★</span>}
                 </span>
                 {text && <span className="txt" style={{ display: 'block' }}>{text}</span>}
                 {m.note && <span className="note-text">✎ {m.note}</span>}
               </Link>
+              <button
+                className="mark-remove"
+                aria-label={`${t(lang, 'removeMark')}: ${bookName(r.book, lang)} ${r.chapter}:${r.verse}`}
+                title={t(lang, 'removeMark')}
+                onClick={() => {
+                  if (window.confirm(t(lang, 'removeMarkConfirm', { ref: `${bookName(r.book, lang)} ${r.chapter}:${r.verse}` }))) writeMarks(removeMark(readMarks(), m.key));
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+              </button>
+              </div>
             );
           })}
         </div>

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { useEffect, useState } from 'react';
-import { Animated, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Platform, useColorScheme, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TAB_BAR_HEIGHT, useChrome } from './chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
@@ -21,6 +21,7 @@ export function Shell() {
   const { s, set, colors, ready } = useSettings();
   const nav = useNav();
   const insets = useSafeAreaInsets();
+  const systemScheme = useColorScheme();
   const [notifyDenied, setNotifyDenied] = useState(false);
   const lang = s.uiLang;
 
@@ -73,6 +74,10 @@ export function Shell() {
     { key: 'search', label: t(lang, 'search'), icon: 'search', active: nav.panel === 'search', onPress: () => nav.search('') },
     { key: 'marks', label: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
   ];
+
+  // Until saved settings are read (a few milliseconds), show an empty screen in the system's light/dark colour
+  // rather than flashing the English, light-theme Home at a Tamil or dark-theme reader.
+  if (!ready) return <View style={{ flex: 1, backgroundColor: systemScheme === 'dark' ? '#000' : '#fff' }} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

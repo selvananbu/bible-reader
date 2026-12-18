@@ -15,6 +15,10 @@ import { useNav } from './nav';
 export function Reader() {
   const { s, set, switchVersion, colors, scheme } = useSettings();
   const { openPanel, pending, setPending } = useNav();
+  const pendingRef = useRef(pending);
+  useEffect(() => {
+    pendingRef.current = pending;
+  }, [pending]);
   const [initialTool, setInitialTool] = useState<'xrefs' | 'original' | null>(null);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -59,6 +63,8 @@ export function Reader() {
     if (s.verse !== topVerse.current) {
       if (s.verse > 1) wantFlash.current = { verse: s.verse, at: `${s.book}:${s.chapter}` };
       setJump((n) => n + 1);
+      // A jump from elsewhere (My marks, search) starts with nothing selected; a study tool from Home selects its own verse.
+      if (!pendingRef.current) setSelected([]);
     }
     topVerse.current = s.verse;
   }, [s.book, s.chapter, s.verse]);
@@ -297,8 +303,9 @@ export function Reader() {
         contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: (selected.length ? 220 : TAB_BAR_SPACE) + insets.bottom + barH }]}
         ListFooterComponent={
           <ButtonRow style={styles.nav}>
-            <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={() => step(-1)} />
-            <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={() => step(1)} />
+            {/* No "Previous" on Genesis 1 or "Next" on Revelation 22: there is nowhere to go. */}
+            {s.book === 1 && s.chapter === 1 ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={() => step(-1)} />}
+            {s.book === 66 && s.chapter === chapterCount(66) ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={() => step(1)} />}
           </ButtonRow>
         }
       />

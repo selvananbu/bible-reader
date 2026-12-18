@@ -46,6 +46,10 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
       {/* The keyboard pushes the sheet up, so a note being typed and its Save button stay visible. */}
       <KeyboardAvoidingView style={styles.bottom} pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Animated.View
+          role="dialog"
+          aria-label={title}
+          aria-modal
+          accessibilityViewIsModal
           style={[
             styles.sheet,
             { backgroundColor: colors.bg, borderColor: colors.border, paddingBottom: insets.bottom + 16 },

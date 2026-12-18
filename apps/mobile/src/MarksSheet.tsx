@@ -1,6 +1,7 @@
-import { bookName, exportMarks, fromKey, listMarks, t } from '@bible/core';
+import { bookName, exportMarks, fromKey, listMarks, removeMark, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Alert, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { scriptStyle } from './theme';
@@ -12,7 +13,20 @@ type Filter = 'all' | 'bookmarks' | 'highlights' | 'notes';
 /** My marks: every highlight, bookmark and note, newest first. Tap one to open the verse. */
 export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean; onClose: () => void; onOpenVerse?: () => void }) {
   const { s, set, colors } = useSettings();
-  const { marks } = useMarks();
+  const { marks, update } = useMarks();
+  // Removing is permanent, so it asks first (a dialog on phones, the browser's confirm on the web preview).
+  const remove = (key: number, label: string) => {
+    const msg = t(lang, 'removeMarkConfirm', { ref: label });
+    const go = () => update((m) => removeMark(m, key));
+    if (Platform.OS === 'web') {
+      if (window.confirm(msg)) go();
+      return;
+    }
+    Alert.alert(t(lang, 'removeMark'), msg, [
+      { text: t(lang, 'cancelLabel'), style: 'cancel' },
+      { text: t(lang, 'removeMark'), style: 'destructive', onPress: go },
+    ]);
+  };
   const lang = s.uiLang;
   const [filter, setFilter] = useState<Filter>('all');
   const [texts, setTexts] = useState<Record<number, string>>({});
@@ -57,26 +71,36 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
       {items.map((m) => {
         const r = fromKey(m.key);
         return (
-          <Pressable
-            key={m.key}
-            onPress={() => {
-              set({ book: r.book, chapter: r.chapter, verse: r.verse });
-              onClose();
-              onOpenVerse?.();
-            }}
-            accessibilityRole="button"
-            style={[styles.item, { borderColor: colors.border }]}
-          >
-            <View style={styles.ref}>
-              {m.highlight && <View style={[styles.dot, { backgroundColor: SWATCH[m.highlight] }]} />}
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>
-                {bookName(r.book, lang)} {r.chapter}:{r.verse}
-              </Text>
-              {m.bookmark && <Text style={{ color: '#C98A00' }}>★</Text>}
-            </View>
-            {!!texts[m.key] && <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 4 }, scriptStyle(texts[m.key], 16)]}>{texts[m.key]}</Text>}
-            {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 4 }}>✎ {m.note}</Text>}
-          </Pressable>
+          <View key={m.key} style={[styles.item, styles.itemRow, { borderColor: colors.border }]}>
+            <Pressable
+              onPress={() => {
+                set({ book: r.book, chapter: r.chapter, verse: r.verse });
+                onClose();
+                onOpenVerse?.();
+              }}
+              accessibilityRole="button"
+              style={{ flex: 1 }}
+            >
+              <View style={styles.ref}>
+                {m.highlight && <View style={[styles.dot, { backgroundColor: SWATCH[m.highlight] }]} />}
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>
+                  {bookName(r.book, lang)} {r.chapter}:{r.verse}
+                </Text>
+                {m.bookmark && <Text style={{ color: '#C98A00' }}>★</Text>}
+              </View>
+              {!!texts[m.key] && <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 4 }, scriptStyle(texts[m.key], 16)]}>{texts[m.key]}</Text>}
+              {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 4 }}>✎ {m.note}</Text>}
+            </Pressable>
+            <Pressable
+              onPress={() => remove(m.key, `${bookName(r.book, lang)} ${r.chapter}:${r.verse}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t(lang, 'removeMark')}: ${bookName(r.book, lang)} ${r.chapter}:${r.verse}`}
+              style={styles.trash}
+              hitSlop={4}
+            >
+              <Ionicons name="trash-outline" size={20} color={colors.muted} />
+            </Pressable>
+          </View>
         );
       })}
       {Object.keys(marks).length > 0 && (
@@ -89,6 +113,8 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
 }
 
 const styles = StyleSheet.create({
+  itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  trash: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginRight: -8 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   filter: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   item: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 10 },

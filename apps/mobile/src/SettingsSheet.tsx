@@ -30,9 +30,9 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
 
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'textSize')}</Text>
       <View style={styles.row}>
-        <Option colors={colors} active={false} label="A−" onPress={() => set({ textSize: Math.max(14, s.textSize - 2) })} />
+        <Option colors={colors} active={false} label="A−" a11y={t(lang, 'smallerText')} onPress={() => set({ textSize: Math.max(14, s.textSize - 2) })} />
         <Text style={{ color: colors.text, fontSize: s.textSize, minWidth: 64, textAlign: 'center' }}>{s.textSize}</Text>
-        <Option colors={colors} active={false} label="A+" onPress={() => set({ textSize: Math.min(36, s.textSize + 2) })} />
+        <Option colors={colors} active={false} label="A+" a11y={t(lang, 'largerText')} onPress={() => set({ textSize: Math.min(36, s.textSize + 2) })} />
       </View>
 
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'uiLanguage')}</Text>
@@ -53,9 +53,9 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
         <>
           <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'notifyAt')}</Text>
           <View style={styles.row}>
-            <Option colors={colors} active={false} label="−" onPress={() => set({ notifyHour: (s.notifyHour + 23) % 24 })} />
+            <Option colors={colors} active={false} label="−" a11y={t(lang, 'earlier')} onPress={() => set({ notifyHour: (s.notifyHour + 23) % 24 })} />
             <Text style={{ color: colors.text, fontSize: 20, minWidth: 80, textAlign: 'center' }}>{`${String(s.notifyHour).padStart(2, '0')}:00`}</Text>
-            <Option colors={colors} active={false} label="+" onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
+            <Option colors={colors} active={false} label="+" a11y={t(lang, 'later')} onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
           </View>
           {notifyDenied && <Text style={{ color: '#C62828', marginTop: 8, fontSize: 14 }}>{t(lang, 'notificationsDenied')}</Text>}
         </>
@@ -68,12 +68,13 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
   );
 }
 
-function Option({ active, label, onPress, colors }: { active: boolean; label: string; onPress: () => void; colors: Palette }) {
+function Option({ active, label, a11y, onPress, colors }: { active: boolean; label: string; a11y?: string; onPress: () => void; colors: Palette }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
+      accessibilityLabel={a11y ?? label}
       style={[styles.option, { backgroundColor: active ? colors.chipBg : colors.surface, borderColor: active ? colors.accent : colors.border }]}
     >
       <Text style={{ color: colors.text, fontSize: 16, fontWeight: active ? '700' : '500' }}>{label}</Text>

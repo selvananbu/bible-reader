@@ -143,36 +143,52 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
       {bad && <div className="panel" role="alert">{t(lang, 'notFound')}</div>}
 
       {open === 'versions' && (
-        <div className="panel">
+        <div className="panel versions-panel">
           <h2>{t(lang, 'versions')}</h2>
-          <div className="row">
-            {versions.map((v) => (
-              <button key={v.id} className="opt" aria-pressed={v.id === versionId} onClick={() => switchTo(v.id)}>
-                {v.abbrev}
-                <small>{v.name}</small>
-              </button>
-            ))}
-            {upcoming.map((v) => (
-              <span key={v.id} className="opt soon" aria-disabled>
-                {v.abbrev}
-                <small>{v.lang === 'ta' ? 'விரைவில் வரும்' : 'Coming soon'}</small>
-              </span>
-            ))}
-          </div>
-          {book && (
-            <>
-              <h2>{t(lang, 'compare')}</h2>
-              <div className="row">
-                {versions
-                  .filter((v) => v.id !== versionId)
-                  .map((v) => (
-                    <button key={v.id} className="opt" aria-pressed={p.compareWith === v.id} onClick={() => writePrefs({ compareWith: p.compareWith === v.id ? null : v.id })}>
-                      {v.abbrev}
-                    </button>
-                  ))}
+          {(['en', 'ta'] as Lang[]).map((g) => {
+            const list = versions.filter((v) => v.lang === g);
+            const soon = upcoming.filter((v) => v.lang === g);
+            if (!list.length && !soon.length) return null;
+            return (
+              <div key={g} className="vgroup">
+                <h3 lang={g}>{g === 'en' ? 'English' : 'தமிழ்'}</h3>
+                {list.map((v) => {
+                  const reading = v.id === versionId;
+                  const comparing = !reading && p.compareWith === v.id;
+                  return (
+                    <div key={v.id} className={`vrow${reading ? ' reading' : ''}${comparing ? ' comparing' : ''}`}>
+                      <button className="vmain" aria-current={reading ? 'true' : undefined} onClick={() => switchTo(v.id)}>
+                        <span className="vtitle">
+                          <strong>{v.abbrev}</strong>
+                          {reading && <span className="vbadge solid">✓ {t(lang, 'readingNow')}</span>}
+                          {comparing && <span className="vbadge">⇄ {t(lang, 'comparing')}</span>}
+                        </span>
+                        <small>{v.name}</small>
+                      </button>
+                      {book && !reading && !comparing && (
+                        <button className="opt" onClick={() => writePrefs({ compareWith: v.id })} aria-label={`${t(lang, 'compare')} ${v.abbrev}`}>
+                          {t(lang, 'compare')}
+                        </button>
+                      )}
+                      {comparing && (
+                        <button className="vstop" onClick={() => writePrefs({ compareWith: null })} aria-label={`${t(lang, 'stopComparing')} ${v.abbrev}`} title={t(lang, 'stopComparing')}>
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+                {soon.map((v) => (
+                  <div key={v.id} className="vrow soon" aria-disabled>
+                    <span className="vmain">
+                      <strong>{v.abbrev}</strong>
+                      <small>{v.lang === 'ta' ? 'விரைவில் வரும்' : 'Coming soon'}</small>
+                    </span>
+                  </div>
+                ))}
               </div>
-            </>
-          )}
+            );
+          })}
         </div>
       )}
 
