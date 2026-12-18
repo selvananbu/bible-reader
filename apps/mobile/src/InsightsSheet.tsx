@@ -85,7 +85,8 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
             ))}
         </View>
       ))}
-      {ready && ready.items.length > 0 && facts.length > 0 && <Text style={[styles.secTitle, { color: colors.muted }]}>👤 {t(lang, 'peoplePlaces')}</Text>}
+      {ready && ready.items.length > 0 && (facts.length > 0 || lang === 'ta') && <Text style={[styles.secTitle, { color: colors.muted }]}>👤 {t(lang, 'peoplePlaces')}</Text>}
+      {ready && ready.items.length > 0 && lang === 'ta' && <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 8 }}>{t(lang, 'peopleEnglishOnly')}</Text>}
       {ready && ready.items.length === 0 && facts.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noInsights')}</Text>}
       {ready &&
         [...extra, ...ready.items].map(({ id, e }) => {
