@@ -18,8 +18,29 @@ const cacheDir = Platform.OS === 'web' ? null : new Directory(Paths.cache, 'bibl
 // Downloaded Bibles are kept with the app's documents (the system may clear the cache, not documents).
 const packDir = Platform.OS === 'web' ? null : new Directory(Paths.document, 'bibles');
 
-async function fromDiskOrNetwork<T>(path: string, dir: Directory | null = cacheDir): Promise<T> {
+async function fromDiskOrNetwork<T>(path: string, dir: Directory | null = cacheDir, fresh = false): Promise<T> {
   const file = dir ? new File(dir, path.replace(/\//g, '__')) : null;
+  if (fresh) {
+    // Small data that changes between app updates (fact cards): try the network first, keep the saved copy for offline.
+    try {
+      const res = await fetch(`${DATA_BASE}/${path}`, { cache: 'no-store' });
+      if (res.ok) {
+        const text = await res.text();
+        const data = JSON.parse(text) as T;
+        if (file && dir) {
+          try {
+            if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+            await file.write(text);
+          } catch {
+            // caching is best-effort
+          }
+        }
+        return data;
+      }
+    } catch {
+      // offline: fall back to the saved copy below
+    }
+  }
   if (file?.exists) {
     try {
       return JSON.parse(await file.text()) as T;
@@ -42,10 +63,10 @@ async function fromDiskOrNetwork<T>(path: string, dir: Directory | null = cacheD
   return data;
 }
 
-function load<T>(path: string, dir?: Directory | null): Promise<T> {
+function load<T>(path: string, dir?: Directory | null, fresh = false): Promise<T> {
   let p = memory.get(path) as Promise<T> | undefined;
   if (!p) {
-    p = fromDiskOrNetwork<T>(path, dir);
+    p = fromDiskOrNetwork<T>(path, dir === undefined ? cacheDir : dir, fresh);
     p.catch(() => memory.delete(path));
     memory.set(path, p);
   }
@@ -56,7 +77,7 @@ export const loadOriginal = (osisLower: string) => load<OriginalBook>(`original/
 export const loadLexicon = (bucket: string) => load<LexBucket>(`original/lex/${bucket}.json`);
 export const loadEntities = () => load<Entity[]>('insights/entities.json');
 export const loadInsightIndex = (osisLower: string) => load<InsightIndex>(`insights/${osisLower}.json`);
-export const loadCards = () => load<CardData>('insights/cards.json');
+export const loadCards = () => load<CardData>('insights/cards.json', undefined, true);
 /** A Bible version not bundled with the app (e.g. Tamil): downloaded once, then read offline. */
 export const loadVersionPack = (id: string) => load<CompactPack>(`${id}/all.json`, packDir);
 /** Whether a downloadable version is already on the device (no network needed to open it). */

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type VersionInfo } from '@bible/core';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
@@ -92,11 +93,11 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
         </Pressable>
       </View>
       <View style={[styles.row, { marginTop: 10 }]}>
-        <Btn colors={colors} icon={allBookmarked ? '★' : '☆'} label={t(lang, 'bookmark')} active={allBookmarked} onPress={() => update((m) => toggleBookmark(m, keys))} />
+        <Btn colors={colors} icon={allBookmarked ? 'star' : 'star-outline'} label={t(lang, 'bookmark')} active={allBookmarked} onPress={() => update((m) => toggleBookmark(m, keys))} />
         {single && (
           <Btn
             colors={colors}
-            icon="✎"
+            icon="create-outline"
             label={t(lang, 'note')}
             onPress={() => {
               setDraft(marks[single]?.note ?? '');
@@ -104,11 +105,11 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
             }}
           />
         )}
-        {single && <Btn colors={colors} icon="⇄" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
-        {single && <Btn colors={colors} icon="א" label={t(lang, 'original')} onPress={() => setOrigKey(single)} />}
-        {single && <Btn colors={colors} icon="💡" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
-        {!single && <Btn colors={colors} icon="⧉" label={t(lang, 'copy')} onPress={copy} />}
-        <Btn colors={colors} icon="↗" label={t(lang, 'share')} onPress={share} />
+        {single && <Btn colors={colors} icon="swap-horizontal" label={t(lang, 'crossRefsShort')} onPress={() => setXrefKey(single)} />}
+        {single && <Btn colors={colors} glyph="א" label={t(lang, 'original')} onPress={() => setOrigKey(single)} />}
+        {single && <Btn colors={colors} icon="bulb-outline" label={t(lang, 'insightsShort')} onPress={() => setPeopleKey(single)} />}
+        {!single && <Btn colors={colors} icon="copy-outline" label={t(lang, 'copy')} onPress={copy} />}
+        <Btn colors={colors} icon="share-outline" label={t(lang, 'share')} onPress={share} />
       </View>
 
       <OriginalSheet verseKey={origKey} onClose={() => setOrigKey(null)} />
@@ -155,17 +156,22 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   );
 }
 
-function Btn({ icon, label, onPress, active, colors }: { icon: string; label: string; onPress: () => void; active?: boolean; colors: Palette }) {
+function Btn({ icon, glyph, label, onPress, active, colors }: { icon?: keyof typeof Ionicons.glyphMap; glyph?: string; label: string; onPress: () => void; active?: boolean; colors: Palette }) {
+  const tint = active ? colors.accent : colors.text;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!active }}
-      style={[styles.btn, { borderColor: active ? colors.accent : colors.border, backgroundColor: active ? colors.chipBg : colors.bg }]}
+      style={({ pressed }) => [styles.btn, { borderColor: active ? colors.accent : colors.border, backgroundColor: active ? colors.chipBg : colors.bg, opacity: pressed ? 0.7 : 1 }]}
     >
-      <Text style={[styles.icon, { color: colors.text }]}>{icon}</Text>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <View style={styles.iconBox}>
+        {icon ? <Ionicons name={icon} size={22} color={tint} /> : <Text style={[styles.glyph, { color: tint }]}>{glyph}</Text>}
+      </View>
+      <Text style={[styles.label, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -176,9 +182,10 @@ const styles = StyleSheet.create({
   count: { fontSize: 14, fontWeight: '600', marginRight: 4 },
   swatch: { width: 36, height: 36, borderRadius: 18 },
   close: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btn: { flex: 1, minHeight: 56, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
-  icon: { fontSize: 20, lineHeight: 24 },
-  label: { fontSize: 11, fontWeight: '600' },
+  btn: { flex: 1, height: 60, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 4 },
+  iconBox: { height: 24, alignItems: 'center', justifyContent: 'center' },
+  glyph: { fontSize: 20, lineHeight: 24, fontWeight: '600' },
+  label: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },
 });
