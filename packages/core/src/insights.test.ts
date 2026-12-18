@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
+import { entityName, cardsFor, entitiesFor, mapUrl, type CardData, type Entity, type InsightIndex } from './index';
 
 const dir = path.resolve(__dirname, '../../../content/dist/insights');
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -60,5 +60,14 @@ describe.runIf(fs.existsSync(path.join(dir, 'cards.json')))('real fact cards', (
     for (const c of data.cards) expect(c.sources.length).toBeGreaterThan(0);
     expect(cardsFor(data, 44018012).map((c) => c.id)).toContain('gallio-inscription');
     expect(cardsFor(data, 4006025).map((c) => c.id)).toContain('ketef-hinnom');
+  });
+});
+
+describe('entityName', () => {
+  it('shows the Tamil spelling in Tamil when known, English otherwise', () => {
+    expect(entityName({ n: 'Pilate', t: 'பிலாத்து' }, 'ta')).toBe('பிலாத்து');
+    expect(entityName({ n: 'Pilate', t: 'பிலாத்து' }, 'en')).toBe('Pilate');
+    expect(entityName({ n: 'Abi' }, 'ta')).toBe('Abi');
+    expect(entityName(undefined, 'ta')).toBe('');
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 import {
-  bookName, cardsFor, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  bookName, cardsFor, entitiesFor, entityName, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type Lang, type VerseKey, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
@@ -101,8 +101,11 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
               <button className="ent-head" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : id)}>
                 <span className="ent-ico" aria-hidden>{ICON[e.k]}</span>
                 <span className="ent-title">
-                  <strong>{e.n}</strong>
-                  <small>{e.b || e.d || t(lang, e.k)}</small>
+                  <strong>{entityName(e, lang)}</strong>
+                  <small>
+                    {lang === 'ta' && e.t ? `${e.n} · ` : ''}
+                    {e.b || e.d || t(lang, e.k)}
+                  </small>
                 </span>
                 <span className="chev" aria-hidden>{expanded ? '▾' : '▸'}</span>
               </button>
@@ -117,7 +120,7 @@ export function Insights({ verseKey, version, lang, onClose }: { verseKey: Verse
                           <dd>
                             {e.fam![role]!.map((fid) => (
                               <button key={fid} className="fam-chip" onClick={() => setOpen(fid)}>
-                                {all[fid]?.n}
+                                {entityName(all[fid], lang)}
                               </button>
                             ))}
                           </dd>

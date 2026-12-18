@@ -1,5 +1,5 @@
 import {
-  BOOKS, bookName, cardsFor, entitiesFor, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
+  BOOKS, bookName, cardsFor, entitiesFor, entityName, FAMILY_ROLES, formatRange, fromKey, INSIGHTS_ATTRIBUTION, mapUrl, t,
   type CardData, type Entity, type VerseKey,
 } from '@bible/core';
 import { useEffect, useState } from 'react';
@@ -102,8 +102,11 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
               >
                 <Text style={styles.ico}>{ICON[e.k]}</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{e.n}</Text>
-                  <Text style={{ color: colors.muted, fontSize: 14, marginTop: 2 }}>{e.b || e.d || t(lang, e.k)}</Text>
+                  <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>{entityName(e, lang)}</Text>
+                  <Text style={{ color: colors.muted, fontSize: 14, marginTop: 2 }}>
+                    {lang === 'ta' && e.t ? `${e.n} · ` : ''}
+                    {e.b || e.d || t(lang, e.k)}
+                  </Text>
                 </View>
                 <Text style={{ color: colors.muted }}>{expanded ? '▾' : '▸'}</Text>
               </Pressable>
@@ -116,7 +119,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                       <View style={styles.chips}>
                         {e.fam![role]!.map((fid) => (
                           <Pressable key={fid} onPress={() => setOpen(fid)} accessibilityRole="button" style={[styles.chip, { borderColor: colors.border }]}>
-                            <Text style={{ color: colors.text, fontWeight: '600' }}>{ready.all[fid]?.n}</Text>
+                            <Text style={{ color: colors.text, fontWeight: '600' }}>{entityName(ready.all[fid], lang)}</Text>
                           </Pressable>
                         ))}
                       </View>

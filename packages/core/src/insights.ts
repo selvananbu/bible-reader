@@ -8,6 +8,7 @@ export type FamilyRole = 'father' | 'mother' | 'siblings' | 'spouses' | 'childre
 export interface Entity {
   k: 'person' | 'place' | 'group';
   n: string; // English name (ESV/KJV form)
+  t?: string; // Tamil Bible spelling, when matched with confidence (build_tamil_names.py)
   d: string; // short label, e.g. "Man living at the time of the Patriarchs"
   b: string; // brief description
   s: string; // short description
@@ -63,4 +64,10 @@ export function cardsFor(data: CardData | null | undefined, key: VerseKey, lang:
     .map((i) => data.cards[i]!)
     .filter(Boolean)
     .map((c) => ({ ...c, shownTitle: lang === 'ta' && c.ta ? c.ta.title : c.title, shownBody: lang === 'ta' && c.ta ? c.ta.body : c.body }));
+}
+
+/** The name to show: the Tamil Bible's spelling in Tamil when we have it, otherwise the English name. */
+export function entityName(e: Pick<Entity, 'n' | 't'> | undefined, lang: 'en' | 'ta' = 'en'): string {
+  if (!e) return '';
+  return lang === 'ta' && e.t ? e.t : e.n;
 }
