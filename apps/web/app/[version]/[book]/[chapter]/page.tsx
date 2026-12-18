@@ -21,7 +21,26 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const v = manifest.versions.find((x) => x.id === version);
   if (!b || !v) return {};
   const first = chapterText(v.id, b.no, Number(chapter)).find(Boolean) ?? '';
-  return { title: `${b.name.en} ${chapter} (${v.abbrev})`, description: first.slice(0, 155) };
+  const ta = v.lang === 'ta';
+  // Tamil pages get Tamil titles (people search "யோவான் 3"), with the version name for Bible-specific searches.
+  const title = ta ? `${b.name.ta} ${chapter} · தமிழ் வேதாகமம் (${v.abbrev})` : `${b.name.en} ${chapter} (${v.abbrev})`;
+  const path = `/${v.id}/${book}/${chapter}/`;
+  // The same chapter in the other language versions, for search engines' language matching.
+  const other = (lang: 'en' | 'ta') => manifest.versions.find((x) => x.lang === lang);
+  const en = other('en');
+  const tamil = other('ta');
+  return {
+    title,
+    description: first.slice(0, 155),
+    alternates: {
+      canonical: path,
+      languages: {
+        ...(en && { en: `/${en.id}/${book}/${chapter}/` }),
+        ...(tamil && { ta: `/${tamil.id}/${book}/${chapter}/` }),
+      },
+    },
+    openGraph: { title, description: first.slice(0, 155), url: path, type: 'article', locale: ta ? 'ta_IN' : 'en_IN' },
+  };
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {

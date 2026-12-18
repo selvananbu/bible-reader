@@ -16,7 +16,7 @@ module.exports = ({ config }) => ({
     ...config.web,
     output: 'single',
     favicon: './assets/favicon.png',
-    name: 'Bible',
+    name: 'The Bible',
     shortName: 'Bible',
     themeColor: '#1F5FBF',
     backgroundColor: '#FFFFFF',

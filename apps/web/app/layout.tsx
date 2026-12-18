@@ -6,10 +6,19 @@ import type { ReactNode } from 'react';
 import { NO_FLASH } from '@/lib/noflash';
 import { BottomNav } from '@/components/BottomNav';
 import { manifest } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: { default: 'Bible: free, no ads', template: '%s · Bible' },
-  description: 'Read the Bible in English and Tamil. Free, no ads, no sign-in.',
+  metadataBase: new URL(`${SITE_URL}/`),
+  title: { default: 'The Bible in English and Tamil · தமிழ் வேதாகமம் · Free, no ads', template: '%s · The Bible' },
+  description:
+    'Read the Holy Bible in English (KJV, BSB) and Tamil (தமிழ் வேதாகமம்: IRV, TCV). Free, no ads, no sign-in, works offline. Verse of the day, search, highlights, notes, cross-references and Hebrew/Greek.',
+  keywords: ['Tamil Bible', 'தமிழ் வேதாகமம்', 'Bible online', 'KJV', 'Tamil Bible online', 'Bible app', 'verse of the day', 'பரிசுத்த வேதாகமம்'],
+  applicationName: 'The Bible',
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', siteName: 'The Bible', title: 'The Bible in English and Tamil · Free, no ads', url: '/', locale: 'en_IN', alternateLocale: ['ta_IN'] },
+  twitter: { card: 'summary' },
+  robots: { index: true, follow: true },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 

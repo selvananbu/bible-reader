@@ -438,3 +438,9 @@ html, body { overflow-x: clip; }
 .mark-row .mark-item { flex: 1; min-width: 0; }
 .mark-remove { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; }
 .mark-remove:hover, .mark-remove:focus-visible { background: var(--chip); color: var(--text); }
+
+/* Plain text pages (privacy policy) */
+.prose-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 120px; line-height: 1.65; font-size: 17px; }
+.prose-page h1 { font-size: 30px; margin: 8px 0 4px; }
+.prose-page h2 { font-size: 20px; margin: 28px 0 8px; }
+.prose-page hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
