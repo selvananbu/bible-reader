@@ -5,9 +5,10 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { store } from './content';
+import { isBundled, store } from './content';
+import { Button } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
@@ -58,10 +59,35 @@ export function Home() {
   const recent = listMarks(marks).slice(0, 3);
   const recentIds = recent.map((m) => m.key).join(',');
 
+  // Text is cleared on a version change, so a Tamil Bible still downloading never shows English labelled as Tamil.
+  const [votdState, setVotdState] = useState<'loading' | 'ok' | 'failed'>('loading');
+  const [votdRetry, setVotdRetry] = useState(0);
+  const loadKey = `${version.id}:${votd.book}:${votd.chapter}:${votd.verse}:${s.book}:${s.chapter}:${s.verse}:${votdRetry}`;
+  const [loadedFor, setLoadedFor] = useState(loadKey);
+  if (loadedFor !== loadKey) {
+    setLoadedFor(loadKey);
+    setVotdText('');
+    setContText('');
+    setVotdState('loading');
+  }
   useEffect(() => {
-    store.chapter(version.id, votd.book, votd.chapter).then((vs) => setVotdText(vs[votd.verse - 1] ?? ''));
-    store.chapter(version.id, s.book, s.chapter).then((vs) => setContText(vs[s.verse - 1] ?? ''));
-  }, [version.id, votd.book, votd.chapter, votd.verse, s.book, s.chapter, s.verse]);
+    let live = true;
+    store
+      .chapter(version.id, votd.book, votd.chapter)
+      .then((vs) => {
+        if (!live) return;
+        setVotdText(vs[votd.verse - 1] ?? '');
+        setVotdState('ok');
+      })
+      .catch(() => live && setVotdState('failed'));
+    store
+      .chapter(version.id, s.book, s.chapter)
+      .then((vs) => live && setContText(vs[s.verse - 1] ?? ''))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [version.id, votd.book, votd.chapter, votd.verse, s.book, s.chapter, s.verse, votdRetry]);
 
   useEffect(() => {
     store.pack(version.id).then((pk) => {
@@ -149,14 +175,27 @@ export function Home() {
           <View style={[styles.orb, { top: -60, right: -40, width: 180, height: 180, backgroundColor: `${hero.accent}14` }]} />
           <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200, backgroundColor: `${hero.accent}0F` }]} />
           <Text style={[styles.heroEyebrow, { color: hero.accent }]}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
-          <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }, scriptStyle(votdText, s.textSize + 2)]}>{votdText ? `“${votdText}”` : ' '}</Text>
+          {votdState === 'ok' && (
+            <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }, scriptStyle(votdText, s.textSize + 2)]}>{`“${votdText}”`}</Text>
+          )}
+          {votdState === 'loading' && (
+            <View style={styles.heroStatus}>
+              <ActivityIndicator color={hero.accent} />
+              {!isBundled(version.id) && <Text style={[styles.heroNote, { color: hero.text, marginTop: 0, flex: 1 }]}>{t(lang, 'downloading', { v: version.abbrev })}</Text>}
+            </View>
+          )}
+          {votdState === 'failed' && (
+            <View style={{ gap: 10, marginBottom: 12 }}>
+              <Text style={[styles.heroNote, { color: hero.text, marginTop: 0 }]}>{t(lang, 'downloadFailed', { v: version.abbrev })}</Text>
+              <Button size="md" variant="secondary" icon="refresh" label={t(lang, 'tryAgain')} onPress={() => setVotdRetry((n) => n + 1)} style={{ alignSelf: 'flex-start' }} />
+            </View>
+          )}
           <View style={styles.heroFoot}>
             <Text style={[styles.heroRef, { color: hero.accent }]}>
               {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
             </Text>
             <Ionicons name="arrow-forward" size={20} color={hero.accent} />
           </View>
-          {lang === 'ta' && version.lang !== 'ta' && <Text style={[styles.heroNote, { color: hero.text }]}>{t(lang, 'tamilSoon')}</Text>}
           <Text style={[styles.heroNote, { color: hero.text, opacity: 0.6 }]}>{t(lang, 'votdHint')}</Text>
         </Pressable>
 
@@ -283,6 +322,7 @@ function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon
   );
 }
 const styles = StyleSheet.create({
+  heroStatus: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, marginBottom: 12 },
   contHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },

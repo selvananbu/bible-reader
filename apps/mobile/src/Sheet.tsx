@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
@@ -43,7 +43,8 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
       <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t(s.uiLang, 'close')} />
       </Animated.View>
-      <View style={styles.bottom} pointerEvents="box-none">
+      {/* The keyboard pushes the sheet up, so a note being typed and its Save button stay visible. */}
+      <KeyboardAvoidingView style={styles.bottom} pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Animated.View
           style={[
             styles.sheet,
@@ -61,7 +62,7 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -52,8 +52,12 @@ export function Reader() {
   }, [s.book, s.chapter, s.verse]);
 
   const otherId = other?.id;
+  const settled = useRef(false); // true once the remembered verse has landed at the top
+  const seenFirst = useRef(0); // first visible verse, tracked even while not settled
   useEffect(() => {
     let live = true;
+    // Rows are about to change height (e.g. a compared Tamil text arriving): stop trusting "visible verse" reports.
+    settled.current = false;
     Promise.all([store.chapter(current.id, s.book, s.chapter), otherId ? store.chapter(otherId, s.book, s.chapter) : Promise.resolve(null)]).then(([a, b]) => {
       if (!live) return;
       loadedAt.current = `${s.book}:${s.chapter}`;
@@ -77,15 +81,23 @@ export function Reader() {
   // After the chapter's verses render, bring the remembered verse to the top (FR-5: same verse after a switch).
   // Until that jump has landed, the list's "visible verse" reports must not overwrite the target
   // (otherwise opening at the top would save verse 1 and cancel the jump).
-  const settled = useRef(false);
   useEffect(() => {
     if (!verses.length) return;
     settled.current = false;
-    const index = Math.max(0, Math.min(verses.length - 1, topVerse.current - 1));
-    const go = () => list.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
+    const target = Math.max(1, Math.min(verses.length, topVerse.current));
+    const go = () => list.current?.scrollToIndex({ index: target - 1, animated: false, viewPosition: 0 });
+    const timers: ReturnType<typeof setTimeout>[] = [];
     // Rows are measured as they render, so try again shortly after in case the first attempt was early.
-    const ids = [0, 120, 350].map((ms) => setTimeout(go, ms));
-    const done = setTimeout(() => {
+    for (const ms of [0, 120, 350]) timers.push(setTimeout(go, ms));
+    // Then check that the target really is at the top before trusting the list again (up to ~2 s).
+    let tries = 0;
+    const settle = () => {
+      if (seenFirst.current !== target && tries < 8) {
+        tries += 1;
+        go();
+        timers.push(setTimeout(settle, 220));
+        return;
+      }
       settled.current = true;
       const want = wantFlash.current;
       // only once the chapter it belongs to is the one on screen
@@ -93,8 +105,9 @@ export function Reader() {
         setFlash({ verse: want.verse, id: Date.now() });
         wantFlash.current = null;
       }
-    }, 450);
-    return () => [...ids, done].forEach(clearTimeout);
+    };
+    timers.push(setTimeout(settle, 450));
+    return () => timers.forEach(clearTimeout);
   }, [verses, compare, jump]);
 
   // Remember the verse at the top of the screen (debounced) for "Continue reading".
@@ -102,6 +115,7 @@ export function Reader() {
   const onViewable = useCallback(
     ({ viewableItems }: { viewableItems: { item: number; isViewable: boolean }[] }) => {
       const first = viewableItems.find((v) => v.isViewable);
+      if (first?.item) seenFirst.current = first.item;
       if (!first?.item || !settled.current) return;
       topVerse.current = first.item;
       clearTimeout(saveTimer.current);

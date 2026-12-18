@@ -10,13 +10,16 @@ const slug = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
 
 /** Top bar: reference, version switch (FR-5), go-to (FR-8), reading settings (FR-6, FR-10). */
 export function Toolbar(props: { versionId: string; book?: number; chapter?: number; versions: VersionInfo[]; upcoming: Upcoming[]; hideGoto?: boolean }) {
-  const { versionId, book, chapter, versions, upcoming, hideGoto } = props;
+  const { book, chapter, versions, upcoming, hideGoto } = props;
   const p = usePrefs();
+  // Pages without a chapter (home, meditation) follow the version last chosen, which the language switch also changes.
+  const versionId = hideGoto && p.currentVersion && versions.some((v) => v.id === p.currentVersion) ? p.currentVersion : props.versionId;
   const router = useRouter();
   const [open, setOpen] = useState<'versions' | 'settings' | null>(null);
   const [query, setQuery] = useState('');
   const [bad, setBad] = useState(false);
   const header = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const anchor = useRef(''); // verse at the top when the version panel opened
 
   // Publish the header's real height so #v links land below it (it wraps on phones).
@@ -41,14 +44,15 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const current = versions.find((v) => v.id === versionId)!;
   const other = p.compareWith && p.compareWith !== versionId ? versions.find((v) => v.id === p.compareWith) : undefined;
 
-  // Keep the verse at the top of the screen when switching version.
+  // Keep the verse at the top of the screen when switching version. Measured from the bar itself, not the whole
+  // header: an open panel makes the header taller and would pick a verse several lines too early.
   const topVerse = () => {
-    const below = header.current?.getBoundingClientRect().bottom ?? 0;
+    const below = bar.current?.getBoundingClientRect().bottom ?? 0;
     const els = Array.from(document.querySelectorAll<HTMLElement>('.v[id]'));
     return els.find((el) => el.getBoundingClientRect().bottom > below + 8)?.id ?? '';
   };
   const toggle = (which: 'versions' | 'settings') => {
-    if (open !== which && which === 'versions') anchor.current = topVerse();
+    if (open !== which && !open) anchor.current = topVerse();
     setOpen(open === which ? null : which);
   };
   const switchTo = (id: string, patch: Partial<Parameters<typeof writePrefs>[0]> = {}) => {
@@ -59,7 +63,8 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
       langVersion: lang ? { ...p.langVersion, [lang]: id } : p.langVersion,
       ...patch,
     });
-    const hash = anchor.current || topVerse();
+    const hash = (open && anchor.current) || topVerse();
+    anchor.current = '';
     if (location.pathname === `${BASE}/` || location.pathname === BASE || location.pathname === '/') writePrefs({ currentVersion: id }); // home: stay here
     else if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
     else if (location.pathname.includes('/search')) {
@@ -90,7 +95,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const themes: [Theme, Parameters<typeof t>[1]][] = [['system', 'themeSystem'], ['light', 'themeLight'], ['dark', 'themeDark'], ['sepia', 'themeSepia']];
   return (
     <div className="head" ref={header}>
-      <nav className="bar" aria-label={t(lang, 'appName')}>
+      <nav className="bar" ref={bar} aria-label={t(lang, 'appName')}>
         {hideGoto && <span className="brand-title">{t(lang, 'appName')}</span>}
         <Link className="chip icon brand desktop-only" href="/" aria-label={t(lang, 'home')}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5z" /><path d="M20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>

@@ -228,7 +228,8 @@ main.home { max-width: 1120px; padding-top: 0; }
 .sec { font-size: 19px; margin: 8px 0 12px; }
 .sec-row { display: flex; align-items: baseline; justify-content: space-between; }
 .sec-row a { font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tiles > * { min-width: 0; }
 @media (min-width: 640px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
 .tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; min-height: 104px; padding: 14px; border-radius: 16px; background: var(--surface); border: 0; text-align: left; text-decoration: none; color: var(--text); }
 .tile:hover, .tile:focus-visible, .tool-row:hover, .jbook:hover { background: var(--chip); }
@@ -237,10 +238,11 @@ main.home { max-width: 1120px; padding-top: 0; }
 .tile-sub { font-size: 14px; color: var(--muted); }
 
 .jump { margin-top: 28px; }
-.jump-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-@media (min-width: 640px) { .jump-tabs { grid-template-columns: repeat(4, 1fr); } }
+.jump-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+@media (min-width: 640px) { .jump-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .jtab { cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); text-align: left; border-left-width: 5px; }
-.jtab span { font-weight: 700; font-size: 16px; }
+.jtab { min-width: 0; }
+.jtab span { font-weight: 700; font-size: 16px; max-width: 100%; overflow-wrap: anywhere; }
 .jtab small { color: var(--muted); font-size: 13px; }
 .jtab[aria-selected='true'] { background: var(--chip); border-color: var(--accent); }
 .jtab.oldTestament, .jtab.newTestament { grid-column: span 1; }
@@ -407,3 +409,8 @@ button.jbook { font: inherit; text-align: left; cursor: pointer; border: 0; }
 [lang='ta'] .verses, .verses[lang='ta'], .votd-text[lang='ta'], .hit-text[lang='ta'] { line-height: 1.8; }
 .bn-lbl { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 html:lang(ta) .bn-lbl { font-size: 10px; letter-spacing: 0; }
+
+/* Long Tamil words (e.g. joined verbs in IRV) must wrap inside the column instead of widening the page. */
+.v > * { min-width: 0; overflow-wrap: anywhere; }
+html, body { overflow-x: clip; }
+.tile-lbl, .tile-sub, .card, .excerpt, .hero, h1, h2, h3 { overflow-wrap: anywhere; }

@@ -36,7 +36,7 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
 
       <VerseOfDay version={version} lang={lang} greet={greet} />
       {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
-      {p.lastRead && <ContinueCard lang={lang} last={p.lastRead} />}
+      {p.lastRead && <ContinueCard lang={lang} last={{ ...p.lastRead, v: version.id }} />}
       <JumpTo lang={lang} versionId={version.id} />
       <QuickAccess lang={lang} versionId={version.id} />
       <MarksPreview lang={lang} versionId={version.id} />

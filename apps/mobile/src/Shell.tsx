@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
 import { Home } from './Home';
@@ -43,6 +43,23 @@ export function Shell() {
   );
 
   const close = () => nav.openPanel(null);
+
+  // Android back button: close an open panel first, then return Home from any other screen; only exit from Home.
+  const { screen, panel, openPanel } = nav;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (panel) {
+        openPanel(null);
+        return true;
+      }
+      if (screen !== 'home') {
+        go('home');
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [screen, panel, openPanel, go]);
   // Standard iOS-style tab icons (Ionicons): outline when idle, filled when selected.
   const tabs: { key: string; label: string; icon: TabIcon; active: boolean; onPress: () => void }[] = [
     { key: 'home', label: t(lang, 'home'), icon: 'home', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
