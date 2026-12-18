@@ -1,0 +1,97 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { overlayClosed, overlayOpened } from './overlay';
+import { useSettings } from './settings';
+import { scriptStyle } from './theme';
+import { Button, ButtonRow } from './ui';
+
+/**
+ * The app's own confirmation dialog (used instead of the system alert, so it matches the app in both themes and
+ * in Tamil): an icon, a short question, the thing it applies to, then Cancel and the action.
+ * Cancel is on the left and is the safe default; the destructive action is red and says exactly what it does.
+ * Tapping outside cancels (and, like every overlay, that tap does nothing else).
+ */
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  icon = 'trash-outline',
+  destructive = true,
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  destructive?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const { colors, scheme } = useSettings();
+  const [anim] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!visible) return;
+    overlayOpened();
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (!live) return;
+        anim.setValue(0);
+        Animated.timing(anim, { toValue: 1, duration: reduce ? 0 : 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      });
+    return () => {
+      live = false;
+      overlayClosed();
+    };
+  }, [visible, anim]);
+
+  const danger = scheme === 'dark' ? '#F2797B' : '#C62828';
+  return (
+    <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onCancel}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: anim }]}>
+        <Pressable style={{ flex: 1 }} onPress={onCancel} accessibilityLabel={cancelLabel} />
+      </Animated.View>
+      <View style={styles.center} pointerEvents="box-none">
+        <Animated.View
+          role="alertdialog"
+          aria-label={title}
+          aria-modal
+          accessibilityViewIsModal
+          style={[
+            styles.card,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            { opacity: anim, transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] },
+          ]}
+        >
+          <View style={[styles.icon, { backgroundColor: destructive ? `${danger}22` : colors.chipBg }]}>
+            <Ionicons name={icon} size={24} color={destructive ? danger : colors.accent} />
+          </View>
+          <Text style={[styles.title, { color: colors.text }, scriptStyle(title, 20, true)]} accessibilityRole="header">
+            {title}
+          </Text>
+          <Text style={[styles.message, { color: colors.muted }, scriptStyle(message, 16)]}>{message}</Text>
+          <ButtonRow style={{ marginTop: 20 }}>
+            <Button label={cancelLabel} onPress={onCancel} />
+            <Button label={confirmLabel} variant={destructive ? 'danger' : 'primary'} onPress={onConfirm} />
+          </ButtonRow>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.45)' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: { width: '100%', maxWidth: 400, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 24, alignItems: 'center' },
+  icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  title: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
+  message: { fontSize: 16, lineHeight: 23, textAlign: 'center', marginTop: 8 },
+});

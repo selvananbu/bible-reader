@@ -19,6 +19,7 @@ export interface Settings {
   dailyVerse: boolean; // local notification, off until the person turns it on
   notifyHour: number; // 0..23
   started: boolean; // has opened the reader at least once
+  onboarded: boolean; // has finished or skipped the first-run tour
 }
 
 const DEFAULTS: Settings = {
@@ -35,6 +36,7 @@ const DEFAULTS: Settings = {
   dailyVerse: false,
   notifyHour: 7,
   started: false,
+  onboarded: false,
 };
 
 const KEY = 'bible.settings.v1';

@@ -7,7 +7,7 @@ import { useSettings } from './settings';
 export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 } as const;
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
-export type ButtonVariant = 'primary' | 'secondary' | 'tonal';
+export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'danger';
 
 export function Button({
   label,
@@ -35,10 +35,13 @@ export function Button({
   const { colors, scheme } = useSettings();
   const accent = tint ?? colors.accent;
   const onAccent = scheme === 'dark' ? '#10151C' : '#FFFFFF';
-  const fg = variant === 'primary' ? onAccent : variant === 'tonal' ? accent : colors.text;
+  const danger = scheme === 'dark' ? '#F2797B' : '#C62828';
+  const fg = variant === 'primary' ? onAccent : variant === 'danger' ? (scheme === 'dark' ? '#1B0B0C' : '#FFFFFF') : variant === 'tonal' ? accent : colors.text;
   const box =
     variant === 'primary'
       ? { backgroundColor: accent, borderColor: accent }
+      : variant === 'danger'
+        ? { backgroundColor: danger, borderColor: danger }
       : variant === 'tonal'
         ? { backgroundColor: `${accent}1F`, borderColor: 'transparent' }
         : { backgroundColor: 'transparent', borderColor: colors.border };

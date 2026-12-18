@@ -8,6 +8,7 @@ import { BookPicker } from './BookPicker';
 import { Home } from './Home';
 import { MarksSheet } from './MarksSheet';
 import { MeditationScreen } from './MeditationScreen';
+import { Onboarding } from './Onboarding';
 import { useNav } from './nav';
 import { onVerseTapped, scheduleDailyVerses } from './notifications';
 import { Reader } from './Reader';
@@ -79,6 +80,8 @@ export function Shell() {
   // Until saved settings are read (a few milliseconds), show an empty screen in the system's light/dark colour
   // rather than flashing the English, light-theme Home at a Tamil or dark-theme reader.
   if (!ready) return <View style={{ flex: 1, backgroundColor: systemScheme === 'dark' ? '#000' : '#fff' }} />;
+  // First run: the welcome tour (language, comfort, verse actions, daily verse), then the app.
+  if (!s.onboarded) return <Onboarding />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

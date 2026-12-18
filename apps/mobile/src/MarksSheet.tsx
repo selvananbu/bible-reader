@@ -1,8 +1,9 @@
 import { bookName, exportMarks, fromKey, listMarks, removeMark, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { alertGuarded, shareGuarded } from './overlay';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ConfirmDialog } from './ConfirmDialog';
+import { shareGuarded } from './overlay';
 import { store } from './content';
 import { SWATCH, useMarks } from './marks';
 import { scriptStyle } from './theme';
@@ -15,19 +16,10 @@ type Filter = 'all' | 'bookmarks' | 'highlights' | 'notes';
 export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean; onClose: () => void; onOpenVerse?: () => void }) {
   const { s, set, colors } = useSettings();
   const { marks, update } = useMarks();
-  // Removing is permanent, so it asks first (a dialog on phones, the browser's confirm on the web preview).
-  const remove = (key: number, label: string) => {
-    const msg = t(lang, 'removeMarkConfirm', { ref: label });
-    const go = () => update((m) => removeMark(m, key));
-    if (Platform.OS === 'web') {
-      if (window.confirm(msg)) go();
-      return;
-    }
-    alertGuarded(t(lang, 'removeMark'), msg, [
-      { text: t(lang, 'cancelLabel'), style: 'cancel' },
-      { text: t(lang, 'removeMark'), style: 'destructive', onPress: go },
-    ]);
-  };
+  // Removing is permanent, so it asks first, in the app's own dialog.
+  const [confirm, setConfirm] = useState<{ key: number; label: string } | null>(null);
+  const remove = (key: number, label: string) => setConfirm({ key, label });
+
   const lang = s.uiLang;
   const [filter, setFilter] = useState<Filter>('all');
   const [texts, setTexts] = useState<Record<number, string>>({});
@@ -109,6 +101,18 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
           <Text style={{ color: colors.text }}>⇩ {t(lang, 'exportMarks')}</Text>
         </Pressable>
       )}
+      <ConfirmDialog
+        visible={confirm !== null}
+        title={t(lang, 'removeMarkTitle')}
+        message={confirm ? t(lang, 'removeMarkBody', { ref: confirm.label }) : ''}
+        confirmLabel={t(lang, 'removeMark')}
+        cancelLabel={t(lang, 'cancelLabel')}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          if (confirm) update((m) => removeMark(m, confirm.key));
+          setConfirm(null);
+        }}
+      />
     </Sheet>
   );
 }

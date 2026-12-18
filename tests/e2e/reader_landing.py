@@ -29,6 +29,8 @@ def main():
         ctx.route(re.compile(r'.*/data/tairv/all\.json'), lambda r: (__import__('time').sleep(3), r.continue_()))
         pg = ctx.new_page()
         pg.goto(BASE + '/app/'); pg.wait_for_timeout(5000)
+        skip = pg.get_by_role('button', name='Skip')  # first-run welcome tour
+        if skip.count(): skip.click(); pg.wait_for_timeout(800)
         pg.get_by_role('button', name=re.compile('^Verse of the day')).click()
         pg.wait_for_timeout(350); pg.mouse.move(195, 500)
         for _ in range(5):

@@ -16,6 +16,8 @@ def main():
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = b.new_context(**PHONE).new_page()
         pg.goto(BASE + '/app/'); pg.wait_for_timeout(5000)
+        skip = pg.get_by_role('button', name='Skip')  # first-run welcome tour
+        if skip.count(): skip.click(); pg.wait_for_timeout(800)
         inp = pg.get_by_placeholder('John 3:16 or search words'); inp.fill('John 3:16'); inp.press('Enter'); pg.wait_for_timeout(2500)
         selected = lambda: pg.get_by_text(re.compile(r'^\d+ selected$')).count()
         pg.get_by_role('button', name='Versions').click(); pg.wait_for_timeout(700)

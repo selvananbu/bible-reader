@@ -85,3 +85,17 @@ export function onVerseTapped(open: (t: Target) => void): () => void {
   const sub = Notifications.addNotificationResponseReceivedListener(handle);
   return () => sub.remove();
 }
+
+/**
+ * Asks for permission to show the daily verse (used by the welcome tour after the person chose to turn it on,
+ * so the system prompt never appears without context). The Android channel is created first (Android 13+).
+ */
+export async function askNotificationPermission(lang: Lang): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  if (Platform.OS === 'android') {
+    // eslint-disable-next-line import/namespace -- exported at runtime (build/index.js re-exports it); the plugin misreads the compiled enum
+    await Notifications.setNotificationChannelAsync(CHANNEL, { name: lang === 'ta' ? 'இன்றைய வசனம்' : 'Verse of the day', importance: Notifications.AndroidImportance.DEFAULT });
+  }
+  const perm = await Notifications.requestPermissionsAsync();
+  return perm.granted;
+}

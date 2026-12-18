@@ -63,6 +63,16 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
         </>
       )}
 
+      <Pressable
+        onPress={() => {
+          onClose();
+          set({ onboarded: false });
+        }}
+        accessibilityRole="button"
+        style={{ minHeight: 48, justifyContent: 'center', marginTop: 16 }}
+      >
+        <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>{t(lang, 'tourAgain')}</Text>
+      </Pressable>
       <Text style={[styles.footer, { color: colors.muted }]}>{t(lang, 'noAds')}</Text>
     </Sheet>
   );
