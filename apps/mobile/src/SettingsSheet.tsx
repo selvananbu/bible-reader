@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import type { Palette, ThemeMode } from './theme';
+import { SINGLE_LANGUAGE } from './variant';
 
 /** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
@@ -35,12 +36,16 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
         <Option colors={colors} active={false} label="A+" a11y={t(lang, 'largerText')} onPress={() => set({ textSize: Math.min(36, s.textSize + 2) })} />
       </View>
 
+      {!SINGLE_LANGUAGE && (
+        <>
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'uiLanguage')}</Text>
       <View style={styles.row}>
         {langs.map(([l, label]) => (
           <Option colors={colors} key={l} active={lang === l} label={label} onPress={() => switchLanguage(l)} />
         ))}
       </View>
+        </>
+      )}
 
       {Platform.OS !== 'web' && (
         <>

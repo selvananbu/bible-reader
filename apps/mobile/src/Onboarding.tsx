@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { t, type Lang } from '@bible/core';
+import { t } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
@@ -9,6 +9,7 @@ import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
 import { Button } from './ui';
+import { LANGS, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 const PAGES = 4;
@@ -68,8 +69,8 @@ export function Onboarding() {
           <Hero icon="book" colors={colors} />
           <Title text={t(lang, 'tour1Title')} color={colors.text} />
           <Body text={t(lang, 'tour1Body')} color={colors.muted} />
-          <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'tourChooseLang')}</Text>
-          {(['en', 'ta'] as Lang[]).map((l) => (
+          {!SINGLE_LANGUAGE && <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'tourChooseLang')}</Text>}
+          {!SINGLE_LANGUAGE && LANGS.map((l) => (
             <Choice key={l} label={l === 'en' ? 'English' : 'தமிழ்'} sub={l === 'en' ? 'King James Version' : 'இந்தியன் ரிவைஸ்டு வேர்ஷன்'} active={lang === l} onPress={() => switchLanguage(l)} colors={colors} />
           ))}
         </Page>

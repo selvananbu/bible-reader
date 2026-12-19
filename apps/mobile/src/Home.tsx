@@ -17,6 +17,7 @@ import { BookPicker } from './BookPicker';
 import { useSettings } from './settings';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { scriptStyle, type Palette } from './theme';
+import { SINGLE_LANGUAGE } from './variant';
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -138,9 +139,11 @@ export function Home() {
         <View style={styles.topbar}>
           <Text style={[styles.brand, { color: colors.text }]}>{t(lang, 'appName')}</Text>
           <View style={{ flex: 1 }} />
+          {!SINGLE_LANGUAGE && (
           <Pressable onPress={guard(() => switchLanguage(lang === 'en' ? 'ta' : 'en'))} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>🌐 {lang === 'en' ? 'தமிழ்' : 'English'}</Text>
           </Pressable>
+          )}
           <Pressable onPress={guard(() => nav.openPanel('settings'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>Aa</Text>
           </Pressable>

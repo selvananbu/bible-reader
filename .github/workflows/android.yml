@@ -5,6 +5,15 @@ name: Android APK
 # Manual only: Actions → "Android APK" → Run workflow (on main).
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Which app: en (English app), ta (Tamil app) or all (both languages, preview)'
+        type: choice
+        options: [en, ta, all]
+        default: en
+
+env:
+  EXPO_PUBLIC_APP_VARIANT: ${{ inputs.variant || 'en' }}
 
 permissions:
   contents: write
@@ -71,7 +80,7 @@ jobs:
         id: apk
         run: |
           short=$(git rev-parse --short HEAD)
-          out="bible-reader-${{ github.run_number }}-${short}.apk"
+          out="bible-${EXPO_PUBLIC_APP_VARIANT}-${{ github.run_number }}-${short}.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$out"
           ls -la "$out"
           echo "file=$out" >> "$GITHUB_OUTPUT"
@@ -89,7 +98,7 @@ jobs:
           gh release delete android-latest --yes --cleanup-tag || true
           gh release create android-latest "${{ steps.apk.outputs.file }}" \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Android preview (build ${{ github.run_number }})" \
+            --title "Android preview: ${EXPO_PUBLIC_APP_VARIANT} app (build ${{ github.run_number }})" \
             --notes "Installable test build of the Bible reader for Android (arm64 phones).
 
           On your phone: tap the .apk below, download, then open it. Android will ask you to allow installs from your browser once.

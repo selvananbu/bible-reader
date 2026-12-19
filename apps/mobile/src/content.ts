@@ -1,7 +1,10 @@
 import { compactStore, type CompactPack, type Manifest, type XrefData } from '@bible/core';
 import { loadVersionPack } from './remote';
+import { offersLang } from './variant';
 
-const manifest = require('../assets/content/manifest.json') as Manifest;
+// Only the Bibles in this app's languages (the English app has no Tamil versions).
+const fullManifest = require('../assets/content/manifest.json') as Manifest;
+const manifest: Manifest = { ...fullManifest, versions: fullManifest.versions.filter((v) => offersLang(v.lang)) };
 
 // English Bibles ship inside the app, so it reads fully offline from first launch. Every other version in the
 // manifest (Tamil ones) downloads the first time it's opened and is kept on the device after that.

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useColorScheme } from 'react-native';
 import { DEFAULT_VERSION, store } from './content';
 import { PALETTES, resolveScheme, type Palette, type Scheme, type ThemeMode } from './theme';
+import { DEFAULT_LANG, offersLang } from './variant';
 
 export interface Settings {
   theme: ThemeMode;
@@ -25,7 +26,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   theme: 'system',
   textSize: 20,
-  uiLang: 'en',
+  uiLang: DEFAULT_LANG,
   version: DEFAULT_VERSION,
   previousVersion: null,
   compareWith: null,
@@ -61,7 +62,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => raw && setS({ ...DEFAULTS, ...JSON.parse(raw) }))
+      .then((raw) => {
+        if (!raw) return;
+        const saved = { ...DEFAULTS, ...JSON.parse(raw) } as Settings;
+        // A setting saved by another build (or the web preview) may name a language or Bible this app doesn't have.
+        if (!offersLang(saved.uiLang)) saved.uiLang = DEFAULT_LANG;
+        if (!store.versions().some((v) => v.id === saved.version)) saved.version = DEFAULTS.version;
+        if (saved.compareWith && !store.versions().some((v) => v.id === saved.compareWith)) saved.compareWith = null;
+        setS(saved);
+      })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);

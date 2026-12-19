@@ -5,6 +5,7 @@ import { store, upcoming } from './content';
 import { Button } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
+import { LANGS, SINGLE_LANGUAGE } from './variant';
 
 const LANG_LABEL: Record<Lang, string> = { en: 'English', ta: 'தமிழ்' };
 
@@ -12,7 +13,7 @@ const LANG_LABEL: Record<Lang, string> = { en: 'English', ta: 'தமிழ்' 
 export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { s, set, switchVersion, colors } = useSettings();
   const versions = store.versions();
-  const langs: Lang[] = ['en', 'ta'];
+  const langs = LANGS;
 
   return (
     <Sheet visible={visible} title={t(s.uiLang, 'versions')} onClose={onClose}>
@@ -22,7 +23,7 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
         if (!ready.length && !soon.length) return null;
         return (
           <View key={lang} style={styles.group}>
-            <Text style={[styles.lang, { color: colors.muted }]}>{LANG_LABEL[lang]}</Text>
+            {!SINGLE_LANGUAGE && <Text style={[styles.lang, { color: colors.muted }]}>{LANG_LABEL[lang]}</Text>}
             {ready.map((v) => {
               const active = v.id === s.version;
               const comparing = !active && v.id === s.compareWith;
