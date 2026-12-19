@@ -6,13 +6,15 @@
 const projectId = process.env.EXPO_PROJECT_ID;
 
 // One codebase, one store app per language. EXPO_PUBLIC_APP_VARIANT picks the app (src/variant.ts reads the same
-// variable for what the app offers). The names and IDs for en/ta are WORKING VALUES: settle the brand before the
-// first store upload, because Google Play and the App Store never let an app ID change after that.
+// variable for what the app offers). App IDs can never change after the first store upload, so they follow the
+// pattern app.firstlight.<language> for every future language app.
 const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'all';
 const APPS = {
   all: { name: 'The Bible', id: 'org.example.bible', scheme: 'bible' },
-  en: { name: 'Firstlight Bible', id: 'app.firstlight.bible', scheme: 'firstlight' },
-  ta: { name: 'வேதாகமம்', id: 'app.firstlight.tamil', scheme: 'firstlight-ta' },
+  // name = the short name under the home-screen icon. The store titles carry the language:
+  // "Firstlight – The English Bible", "Firstlight – The Tamil Bible" (set in Play Console / App Store Connect).
+  en: { name: 'Firstlight', id: 'app.firstlight.english', scheme: 'firstlight' },
+  ta: { name: 'Firstlight', id: 'app.firstlight.tamil', scheme: 'firstlight-ta' },
 };
 const app = APPS[VARIANT] || APPS.all;
 

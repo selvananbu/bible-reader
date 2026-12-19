@@ -38,7 +38,7 @@ describe('share', () => {
   });
   it('formats one verse without its number, several with numbers', () => {
     const one = formatShare({ book: 43, chapter: 3, verses: [{ n: 16, text: 'For God so loved…' }], lang: 'en', versionAbbrev: 'KJV' });
-    expect(one).toBe('“For God so loved…”\n— John 3:16 · KJV\n\nShared from The Bible app · free, no ads');
+    expect(one).toBe('“For God so loved…”\n— John 3:16 · KJV\n\nShared from Firstlight, the Bible app · free, no ads');
     const two = formatShare({ book: 43, chapter: 3, verses: [{ n: 17, text: 'B' }, { n: 16, text: 'A' }], lang: 'ta', versionAbbrev: 'O.V.', notice: '© BSI', url: 'https://x' });
     expect(two).toBe('“¹⁶ A ¹⁷ B”\n— யோவான் 3:16–17 · O.V.\n\n© BSI\nவேதாகமம் செயலியிலிருந்து பகிரப்பட்டது · இலவசம், விளம்பரமில்லை\nhttps://x');
   });

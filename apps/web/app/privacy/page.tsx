@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         <h1>Privacy policy</h1>
         <p>Last updated: 18 December 2026</p>
         <p>
-          The Bible app and this website are free and have no ads. We don&rsquo;t ask you to sign in, and we don&rsquo;t collect, sell or share any
+          The Firstlight Bible apps and this website are free and have no ads. We don&rsquo;t ask you to sign in, and we don&rsquo;t collect, sell or share any
           personal information.
         </p>
         <h2>What stays on your device</h2>

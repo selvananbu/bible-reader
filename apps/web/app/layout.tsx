@@ -10,13 +10,13 @@ import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
-  title: { default: 'The Bible in English and Tamil · தமிழ் வேதாகமம் · Free, no ads', template: '%s · The Bible' },
+  title: { default: 'The Bible in English and Tamil · தமிழ் வேதாகமம் · Free, no ads', template: '%s · Firstlight' },
   description:
     'Read the Holy Bible in English (KJV, BSB) and Tamil (தமிழ் வேதாகமம்: IRV, TCV). Free, no ads, no sign-in, works offline. Verse of the day, search, highlights, notes, cross-references and Hebrew/Greek.',
   keywords: ['Tamil Bible', 'தமிழ் வேதாகமம்', 'Bible online', 'KJV', 'Tamil Bible online', 'Bible app', 'verse of the day', 'பரிசுத்த வேதாகமம்'],
-  applicationName: 'The Bible',
+  applicationName: 'Firstlight',
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', siteName: 'The Bible', title: 'The Bible in English and Tamil · Free, no ads', url: '/', locale: 'en_IN', alternateLocale: ['ta_IN'] },
+  openGraph: { type: 'website', siteName: 'Firstlight', title: 'The Bible in English and Tamil · Free, no ads', url: '/', locale: 'en_IN', alternateLocale: ['ta_IN'] },
   twitter: { card: 'summary' },
   robots: { index: true, follow: true },
 };
