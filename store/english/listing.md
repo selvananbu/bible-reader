@@ -1,6 +1,7 @@
 # Store listing: Firstlight – The English Bible
 
 App ID (both stores, permanent): `app.firstlight.english`. Home-screen name: Firstlight.
+Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gmail.com
 
 ## Google Play
 
@@ -45,7 +46,7 @@ Bible texts: King James Version (public domain); Berean Standard Bible (public d
 | Age rating | 4+ |
 | Support URL | (website)/ |
 | Privacy policy URL | (website)/privacy/ |
-| Copyright | 2026 (developer name) |
+| Copyright | 2026 Anbu Selvan John Bosco |
 | App Privacy | Data Not Collected |
 | Review notes | No account or sign-in is needed. Daily verse notifications are optional and asked for only when the reader turns them on. |
 

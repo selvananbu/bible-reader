@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         <h2>Children</h2>
         <p>The app is suitable for all ages and collects no information from anyone, including children.</p>
         <h2>Contact</h2>
-        <p>Questions about this policy: write to the developer at the email address shown on the app&rsquo;s store page.</p>
+        <p>Developer: Anbu Selvan John Bosco. Questions about this policy: <a href="mailto:selvan.anbu01@gmail.com">selvan.anbu01@gmail.com</a>.</p>
         <hr />
         <h2 lang="ta">தனியுரிமைக் கொள்கை (சுருக்கம்)</h2>
         <p lang="ta">
