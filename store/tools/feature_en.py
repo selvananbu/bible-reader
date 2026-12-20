@@ -4,7 +4,7 @@ sys.argv = sys.argv[:1]
 from compose2 import CSS, hills_svg, grain, b64, ICON, O
 from playwright.sync_api import sync_playwright
 W, H = 1024, 500
-T = {'en': ('Firstlight', 'The English Bible. Free, with no ads and no sign-in.'),
+T = {'en': ('Dawnward', 'The English Bible. Free, with no ads and no sign-in.'),
      'ta': ('வேதாகமம்', 'இலவசம், விளம்பரம் இல்லை. தமிழிலும் ஆங்கிலத்திலும்.')}
 for lang, (name, tag) in [('en', T['en'])]:
     ta = lang == 'ta'

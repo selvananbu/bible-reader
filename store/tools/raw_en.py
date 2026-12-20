@@ -7,7 +7,7 @@ DEV = sys.argv[1] if len(sys.argv)>1 else 'phone'
 VP = {'phone':dict(viewport={'width':390,'height':844},device_scale_factor=3),
       'ipad':dict(viewport={'width':1032,'height':1376},device_scale_factor=2)}[DEV]
 def ctx(b, scheme='light'):
-    c=b.new_context(**VP,is_mobile=True,has_touch=True,color_scheme=scheme,timezone_id='Asia/Kolkata')
+    c=b.new_context(**VP,is_mobile=True,has_touch=True,color_scheme=scheme,timezone_id='America/New_York')
     return c
 def boot(pg, ta=False):
     pg.goto(BASE+APP); pg.wait_for_timeout(4500)

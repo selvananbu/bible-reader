@@ -3,7 +3,7 @@ import type { Lang } from './books';
 /** App UI strings. The UI language is independent of the Bible language. */
 const STRINGS = {
   en: {
-    appName: 'Firstlight',
+    appName: 'Dawnward',
     oldTestament: 'Old Testament',
     newTestament: 'New Testament',
     chooseBook: 'Choose a book',
@@ -14,7 +14,7 @@ const STRINGS = {
     tourSkip: 'Skip',
     tourNext: 'Next',
     tourStart: 'Start reading',
-    tour1Title: 'Welcome to Firstlight',
+    tour1Title: 'Welcome to Dawnward',
     tour1Body: 'Free, with no ads and no sign-in. It works without internet.',
     tourChooseLang: 'Choose your language',
     tour2Title: 'Comfortable to read',
@@ -34,7 +34,7 @@ const STRINGS = {
     tourNotifyDenied: 'Notifications are off for this app. You can allow them later in your phone’s Settings.',
     tourAgain: 'Show the welcome tour',
     tourStep: 'Step {n} of {total}',
-    sharedFrom: 'Shared from Firstlight, the Bible app · free, no ads',
+    sharedFrom: 'Shared from Dawnward, the Bible app · free, no ads',
     earlier: 'One hour earlier',
     later: 'One hour later',
     removeMark: 'Remove',

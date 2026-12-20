@@ -1,11 +1,11 @@
-"""Store screenshots for the English app: Firstlight – The English Bible."""
+"""Store screenshots for the English app: Dawnward – The English Bible."""
 import os, sys
 import compose2 as c
 from playwright.sync_api import sync_playwright
 
 c.R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw-en') + '/'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out-en') + '/'
-c.LOCK['en'] = ('Firstlight', 'The English Bible')
+c.LOCK['en'] = ('Dawnward', 'The English Bible')
 ITEMS = [
     ('HERO', 'Begin each day<br>with His Word.', None),
     ('SCRIPTURE', None, None),

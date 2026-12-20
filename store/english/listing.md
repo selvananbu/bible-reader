@@ -1,13 +1,13 @@
-# Store listing: Firstlight – The English Bible
+# Store listing: Dawnward – The English Bible
 
-App ID (both stores, permanent): `app.firstlight.english`. Home-screen name: Firstlight.
+App ID (both stores, permanent): `app.dawnward.english`. Home-screen name: Dawnward.
 Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gmail.com
 
 ## Google Play
 
 | Field (limit) | Text |
 |---|---|
-| App name (30) | Firstlight – The English Bible |
+| App name (30) | Dawnward – The English Bible |
 | Short description (80) | King James and BSB Bibles with a verse every morning. Free, no ads, offline. |
 | Category | Books & Reference |
 | Tags | Bible, Religion, Books & Reference |
@@ -36,7 +36,7 @@ Bible texts: King James Version (public domain); Berean Standard Bible (public d
 
 | Field (limit) | Text |
 |---|---|
-| Name (30) | Firstlight – The English Bible |
+| Name (30) | Dawnward – The English Bible |
 | Subtitle (30) | Daily verse. Free, no ads |
 | Promotional text (170) | A verse every morning, the King James and Berean Standard Bibles side by side, and notes that stay on your phone. Free, with no ads and no sign-in. |
 | Keywords (100) | kjv,bsb,king james,holy,scripture,verse of the day,daily verse,offline,devotional,christian,psalms |
