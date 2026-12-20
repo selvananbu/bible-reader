@@ -27,7 +27,7 @@ export function BottomNav({ defaultVersion }: { defaultVersion: string }) {
       <Item href="/" active={path === '/'} label={t(lang, 'home')}>
         <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><path className="fillable" d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" /></svg>
       </Item>
-      <Item href={p.lastRead ? `/${v}/${slugFor(p.lastRead.book)}/${p.lastRead.chapter}/#v${p.lastRead.verse}` : `/${v}/`} active={reading || /^\/[a-z]+\/?$/.test(path) && path !== '/'} label={t(lang, 'books')}>
+      <Item href={p.lastRead ? `/${v}/${slugFor(p.lastRead.book)}/${p.lastRead.chapter}/#v${p.lastRead.verse}` : `/${v}/`} active={reading || (/^\/[a-z]+\/?$/.test(path) && !/^\/(search|marks|meditation|privacy)\/?$/.test(path))} label={t(lang, 'books')}>
         <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><path className="fillable" d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5zM20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
       </Item>
       <Item href={`/search/?v=${v}`} active={path.startsWith('/search')} label={t(lang, 'search')}>

@@ -15,7 +15,7 @@ export function SearchShell({ versions, upcoming }: { versions: VersionInfo[]; u
   const versionId = versions.some((v) => v.id === id) ? id : versions[0]!.id;
   return (
     <>
-      <Toolbar versionId={versionId} versions={versions} upcoming={upcoming} />
+      <Toolbar versionId={versionId} versions={versions} upcoming={upcoming} hideGoto />
       <Search versions={versions} />
     </>
   );

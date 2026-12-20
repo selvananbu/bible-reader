@@ -187,7 +187,7 @@ mark { background: rgba(255, 214, 10, .45); color: inherit; border-radius: 3px; 
 :lang(ta) body, html:lang(ta) body { line-height: 1.6; }
 html:lang(ta) .verses, html:lang(ta) .votd-text, html:lang(ta) .med-body { line-height: 1.8; }
 
-main.home { max-width: 1120px; padding-top: 0; }
+main.home { max-width: 1120px; padding-top: 16px; }
 
 .goto-lg { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; border: 1.5px solid var(--border); border-radius: 28px; background: var(--bg); color: var(--muted); margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
 .goto-lg:focus-within { border-color: var(--accent); }
