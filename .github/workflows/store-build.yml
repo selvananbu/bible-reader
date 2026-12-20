@@ -1,0 +1,78 @@
+name: Store build (Android App Bundle)
+
+# Builds the signed App Bundle (.aab) for Google Play on Expo's build servers, for one language app.
+# Run it from the Actions tab when a release is ready; it never uploads to Play by itself.
+# Needs: repository secret EXPO_TOKEN, repository variable EXPO_PROJECT_ID, and a signing key that was
+# created once for that app (docs/release.md, step 1). Each run bumps the Android version code on Expo.
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Which app: en (Dawnward – The English Bible) or ta (Dawnward – The Tamil Bible)'
+        type: choice
+        options: [en, ta]
+        default: en
+
+concurrency:
+  group: store-build-${{ inputs.variant }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+      EXPO_PUBLIC_APP_VARIANT: ${{ inputs.variant }}
+      # Upload the working folder (with the generated Bible text) rather than the git tree.
+      EAS_NO_VCS: '1'
+      EAS_PROJECT_ROOT: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Build content (bundled Bible text)
+        run: npm run content
+      - name: Checks
+        run: |
+          npm test -w packages/core
+          EXPO_OFFLINE=1 npm run typecheck -w @bible/mobile
+          EXPO_OFFLINE=1 npm run lint -w @bible/mobile
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build the App Bundle on Expo
+        working-directory: apps/mobile
+        run: |
+          eas build --platform android --profile "${EXPO_PUBLIC_APP_VARIANT}-production" \
+            --non-interactive --wait --json > build.json
+          cat build.json
+      - name: Download the App Bundle
+        working-directory: apps/mobile
+        run: |
+          url=$(jq -r '.[0].artifacts.buildUrl' build.json)
+          code=$(jq -r '.[0].appBuildVersion' build.json)
+          ver=$(jq -r '.[0].appVersion' build.json)
+          name="dawnward-${EXPO_PUBLIC_APP_VARIANT}-${ver}-${code}.aab"
+          curl -sSL -o "$name" "$url"
+          echo "AAB=$name" >> "$GITHUB_ENV"
+          {
+            echo "### Dawnward ($EXPO_PUBLIC_APP_VARIANT) $ver, version code $code"
+            echo ""
+            echo "Download the .aab from this run's artifacts, or from Expo: $url"
+            echo ""
+            echo "Upload it in Play Console → Test and release → Closed testing (or Production) → Create new release."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.AAB }}
+          path: apps/mobile/${{ env.AAB }}
+          retention-days: 90

@@ -1,0 +1,25 @@
+# What EAS Build does NOT upload. Store builds upload the working folder (EAS_NO_VCS=1) so that the
+# generated Bible text in apps/mobile/assets/content (gitignored) goes with it. Keep heavy folders out.
+.git/
+node_modules/
+**/node_modules/
+.expo/
+**/.expo/
+dist/
+*.log
+.DS_Store
+
+# Website build output and data (the app bundles its own copy in apps/mobile/assets/content)
+apps/web/.next/
+apps/web/out/
+apps/web/public/data/
+
+# Content sources and intermediate output
+content/sources/
+content/dist/
+
+# Store graphics, design work, QA reports and tests
+store/
+design/
+qa/
+tests/
