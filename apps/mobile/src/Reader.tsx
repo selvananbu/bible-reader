@@ -1,7 +1,7 @@
 import { bookName, chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { isBundled, store } from './content';
@@ -14,9 +14,11 @@ import { VerseActions } from './VerseActions';
 import { useNav } from './nav';
 import { ThemeToggle } from './ThemeToggle';
 
+const LOGO = require('../assets/logo.png');
+
 export function Reader() {
   const { s, set, switchVersion, colors, scheme } = useSettings();
-  const { openPanel, pending, setPending } = useNav();
+  const { openPanel, pending, setPending, go } = useNav();
   const pendingRef = useRef(pending);
   useEffect(() => {
     pendingRef.current = pending;
@@ -271,6 +273,11 @@ export function Reader() {
         ]}
       >
       <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
+        {width >= 380 && (
+          <Pressable onPress={guard(() => go('home'))} style={styles.logoBtn} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'home')}>
+            <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
+          </Pressable>
+        )}
         <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={guard(() => openPanel('books'))} a11y={t(s.uiLang, 'chooseBook')} />
         <Chip
           colors={colors}
@@ -419,6 +426,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', maxWidth: 220 },
   chipText: { fontSize: 17, fontWeight: '700' },
+  logoBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -4 },
+  logo: { width: 30, height: 30, borderRadius: 8 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   colLabel: { flex: 1, fontSize: 13, fontWeight: '600' },
   content: { paddingHorizontal: 20, paddingVertical: 16, width: '100%', alignSelf: 'center' },

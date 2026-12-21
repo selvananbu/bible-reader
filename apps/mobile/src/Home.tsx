@@ -5,7 +5,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, Image } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
@@ -19,6 +19,8 @@ import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { scriptStyle, type Palette } from './theme';
 import { SINGLE_LANGUAGE } from './variant';
 import { ThemeToggle } from './ThemeToggle';
+
+const LOGO = require('../assets/logo.png');
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -139,7 +141,8 @@ export function Home() {
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
         {/* Top bar: language in its own script, and text size */}
         <View style={styles.topbar}>
-          <Text style={[styles.brand, { color: colors.text }, narrow && { fontSize: 20 }]} numberOfLines={1}>{t(lang, 'appName')}</Text>
+          <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
+          <Text style={[styles.brand, { color: colors.text }, narrow && { fontSize: 20 }]} numberOfLines={1} accessibilityRole="header">{t(lang, 'appName')}</Text>
           <View style={{ flex: 1 }} />
           {!SINGLE_LANGUAGE && (
           <Pressable onPress={guard(() => switchLanguage(lang === 'en' ? 'ta' : 'en'))} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
@@ -323,6 +326,7 @@ const styles = StyleSheet.create({
   contHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 8 },
+  logo: { width: 32, height: 32, borderRadius: 8 },
   brand: { flexShrink: 1, fontSize: 24, fontWeight: '800', letterSpacing: -0.4, fontFamily: SERIF },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   square: { width: 44, paddingHorizontal: 0 },

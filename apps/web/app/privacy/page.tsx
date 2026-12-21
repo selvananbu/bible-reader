@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
-import { Toolbar } from '@/components/Toolbar';
-import { manifest } from '@/lib/content';
+import Link from 'next/link';
+import { ProsePage } from '@/components/ProsePage';
 
-export const metadata: Metadata = { title: 'Privacy policy', alternates: { canonical: '/privacy/' } };
+export const metadata: Metadata = {
+  title: 'Privacy policy',
+  description: 'Dawnward collects no personal information: no sign-in, no ads, no tracking. Your marks stay on your device.',
+  alternates: { canonical: '/privacy/' },
+};
 
 /** Privacy policy for the website and the phone app (linked from the store listings). */
 export default function PrivacyPage() {
   return (
-    <>
-      <Toolbar versionId={manifest.versions[0]!.id} versions={manifest.versions} upcoming={manifest.upcoming ?? []} hideGoto />
-      <main className="prose-page">
+    <ProsePage>
         <h1>Privacy policy</h1>
-        <p>Last updated: 18 December 2026</p>
+        <p className="updated">Last updated: 21 December 2026</p>
         <p>
           The Dawnward Bible apps and this website are free and have no ads. We don&rsquo;t ask you to sign in, and we don&rsquo;t collect, sell or share any
           personal information.
@@ -34,18 +36,32 @@ export default function PrivacyPage() {
           off in the app&rsquo;s Settings or in your phone&rsquo;s settings.
         </p>
         <h2>No analytics, no tracking</h2>
-        <p>The app and website use no analytics, advertising or tracking tools, and no cookies beyond what your browser needs to save your settings.</p>
+        <p>
+          The app and website use no analytics, advertising or tracking tools, and no cookies. The website keeps your settings and marks in your
+          browser&rsquo;s own storage on your device, which is why there is no cookie banner.
+        </p>
+        <h2>Your rights</h2>
+        <p>
+          Because we hold no personal data about you, there is nothing for us to show, correct or delete. Everything Dawnward keeps is on your own
+          device, under your control: you can export it from My marks, or delete it by removing the app or clearing the website&rsquo;s data. This
+          follows India&rsquo;s Digital Personal Data Protection Act, 2023, and similar laws elsewhere such as the GDPR.
+        </p>
+        <h2>Changes to this policy</h2>
+        <p>
+          If Dawnward ever starts to collect any information, we will update this policy before it does, and say so in the app. The date at the top
+          shows the latest change. See also the <Link href="/terms/">terms of use</Link>.
+        </p>
         <h2>Children</h2>
         <p>The app is suitable for all ages and collects no information from anyone, including children.</p>
         <h2>Contact</h2>
         <p>Developer: Anbu Selvan John Bosco. Questions about this policy: <a href="mailto:selvan.anbu01@gmail.com">selvan.anbu01@gmail.com</a>.</p>
-        <hr />
-        <h2 lang="ta">தனியுரிமைக் கொள்கை (சுருக்கம்)</h2>
-        <p lang="ta">
+        <section className="summary-ta" lang="ta">
+        <h2>தனியுரிமைக் கொள்கை (சுருக்கம்)</h2>
+        <p>
           இந்தச் செயலியும் இணையதளமும் இலவசம்; விளம்பரம் இல்லை; உள்நுழைவு தேவையில்லை. உங்கள் வண்ணங்கள், புத்தகக்குறிகள், குறிப்புகள், அமைப்புகள் அனைத்தும் உங்கள்
           சாதனத்திலேயே இருக்கும்; எங்களுக்கு அனுப்பப்படுவதில்லை. எந்தத் தனிப்பட்ட தகவலையும் நாங்கள் சேகரிப்பதில்லை, விற்பதில்லை, பகிர்வதில்லை.
         </p>
-      </main>
-    </>
+        </section>
+    </ProsePage>
   );
 }

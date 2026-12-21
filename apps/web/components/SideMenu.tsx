@@ -1,8 +1,9 @@
 'use client';
-import { BOOKS, bookName, chapterCount, t, type Lang } from '@bible/core';
+import { BOOKS, LEGAL_PAGES, bookName, chapterCount, t, type Lang } from '@bible/core';
 import Link from 'next/link';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { overlayClosed, overlayOpened } from '@/lib/overlay';
+import { BASE } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
 
 export interface SideMenuHandle {
@@ -88,7 +89,10 @@ export const SideMenu = forwardRef<SideMenuHandle, { lang: Lang; versionId: stri
       <dialog ref={dlg} className="drawer" aria-label={t(lang, 'menu')} onClick={(e) => e.target === dlg.current && close()}>
         <div className="dm-body">
           <div className="dm-head">
-            <span className="brand-title">{t(lang, 'appName')}</span>
+            <span className="brand-link">
+              <img src={`${BASE}/logo.png`} width={32} height={32} alt="" />
+              <span className="brand-word">{t(lang, 'appName')}</span>
+            </span>
             <button className="act close" onClick={close} aria-label={t(lang, 'close')}>✕</button>
           </div>
           <nav className="dm-links" aria-label={t(lang, 'menu')}>
@@ -99,6 +103,11 @@ export const SideMenu = forwardRef<SideMenuHandle, { lang: Lang; versionId: stri
           <h2 className="dm-title">{t(lang, 'books')}</h2>
           {group('OT')}
           {group('NT')}
+          <nav className="dm-legal" aria-label={t(lang, 'aboutAndLegal')}>
+            {LEGAL_PAGES.map((p) => (
+              <Link key={p.path} href={p.path} onClick={close}>{t(lang, p.label)}</Link>
+            ))}
+          </nav>
         </div>
       </dialog>
     );

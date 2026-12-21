@@ -1,5 +1,6 @@
-import { t, type Lang } from '@bible/core';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LEGAL_PAGES, t, type Lang } from '@bible/core';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SITE } from './remote';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import type { Palette, ThemeMode } from './theme';
@@ -78,6 +79,18 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
       >
         <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>{t(lang, 'tourAgain')}</Text>
       </Pressable>
+      <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'aboutAndLegal')}</Text>
+      {LEGAL_PAGES.map((p) => (
+        <Pressable
+          key={p.path}
+          onPress={() => Linking.openURL(`${SITE}${p.path}`)}
+          accessibilityRole="link"
+          style={[styles.linkRow, { borderBottomColor: colors.border }]}
+        >
+          <Text style={{ color: colors.text, fontSize: 17, flex: 1 }}>{t(lang, p.label)}</Text>
+          <Text style={{ color: colors.muted, fontSize: 17 }} accessibilityElementsHidden importantForAccessibility="no">↗</Text>
+        </Pressable>
+      ))}
       <Text style={[styles.footer, { color: colors.muted }]}>{t(lang, 'noAds')}</Text>
     </Sheet>
   );
@@ -101,5 +114,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   option: { minHeight: 44, minWidth: 64, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  linkRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { marginTop: 24, fontSize: 14, textAlign: 'center' },
 });

@@ -128,9 +128,9 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
         <button className="chip icon desktop-only" aria-label={t(lang, 'menu')} aria-haspopup="dialog" onClick={() => menu.current?.open()}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
-        {hideGoto && <span className="brand-title">{t(lang, 'appName')}</span>}
-        <Link className="chip icon brand desktop-only" href="/" aria-label={t(lang, 'home')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5z" /><path d="M20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
+        <Link className={`brand-link${hideGoto ? '' : ' compact'}`} href="/" aria-label={`${t(lang, 'appName')}, ${t(lang, 'home')}`}>
+          <img src={`${BASE}/logo.png`} width={32} height={32} alt="" />
+          <span className="brand-word" aria-hidden>{t(lang, 'appName')}</span>
         </Link>
         <Link className={`chip${book ? '' : ' desktop-only'}`} href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
           {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'books')}
@@ -151,6 +151,11 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
         </form>
         )}
         <span className="spacer" />
+        <Link className="chip icon desktop-only" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        </Link>
+        <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
+        <span className="desktop-only"><ThemeToggle /></span>
         <button
           className="chip lang-chip push"
           onClick={() => changeLanguage(lang === 'en' ? 'ta' : 'en')}
@@ -159,11 +164,6 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
           <span lang={lang === 'en' ? 'ta' : 'en'}>{lang === 'en' ? 'தமிழ்' : 'English'}</span>
         </button>
-        <Link className="chip icon desktop-only" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-        </Link>
-        <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
-        <span className="desktop-only"><ThemeToggle /></span>
         <button className="chip icon" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>

@@ -2,6 +2,7 @@
 import { t } from '@bible/core';
 import { usePrefs } from '@/lib/prefs';
 import { PLAY_URL } from '@/lib/site';
+import { LegalLinks } from './LegalLinks';
 
 /** Quiet reassurance instead of a banner: free, no ads, private, and where to get the app (which works offline). */
 export function HomeFooter() {
@@ -16,6 +17,7 @@ export function HomeFooter() {
       <p>
         <a href={PLAY_URL} target="_blank" rel="noopener">{t(lang, 'getAndroidApp')}</a>
       </p>
+      <LegalLinks />
     </footer>
   );
 }
