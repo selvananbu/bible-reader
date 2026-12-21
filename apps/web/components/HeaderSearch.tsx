@@ -52,7 +52,7 @@ export function HeaderSearch({ defaultVersion }: { defaultVersion: string }) {
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
-      overlayClosed();
+      overlayClosed(false);
       (opener.current as HTMLElement | null)?.focus?.();
     };
   }, [open]);

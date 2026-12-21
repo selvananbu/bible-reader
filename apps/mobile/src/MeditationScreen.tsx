@@ -118,7 +118,7 @@ export function MeditationScreen() {
               <Button
                 variant="primary"
                 iconRight="arrow-forward"
-                label={`${t(lang, 'open')} ${ref}`}
+                label={t(lang, 'openRef', { ref })}
                 onPress={() => {
                   set({ book: r.book, chapter: r.chapter, verse: r.verse });
                   nav.go('read');

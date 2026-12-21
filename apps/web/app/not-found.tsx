@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ByLang } from '@/components/ByLang';
+import { OpenSearchButton } from '@/components/OpenSearchButton';
 import { ProsePage } from '@/components/ProsePage';
 
 export const metadata: Metadata = { title: 'Page not found', robots: { index: false } };
@@ -10,7 +11,7 @@ export default function NotFound() {
   const links = (home: string, search: string) => (
     <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
       <Link className="chip" href="/">{home}</Link>
-      <Link className="chip" href="/search/">{search}</Link>
+      <OpenSearchButton label={search} />
     </p>
   );
   return (

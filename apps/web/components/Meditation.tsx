@@ -114,7 +114,7 @@ export function Meditation({ versions }: { versions: VersionInfo[] }) {
           <p className="med-body">{lang === 'ta' ? 'இன்றைய நாள் சமாதானமாக இருப்பதாக.' : 'Go in peace today.'}</p>
           <div className="med-nav">
             <Link className="btn-ghost" href={`/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`}>
-              {t(lang, 'open')} {ref}
+              {t(lang, 'openRef', { ref })}
             </Link>
             <Link className="btn-primary" href="/">{t(lang, 'home')}</Link>
           </div>

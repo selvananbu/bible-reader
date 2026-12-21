@@ -41,7 +41,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     return () => {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('keydown', onKey);
-      overlayClosed();
+      overlayClosed(false); // the outside tap is stopped above, so no grace needed
     };
   }, [open]);
 
@@ -69,15 +69,14 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
 
   // Keep the verse at the top of the screen when switching version: the first verse mostly below the header.
   // Measured only while no panel is open (an open panel makes the header taller); panels remember it when they open.
+  // The verse the reader is at: the first one whose top is in view below the header. At the start of a chapter
+  // (verse 1 not yet scrolled away) there is no place to carry, so the other version opens at its top too.
   const topVerse = () => {
     const below = header.current?.getBoundingClientRect().bottom ?? 0;
     const els = Array.from(document.querySelectorAll<HTMLElement>('.v[id]'));
-    return (
-      els.find((el) => {
-        const r = el.getBoundingClientRect();
-        return r.bottom - below > r.height / 2;
-      })?.id ?? ''
-    );
+    const first = els[0]?.getBoundingClientRect();
+    if (!first || first.top >= below - 4) return '';
+    return els.find((el) => el.getBoundingClientRect().top >= below - 12)?.id ?? '';
   };
   const toggle = (which: 'versions' | 'settings') => {
     if (open !== which && !open) anchor.current = topVerse();
@@ -121,11 +120,11 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           <img src={`${BASE}/logo.png`} width={32} height={32} alt="" />
           <span className="brand-word" aria-hidden>{t(lang, 'appName')}</span>
         </Link>
-        <Link className={`chip${book ? '' : ' desktop-only'}`} href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
+        <Link className={`chip book-chip${book ? '' : ' desktop-only'}`} href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
           {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'books')}
         </Link>
         <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
-          {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev} ▾
+          {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev}<span className="caret" aria-hidden>{"\u00a0▾"}</span>
         </button>
         <span className="spacer" />
         <button className="chip icon desktop-only" onClick={openSearch} aria-label={t(lang, 'openSearch')} aria-haspopup="dialog">
@@ -134,14 +133,14 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
         <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
         <span className="desktop-only"><ThemeToggle /></span>
         <button
-          className="chip lang-chip push"
+          className={`chip lang-chip push${book ? ' on-reading' : ''}`}
           onClick={() => changeLanguage(lang === 'en' ? 'ta' : 'en')}
-          aria-label={t(lang, 'switchLang')}
+          aria-label={`${lang === 'en' ? 'தமிழ்' : 'English'}: ${t(lang, 'switchLang')}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
           <span lang={lang === 'en' ? 'ta' : 'en'}>{lang === 'en' ? 'தமிழ்' : 'English'}</span>
         </button>
-        <button className="chip icon" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
+        <button className="chip icon aa-chip" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>
       </nav>
@@ -186,7 +185,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
                   <div key={v.id} className="vrow soon" aria-disabled>
                     <span className="vmain">
                       <strong>{v.abbrev}</strong>
-                      <small>{v.lang === 'ta' ? 'விரைவில் வரும்' : 'Coming soon'}</small>
+                      <small>{t(lang, 'comingSoon')}</small>
                     </span>
                   </div>
                 ))}

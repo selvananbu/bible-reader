@@ -38,6 +38,7 @@ def main():
         pg.wait_for_timeout(150); a = topverse(pg); pg.wait_for_timeout(2500); z = topverse(pg)
         if a != z: fails.append(f'snapped back after the reader scrolled: {a} -> {z}')
         pg.get_by_role('tab', name='Home').click(); pg.wait_for_timeout(1000)
+        pg.get_by_text('Search', exact=True).last.click(); pg.wait_for_timeout(700)  # the search opens from the Search tab
         inp = pg.get_by_placeholder('John 3:16 or search words'); inp.fill('Psalm 119:50'); inp.press('Enter'); pg.wait_for_timeout(2500)
         if topverse(pg)[0][0] != '50': fails.append(f'Psalm 119:50 landed on {topverse(pg)}')
         pg.get_by_role('button', name='Versions').click(); pg.wait_for_timeout(800)

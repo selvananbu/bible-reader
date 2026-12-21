@@ -8,9 +8,11 @@ let until = 0;
 export function overlayOpened() {
   open += 1;
 }
-export function overlayClosed() {
+/** grace: keep ignoring taps for a moment, for overlays whose closing tap can reach the page (system share sheet,
+ *  confirm dialogs). Overlays with their own backdrop already absorb that tap and pass false. */
+export function overlayClosed(grace = true) {
   open = Math.max(0, open - 1);
-  until = Date.now() + GRACE_MS;
+  if (grace) until = Date.now() + GRACE_MS;
 }
 export const tapsBlocked = () => open > 0 || Date.now() < until;
 

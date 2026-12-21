@@ -10,6 +10,7 @@ import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
 import { BASE, dataUrl, useHydrated, usePrefs } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
+import { openSearch } from '@/lib/search-open';
 
 const openPanel = (which: 'versions' | 'settings') => window.dispatchEvent(new CustomEvent('bible:open', { detail: which }));
 const verseText = (v: string, book: number, chapter: number, verse: number) =>
@@ -183,7 +184,7 @@ function QuickAccess({ lang, versionId }: { lang: Lang; versionId: string }) {
       <h2 className="sec" id="qa">{t(lang, 'quickAccess')}</h2>
       <div className="tiles">
         <Tile href="#jump" label={t(lang, 'books')} icon={<svg {...ic}><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5zM20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>} />
-        <Tile href={`/search/?v=${versionId}`} label={t(lang, 'search')} icon={<svg {...ic}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>} />
+        <Tile onClick={openSearch} label={t(lang, 'search')} icon={<svg {...ic}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>} />
         <Tile href="/marks/" label={t(lang, 'myMarks')} icon={<svg {...ic}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>} />
         <Tile href="/meditation/" label={t(lang, 'meditation')} sub={t(lang, 'about5min')} icon={<svg {...ic}><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z" /><path d="M5 19 13 11" /></svg>} />
       </div>

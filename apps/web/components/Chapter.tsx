@@ -2,7 +2,7 @@
 import { tapsBlocked } from '@/lib/overlay';
 import { bookName, t, toKey, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMarks } from '@/lib/marks';
 import { dataUrl, usePrefs, writePrefs } from '@/lib/prefs';
 import { VerseActions } from './VerseActions';
@@ -16,6 +16,14 @@ interface Props {
   versions: VersionInfo[];
   prev: string | null;
   next: string | null;
+}
+
+/** Puts a verse just below the header (measured now, not from a CSS variable that may not be set yet). */
+function placeVerse(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const below = document.querySelector('.head')?.getBoundingClientRect().bottom ?? 0;
+  window.scrollBy(0, el.getBoundingClientRect().top - below - 8);
 }
 
 /** Chapter text is in the static HTML; a compare version (FR-12) is fetched as a small JSON file. */
@@ -98,10 +106,72 @@ export function Chapter({ versionId, book, slug, chapter, verses, versions, prev
     };
   }, [other?.id, slug, chapter]);
 
-  // Re-apply the #v hash once the page (and any compare text) has laid out.
+  // Re-apply the #v hash once the page (and any compare text) has laid out, but only while the reader hasn't
+  // moved: once they scroll, tap or press a key, the reader wins and the page never jumps back (guideline 2).
+  const moved = useRef(false);
   useEffect(() => {
+    moved.current = false;
+    const mark = () => (moved.current = true);
+    const evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    evs.forEach((e) => window.addEventListener(e, mark, { passive: true }));
+    // Any other scroll (scrollbar, keyboard, assistive tech) counts too, once the landing verse has left its place.
+    const onScroll = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - margin) > 80) moved.current = true;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, mark));
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [slug, chapter]);
+  useLayoutEffect(() => {
     const id = decodeURIComponent(location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView();
+    if (id) placeVerse(id);
+  }, [slug, chapter]);
+
+  // Fonts (Tamil especially) can arrive after the jump to the #v verse and change line heights: place it again
+  // once they have loaded, unless the reader has moved by then.
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready.then(() => {
+      if (!live || moved.current) return;
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id) placeVerse(id);
+    });
+    return () => {
+      live = false;
+    };
+  }, [slug, chapter]);
+
+  // Where the reader is (the first verse below the header, and how far down the screen), kept up to date as they
+  // scroll, so that when the second Bible's text lands they stay exactly on the same words (Safari has no scroll anchoring).
+  const place = useRef<{ id: string; top: number } | null>(null);
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const below = document.querySelector('.head')?.getBoundingClientRect().bottom ?? 0;
+      const el = Array.from(document.querySelectorAll<HTMLElement>('.v[id]')).find((v) => v.getBoundingClientRect().bottom > below + 1);
+      place.current = el ? { id: el.id, top: el.getBoundingClientRect().top } : null;
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(read));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => (cancelAnimationFrame(frame), window.removeEventListener('scroll', onScroll));
+  }, [slug, chapter]);
+  useLayoutEffect(() => {
+    if (!alt) return;
+    if (moved.current) {
+      const at = place.current;
+      const el = at && document.getElementById(at.id);
+      if (el) window.scrollBy(0, el.getBoundingClientRect().top - at.top);
+      return;
+    }
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id) placeVerse(id);
   }, [alt]);
 
   // Landing on a verse (from search, a link or Home): give it a short glow so the reader sees exactly where

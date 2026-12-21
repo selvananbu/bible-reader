@@ -14,6 +14,11 @@ const LICENCE_LINKS: [RegExp, string][] = [
   [/CC BY 4\.0/i, 'https://creativecommons.org/licenses/by/4.0/'],
   [/^CC BY$/i, 'https://creativecommons.org/licenses/by/4.0/'],
 ];
+const DATA_TITLES: Record<string, { en: string; ta: string }> = {
+  original: { en: 'Hebrew and Greek', ta: 'எபிரேயம், கிரேக்கம்' },
+  insights: { en: 'People and places', ta: 'நபர்களும் இடங்களும்' },
+  xrefs: { en: 'Cross-references', ta: 'குறுக்குக் குறிப்புகள்' },
+};
 const licenceLink = (text: string) => LICENCE_LINKS.find(([re]) => re.test(text))?.[1];
 
 /** Required credits: every Bible text and dataset that ships, with the licence it is used under (read from the content build). */
@@ -27,7 +32,8 @@ export default function CreditsPage() {
         return (
           <div key={v.id}>
             <dt>
-              {v.name} ({v.abbrev})<span className="lic">{v.licence}</span>
+              {v.name.includes(`(${v.abbrev})`) ? v.name : `${v.name} (${v.abbrev})`}
+              <span className="lic">{v.licence}</span>
             </dt>
             <dd lang="en">
               {v.attribution}
@@ -52,7 +58,7 @@ export default function CreditsPage() {
         return (
           <div key={d.attribution}>
             <dt>
-              {d.attribution.split(':')[0]}
+              {DATA_TITLES[d.key]?.[lang] ?? d.key}
               <span className="lic">{d.licence}</span>
             </dt>
             <dd lang="en">

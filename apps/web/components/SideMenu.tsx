@@ -32,7 +32,7 @@ export const SideMenu = forwardRef<SideMenuHandle, { lang: Lang; versionId: stri
     useEffect(() => {
       const d = dlg.current;
       if (!d) return;
-      const onClose = () => overlayClosed();
+      const onClose = () => overlayClosed(false);
       d.addEventListener('close', onClose);
       return () => d.removeEventListener('close', onClose);
     }, []);

@@ -20,12 +20,12 @@ export function chapterText(versionId: string, book: number, chapter: number): s
 export const bookBySlug = (slug: string) => BOOKS.find((b) => b.osis.toLowerCase() === slug);
 export const slugOf = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
 
-/** Credit lines of the study data (cross-references, Hebrew and Greek, people and places), for the credits page. */
-export function dataCredits(): { attribution: string; licence: string; source?: string }[] {
+/** Credit lines of the study data (key: original | insights | xrefs) (cross-references, Hebrew and Greek, people and places), for the credits page. */
+export function dataCredits(): { key: string; attribution: string; licence: string; source?: string }[] {
   return ['original', 'insights', 'xrefs'].flatMap((dir) => {
     const file = path.join(DIST, dir, 'meta.json');
     if (!fs.existsSync(file)) return [];
     const m = JSON.parse(fs.readFileSync(file, 'utf8')) as { attribution: string; licence: string; source?: string };
-    return [{ attribution: m.attribution, licence: m.licence, source: m.source }];
+    return [{ key: dir, attribution: m.attribution, licence: m.licence, source: m.source }];
   });
 }

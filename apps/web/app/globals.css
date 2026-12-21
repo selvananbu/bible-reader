@@ -39,7 +39,7 @@ h1.ref { font-size: 26px; margin: 8px 0 16px; }
 .wide .v { grid-template-columns: 2em 1fr 1fr; gap: 24px; }
 .n { color: var(--accent); font-size: .65em; font-weight: 700; padding-top: .45em; }
 .absent { color: var(--muted); font-style: italic; }
-.alt { color: var(--muted); border-left: 3px solid var(--border); padding-left: 10px; margin-top: 4px; }
+.alt { display: block; color: var(--muted); border-left: 3px solid var(--border); padding-left: 10px; margin-top: 4px; }
 .alt b { font-size: 12px; display: block; }
 .wide .alt { color: var(--text); border: 0; padding: 0; margin: 0; }
 .cols { display: grid; grid-template-columns: 2em 1fr 1fr; gap: 24px; font-size: 13px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 12px; }
@@ -563,3 +563,27 @@ html[data-boot] :is(.boot-sk, .bar .chip:not(.icon), .bn-lbl) * { visibility: hi
 html:not([data-last]) .sk-continue { display: none; }
 .votd-hero .sk { --sk-base: color-mix(in srgb, var(--h-text) 9%, transparent); --sk-hi: color-mix(in srgb, var(--h-text) 18%, transparent); }
 .votd-hero .votd-text .sk-line { height: 1em; margin: .25em 0 .5em; }
+
+/* Phone header, one line: never cut a word. The book button shows its whole name (wrapping between words if it must);
+   on reading pages the language button steps aside (the same choice is in the Aa panel) and Aa sits at the end. */
+.chip { max-width: none; }
+@media (max-width: 640px) {
+  .bar { flex-wrap: nowrap; }
+  .bar .chip { max-width: none; }
+  .bar .chip.icon, .bar .chip.icon.aa-chip { width: 44px; flex: 0 0 44px; }
+  .bar .book-chip { flex: 0 1 auto; min-width: 0; white-space: normal; text-overflow: clip; line-height: 1.15; padding-top: 4px; padding-bottom: 4px; word-break: keep-all; overflow-wrap: normal; }
+  .bar .lang-chip.on-reading { display: none !important; }
+  .bar .aa-chip { margin-left: auto; }
+  .bar .lang-chip:not(.on-reading) + .aa-chip { margin-left: 0; }
+}
+button.bn-item { border: 0; background: none; padding: 0; margin: 0; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-appearance: none; appearance: none; }
+@media (max-width: 640px) {
+  .bar > .chip:not(.book-chip) { flex-shrink: 0; }
+  .bar .book-chip { font-size: 15px; padding: 3px 12px; }
+  html[lang='ta'] .bar .book-chip { font-size: 14px; padding: 3px 10px; }
+}
+@media (max-width: 360px) { html[lang='ta'] .bar .book-chip { padding: 3px 8px; } }
+@media (max-width: 360px) { .bar { gap: 4px; } .bar .caret { display: none; } .bar > .chip:not(.book-chip):not(.icon) { padding: 0 10px; } }
+/* Long Tamil book names in headings: scale down on narrow screens rather than split a word */
+h1.ref, .prose-page h1 { overflow-wrap: normal; word-break: keep-all; }
+@media (max-width: 420px) { html[lang='ta'] h1.ref, h1.ref[lang='ta'] { font-size: clamp(19px, 6.4vw, 26px); } html[lang='ta'] .prose-page h1 { font-size: clamp(22px, 7vw, 30px); } }
