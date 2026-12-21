@@ -3,7 +3,8 @@ import '@fontsource/noto-sans-tamil/700.css';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { NO_FLASH } from '@/lib/noflash';
+import { noFlash } from '@/lib/noflash';
+import { BootDone } from '@/components/BootDone';
 import { BottomNav } from '@/components/BottomNav';
 import { HeaderSearch } from '@/components/HeaderSearch';
 import { manifest } from '@/lib/content';
@@ -27,10 +28,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="system" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: NO_FLASH }} />
+        <script dangerouslySetInnerHTML={{ __html: noFlash(manifest.versions[0]!.id) }} />
       </head>
       <body>
         {children}
+        <BootDone />
         <BottomNav defaultVersion={manifest.versions[0]!.id} />
         <HeaderSearch defaultVersion={manifest.versions[0]!.id} />
       </body>

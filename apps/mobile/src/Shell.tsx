@@ -78,9 +78,10 @@ export function Shell() {
     { key: 'marks', label: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
   ];
 
-  // Until saved settings are read (a few milliseconds), show an empty screen in the system's light/dark colour
+  // Until saved settings are read (a few milliseconds), keep showing the splash colour
   // rather than flashing the English, light-theme Home at a Tamil or dark-theme reader.
-  if (!ready) return <View style={{ flex: 1, backgroundColor: systemScheme === 'dark' ? '#000' : '#fff' }} />;
+  // Same colour as the splash screen (app.json), so the splash runs straight into the app with no flash.
+  if (!ready) return <View style={{ flex: 1, backgroundColor: systemScheme === 'dark' ? '#0F2856' : '#13306A' }} />;
   // First run: the welcome tour (language, comfort, verse actions, daily verse), then the app.
   if (!s.onboarded) return <Onboarding />;
 

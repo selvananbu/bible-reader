@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
-import { BASE, dataUrl, usePrefs } from '@/lib/prefs';
+import { BASE, dataUrl, useHydrated, usePrefs } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
 
 const openPanel = (which: 'versions' | 'settings') => window.dispatchEvent(new CustomEvent('bible:open', { detail: which }));
@@ -22,6 +22,7 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
   const p = usePrefs();
   const lang = p.uiLang;
   const version = versions.find((v) => v.id === (p.currentVersion ?? p.lastRead?.v)) ?? versions[0]!;
+  const hydrated = useHydrated();
   const [now, setNow] = useState<Date | null>(null); // client clock only: the page is pre-built
   useEffect(() => setNow(new Date()), []);
   const greet = now ? greetingKey(now) : 'greetMorning';
@@ -29,18 +30,33 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
   return (
     <main className="home">
       <header className="hello" aria-labelledby="greet">
-        <p className="hello-date">{now ? formatToday(now, lang) : '\u00a0'}</p>
-        <h1 id="greet">{now ? t(lang, greet) : '\u00a0'}</h1>
+        <p className="hello-date">{now ? formatToday(now, lang) : <span className="sk" style={{ width: '11em', height: '1.15em' }} />}</p>
+        <h1 id="greet">{now ? t(lang, greet) : <span className="sk" style={{ width: '8em', height: '1em', margin: '.1em 0' }} />}</h1>
       </header>
 
       <VerseOfDay version={version} lang={lang} greet={greet} />
       {/* The first-run "Start reading" card is hidden for now; Continue shows once reading starts. */}
-      {p.lastRead && <ContinueCard lang={lang} last={{ ...p.lastRead, v: version.id }} />}
+      {hydrated ? p.lastRead && <ContinueCard lang={lang} last={{ ...p.lastRead, v: version.id }} /> : <ContinueSkeleton />}
       <JumpTo lang={lang} versionId={version.id} />
       <QuickAccess lang={lang} versionId={version.id} />
       <MarksPreview lang={lang} versionId={version.id} />
       <StudyTools lang={lang} last={p.lastRead ?? { v: version.id, book: 43, chapter: 3, verse: 16 }} />
     </main>
+  );
+}
+
+/** Before the page runs: a placeholder in the continue card's shape, shown only to readers who have one (html[data-last]). */
+function ContinueSkeleton() {
+  return (
+    <div className="card continue sk-continue" aria-hidden>
+      <p className="eyebrow"><span className="sk" style={{ width: '9em', height: '.9em' }} /></p>
+      <p className="cont-ref"><span className="sk" style={{ width: '7em', height: '1.2em' }} /></p>
+      <p className="hint" style={{ margin: '2px 0 8px' }}><span className="sk" style={{ width: '4em', height: '.9em' }} /></p>
+      <p className="excerpt">
+        <span className="sk sk-line" />
+        <span className="sk sk-line" style={{ width: '70%' }} />
+      </p>
+    </div>
   );
 }
 
@@ -63,7 +79,14 @@ function ContinueCard({ lang, last }: { lang: Lang; last: { v: string; book: num
         <span className="pill">{last.v.toUpperCase()}</span>
       </p>
       <p className="hint" style={{ margin: '2px 0 8px' }}>{t(lang, 'verseN', { n: last.verse })}</p>
-      {text && <p className="excerpt">“{text}”</p>}
+      {text ? (
+        <p className="excerpt">“{text}”</p>
+      ) : (
+        <p className="excerpt" aria-hidden>
+          <span className="sk sk-line" />
+          <span className="sk sk-line" style={{ width: '70%' }} />
+        </p>
+      )}
     </Link>
   );
 }
@@ -78,7 +101,20 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
     const r = fromKey(key);
     verseText(version.id, r.book, r.chapter, r.verse).then((text) => setState({ key, text })).catch(() => {});
   }, [version.id]);
-  if (!state) return <section className={`votd-hero ${greet}`} aria-busy><p className="eyebrow">{t(lang, 'dailyVerse')}</p><p className="skeleton" /></section>;
+  if (!state)
+    return (
+      <section className="votd-hero pending" aria-busy aria-label={t(lang, 'dailyVerse')}>
+        <p className="eyebrow">{t(lang, 'dailyVerse')}</p>
+        <div className="votd-text" aria-hidden>
+          <span className="sk sk-line" />
+          <span className="sk sk-line" />
+          <span className="sk sk-line" />
+          <span className="sk sk-line" style={{ width: '62%' }} />
+        </div>
+        <p className="votd-ref" aria-hidden><span className="sk" style={{ width: '9em', height: '1em' }} /></p>
+        <p className="hint" aria-hidden><span className="sk" style={{ width: '11em', height: '.9em' }} /></p>
+      </section>
+    );
   const r = fromKey(state.key);
   const href = `/${version.id}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}`;
   const share = async () => {

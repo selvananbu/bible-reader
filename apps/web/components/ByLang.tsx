@@ -1,9 +1,14 @@
-'use client';
 import type { ReactNode } from 'react';
-import { usePrefs } from '@/lib/prefs';
 
-/** Shows a page's text in the reader's chosen language only: English by default, Tamil once they switch to it. */
+/**
+ * A page's text in the reader's chosen language only. Both versions are in the pre-built page and CSS shows the
+ * one matching <html lang> (set from saved settings before the first paint), so Tamil readers never see English first.
+ */
 export function ByLang({ en, ta }: { en: ReactNode; ta: ReactNode }) {
-  const { uiLang } = usePrefs();
-  return uiLang === 'ta' ? <div lang="ta">{ta}</div> : <div lang="en">{en}</div>;
+  return (
+    <>
+      <div lang="en" className="bl-en">{en}</div>
+      <div lang="ta" className="bl-ta">{ta}</div>
+    </>
+  );
 }

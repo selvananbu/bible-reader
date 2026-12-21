@@ -1,6 +1,6 @@
 'use client';
 import type { Lang } from '@bible/core';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 // Per-browser preferences, in localStorage only. No account, no server.
 export type Theme = 'system' | 'light' | 'dark' | 'sepia';
@@ -44,21 +44,36 @@ export function writePrefs(patch: Partial<Prefs>) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Server render uses defaults; real values arrive right after hydration. */
-export function usePrefs(): Prefs {
-  const [p, setP] = useState<Prefs>(DEFAULTS);
-  useEffect(() => {
-    const sync = () => setP(readPrefs());
-    sync();
-    window.addEventListener(EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-  return p;
+// Saved prefs, read straight from storage: the first client render after hydration already has them (no frame of defaults).
+let cachedRaw: string | null | undefined;
+let cached: Prefs = DEFAULTS;
+function snapshot(): Prefs {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(KEY);
+  } catch {}
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cached = readPrefs();
+  }
+  return cached;
 }
+function subscribe(fn: () => void) {
+  window.addEventListener(EVENT, fn);
+  window.addEventListener('storage', fn);
+  return () => {
+    window.removeEventListener(EVENT, fn);
+    window.removeEventListener('storage', fn);
+  };
+}
+/** The pre-built page uses defaults; the browser's saved values apply in the same pass as hydration. */
+export function usePrefs(): Prefs {
+  return useSyncExternalStore(subscribe, snapshot, () => DEFAULTS);
+}
+
+const noop = () => () => {};
+/** False in the pre-built page, true once the page is running in the browser. */
+export const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export const dataUrl = (version: string, slug: string, chapter: number) => `${BASE}/data/${version}/${slug}/${chapter}.json`;

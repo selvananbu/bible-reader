@@ -348,22 +348,22 @@ main.med { max-width: 640px; }
 /* Home header: date and greeting */
 .brand-title { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; margin-right: auto; }
 .hello { margin: 8px 0 16px; }
-.hello-date { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.hello-date { margin: 0; line-height: 1.15; font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .hello h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; }
 .home > * + * { margin-top: 20px; }
 
 /* Verse of the day: soft tones that follow the time of day */
 .votd-hero { --h-bg: #fbf1e6; --h-text: #3a2a1c; --h-accent: #9c4a12; position: relative; overflow: hidden; border-radius: 24px; padding: 22px; color: var(--h-text); background: var(--h-bg); }
-.votd-hero.greetAfternoon { --h-bg: #eaf2fc; --h-text: #17304f; --h-accent: #1f5fbf; }
-.votd-hero.greetEvening { --h-bg: #eeebf8; --h-text: #28224f; --h-accent: #4d45a6; }
+.votd-hero.greetAfternoon, html[data-greet='greetAfternoon'] .votd-hero.pending { --h-bg: #eaf2fc; --h-text: #17304f; --h-accent: #1f5fbf; }
+.votd-hero.greetEvening, html[data-greet='greetEvening'] .votd-hero.pending { --h-bg: #eeebf8; --h-text: #28224f; --h-accent: #4d45a6; }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero { --h-bg: #2a231c; --h-text: #efe6dc; --h-accent: #f0b27a; }
-  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetAfternoon { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
-  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
+  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetAfternoon, html[data-greet='greetAfternoon']:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.pending { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
+  html:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.greetEvening, html[data-greet='greetEvening']:not([data-theme='light']):not([data-theme='sepia']) .votd-hero.pending { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
 }
 html[data-theme='dark'] .votd-hero { --h-bg: #2a231c; --h-text: #efe6dc; --h-accent: #f0b27a; }
-html[data-theme='dark'] .votd-hero.greetAfternoon { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
-html[data-theme='dark'] .votd-hero.greetEvening { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
+html[data-theme='dark'] .votd-hero.greetAfternoon, html[data-theme='dark'][data-greet='greetAfternoon'] .votd-hero.pending { --h-bg: #1b2532; --h-text: #e3ecf7; --h-accent: #8ab4f8; }
+html[data-theme='dark'] .votd-hero.greetEvening, html[data-theme='dark'][data-greet='greetEvening'] .votd-hero.pending { --h-bg: #221f33; --h-text: #e6e3f5; --h-accent: #b3acf2; }
 .votd-hero::before, .votd-hero::after { content: ''; position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--h-accent) 8%, transparent); pointer-events: none; }
 .votd-hero::before { width: 180px; height: 180px; top: -60px; right: -40px; }
 .votd-hero::after { width: 200px; height: 200px; bottom: -80px; left: -50px; }
@@ -547,3 +547,19 @@ a.brand-link:hover .brand-word { color: var(--accent); }
   .hs-panel { margin: 0; width: 100%; border-radius: 0 0 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .hs-backdrop, .hs-panel { animation: none; } }
+
+/* Pages with English and Tamil text: show the reader's language from the first paint */
+html:not([lang='ta']) .bl-ta, html[lang='ta'] .bl-en { display: none; }
+
+/* Loading placeholders: a soft shimmer in the shape of what is coming, so nothing moves when it arrives */
+:root { --sk-base: color-mix(in srgb, var(--text) 7%, transparent); --sk-hi: color-mix(in srgb, var(--text) 14%, transparent); }
+.sk { display: block; height: 1em; border-radius: 6px; background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-hi) 40%, var(--sk-base) 80%) 0 0 / 300% 100%; animation: sk-shimmer 1.4s ease-in-out infinite; }
+.sk-line { margin: .45em 0; }
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk, html[data-boot] * { animation: none !important; } }
+/* Saved language or Bible differs from the pre-built page: header and tab labels shimmer until the page is running */
+html[data-boot] :is(.boot-sk, .bar .chip:not(.icon), .bn-lbl, main.home :is(h2.sec, .jtab span, .jtab small, .tile-lbl, .tile-sub, .empty, .eyebrow), .home-foot :is(p, a), main:not(.prose-page) > h1) { color: transparent !important; border-radius: 6px; background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-hi) 40%, var(--sk-base) 80%) 0 0 / 300% 100%; animation: sk-shimmer 1.4s ease-in-out infinite; }
+html[data-boot] :is(.boot-sk, .bar .chip:not(.icon), .bn-lbl) * { visibility: hidden; }
+html:not([data-last]) .sk-continue { display: none; }
+.votd-hero .sk { --sk-base: color-mix(in srgb, var(--h-text) 9%, transparent); --sk-hi: color-mix(in srgb, var(--h-text) 18%, transparent); }
+.votd-hero .votd-text .sk-line { height: 1em; margin: .25em 0 .5em; }

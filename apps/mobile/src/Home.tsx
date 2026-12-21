@@ -5,12 +5,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, Image } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, Image } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
 import { guard, shareGuarded } from './overlay';
-import { Button } from './ui';
+import { Button, Shimmer } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
@@ -177,9 +177,11 @@ export function Home() {
             <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }, scriptStyle(votdText, s.textSize + 2)]}>{`“${votdText}”`}</Text>
           )}
           {votdState === 'loading' && (
-            <View style={styles.heroStatus}>
-              <ActivityIndicator color={hero.accent} />
-              {!isBundled(version.id) && <Text style={[styles.heroNote, { color: hero.text, marginTop: 0, flex: 1 }]}>{t(lang, 'downloading', { v: version.abbrev })}</Text>}
+            <View style={{ marginTop: 10, marginBottom: 14, gap: 12 }} accessible accessibilityLabel={t(lang, 'loading')}>
+              {[1, 1, 1, 0.62].map((w, i) => (
+                <Shimmer key={i} tint={hero.text} width={`${w * 100}%`} height={s.textSize} />
+              ))}
+              {!isBundled(version.id) && <Text style={[styles.heroNote, { color: hero.text, marginTop: 0 }]}>{t(lang, 'downloading', { v: version.abbrev })}</Text>}
             </View>
           )}
           {votdState === 'failed' && (
@@ -267,7 +269,14 @@ export function Home() {
                   <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{bookName(r.book, lang)} {r.chapter}:{r.verse}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{m.note ? '✎' : m.bookmark ? '★' : '●'} {t(lang, kind)}</Text>
                 </View>
-                {!!texts[m.key] && <Text style={[{ color: colors.text, fontSize: 15, lineHeight: 22 }, scriptStyle(texts[m.key], 15)]} numberOfLines={2}>{texts[m.key]}</Text>}
+                {texts[m.key] ? (
+                  <Text style={[{ color: colors.text, fontSize: 15, lineHeight: 22 }, scriptStyle(texts[m.key], 15)]} numberOfLines={2}>{texts[m.key]}</Text>
+                ) : (
+                  <View style={{ gap: 8, paddingVertical: 4 }}>
+                    <Shimmer tint={colors.text} height={14} />
+                    <Shimmer tint={colors.text} height={14} width="65%" />
+                  </View>
+                )}
                 {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 2 }}>✎ {m.note}</Text>}
               </Pressable>
             );
@@ -305,7 +314,6 @@ function ToolRow({ colors, icon, title, desc, onPress }: { colors: Palette; icon
   );
 }
 const styles = StyleSheet.create({
-  heroStatus: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, marginBottom: 12 },
   contHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 8 },

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Children, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Children, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import { useSettings } from './settings';
 
 /** One spacing scale and one button system for the whole app, so every button lines up the same way. */
@@ -83,3 +84,42 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: SPACE.md },
   cell: { flex: 1 },
 });
+
+/**
+ * Loading placeholder: a soft shimmer in the shape of what is coming, so nothing moves when it arrives.
+ * Same look as the website's (a light band sweeping across a faint block); still when the phone asks for reduced motion.
+ */
+export function Shimmer({ width = '100%', height = 14, radius = 6, tint, style }: { width?: DimensionValue; height?: number; radius?: number; tint: string; style?: StyleProp<ViewStyle> }) {
+  const [x] = useState(() => new Animated.Value(0));
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (!live || reduce) return;
+        loop = Animated.loop(Animated.timing(x, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }));
+        loop.start();
+      });
+    return () => {
+      live = false;
+      loop?.stop();
+    };
+  }, [x]);
+  const band = Math.max(80, w * 0.6);
+  return (
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={[{ width, height, borderRadius: radius, overflow: 'hidden', backgroundColor: `${tint}12` }, style]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {w > 0 && (
+        <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, width: band, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-band, w] }) }] }}>
+          <LinearGradient colors={[`${tint}00`, `${tint}1F`, `${tint}00`]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
+        </Animated.View>
+      )}
+    </View>
+  );
+}
