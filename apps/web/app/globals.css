@@ -513,7 +513,6 @@ a.brand-link:hover .brand-word { color: var(--accent); }
 .legal-links a[aria-current='page'] { color: var(--text); font-weight: 700; }
 .home-foot .legal-links { margin-top: 12px; border-top: 0; padding-top: 0; }
 .prose-page .updated { color: var(--muted); font-size: 15px; margin-top: 0; }
-.prose-page .summary-ta { background: var(--chip); border-radius: 14px; padding: 4px 18px 8px; margin-top: 32px; }
 .prose-page dl.credits { margin: 0; }
 .prose-page dl.credits dt { font-weight: 700; margin-top: 18px; }
 .prose-page dl.credits dd { margin: 4px 0 0; color: var(--text); }

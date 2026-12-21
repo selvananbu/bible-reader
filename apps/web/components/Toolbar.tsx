@@ -93,12 +93,14 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     });
     const hash = (open && anchor.current) || topVerse();
     anchor.current = '';
-    if (location.pathname === `${BASE}/` || location.pathname === BASE || location.pathname === '/') writePrefs({ currentVersion: id }); // home: stay here
-    else if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
+    const rel = location.pathname.slice(BASE.length).replace(/\/$/, '');
+    const onBookList = versions.some((v) => rel === `/${v.id}`);
+    if (book && chapter) router.push(`/${id}/${slug(book)}/${chapter}/${hash ? `#${hash}` : ''}`);
     else if (location.pathname.includes('/search')) {
       const q = new URLSearchParams(location.search).get('q') ?? '';
       router.replace(`/search/?v=${id}&q=${encodeURIComponent(q)}`);
-    } else router.push(`/${id}/`);
+    } else if (onBookList) router.push(`/${id}/`);
+    else writePrefs({ currentVersion: id }); // home, my marks, meditation, about and legal pages: stay on the page
     setOpen(null);
   };
   // The language button also switches the Bible to that language (to the one last read in it), when there is one.
