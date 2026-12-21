@@ -65,6 +65,14 @@ jobs:
         run: |
           sudo apt-get install -y expect >/dev/null
           expect "$GITHUB_WORKSPACE/tools/release/first-build.exp"
+      - name: Show Expo's log when the build failed
+        if: ${{ failure() }}
+        working-directory: apps/mobile
+        run: |
+          id=$(eas build:list --platform android --build-profile "${EXPO_PUBLIC_APP_VARIANT}-production" --limit 1 --json --non-interactive | jq -r '.[0].id')
+          eas build:view "$id" --json > failed.json || true
+          for u in $(jq -r '.logFiles[]?' failed.json); do curl -sSL "$u"; echo; done \
+            | jq -r 'select(.msg != null) | "[\(.phase // "")] \(.msg)"' 2>/dev/null | tail -150 || true
       - name: Download the App Bundle
         working-directory: apps/mobile
         run: |
