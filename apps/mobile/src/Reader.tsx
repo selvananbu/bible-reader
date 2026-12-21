@@ -12,6 +12,7 @@ import { highlightBg, useMarks } from './marks';
 import { scriptStyle, type Palette } from './theme';
 import { VerseActions } from './VerseActions';
 import { useNav } from './nav';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Reader() {
   const { s, set, switchVersion, colors, scheme } = useSettings();
@@ -279,6 +280,7 @@ export function Reader() {
           a11y={t(s.uiLang, 'versions')}
         />
         <View style={{ flex: 1 }} />
+        <ThemeToggle style={styles.icon} />
         <Pressable onPress={guard(() => openPanel('settings'))} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
           <Text style={{ fontSize: 22, color: colors.text }}>Aa</Text>
         </Pressable>

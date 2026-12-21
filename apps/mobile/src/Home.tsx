@@ -5,7 +5,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
@@ -18,6 +18,7 @@ import { useSettings } from './settings';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { scriptStyle, type Palette } from './theme';
 import { SINGLE_LANGUAGE } from './variant';
+import { ThemeToggle } from './ThemeToggle';
 
 // Verse of the day card: soft tones that follow the time of day (warm morning, clear afternoon, calm evening).
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -44,6 +45,7 @@ const SECTION_COLOR: Record<SectionKey, string> = {
 /** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
   const { s, set, colors, scheme, switchLanguage } = useSettings();
+  const narrow = useWindowDimensions().width < 360;
   const chrome = useChrome();
   const insets = useSafeAreaInsets();
   const nav = useNav();
@@ -137,13 +139,14 @@ export function Home() {
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
         {/* Top bar: language in its own script, and text size */}
         <View style={styles.topbar}>
-          <Text style={[styles.brand, { color: colors.text }]}>{t(lang, 'appName')}</Text>
+          <Text style={[styles.brand, { color: colors.text }, narrow && { fontSize: 20 }]} numberOfLines={1}>{t(lang, 'appName')}</Text>
           <View style={{ flex: 1 }} />
           {!SINGLE_LANGUAGE && (
           <Pressable onPress={guard(() => switchLanguage(lang === 'en' ? 'ta' : 'en'))} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>🌐 {lang === 'en' ? 'தமிழ்' : 'English'}</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{narrow ? '' : '🌐 '}{lang === 'en' ? 'தமிழ்' : 'English'}</Text>
           </Pressable>
           )}
+          <ThemeToggle style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} />
           <Pressable onPress={guard(() => nav.openPanel('settings'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>Aa</Text>
           </Pressable>
@@ -319,10 +322,10 @@ const styles = StyleSheet.create({
   heroStatus: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, marginBottom: 12 },
   contHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   page: { paddingHorizontal: 20, paddingBottom: 32, gap: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
-  brand: { fontSize: 24, fontWeight: '800', letterSpacing: -0.4, fontFamily: SERIF },
+  topbar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 8 },
+  brand: { flexShrink: 1, fontSize: 24, fontWeight: '800', letterSpacing: -0.4, fontFamily: SERIF },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  square: { width: 48, paddingHorizontal: 0 },
+  square: { width: 44, paddingHorizontal: 0 },
   date: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },
   greet: { fontSize: 30, fontWeight: '800', lineHeight: 38, letterSpacing: -0.5, marginTop: 2 },
   hero: { borderRadius: 24, padding: 22, overflow: 'hidden', gap: 10 },

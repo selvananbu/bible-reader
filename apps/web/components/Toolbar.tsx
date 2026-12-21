@@ -3,7 +3,10 @@ import { BOOKS, bookName, parseReference, t, versionForLanguage, type Lang, type
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { overlayClosed, overlayOpened } from '@/lib/overlay';
 import { BASE, usePrefs, writePrefs, type Theme } from '@/lib/prefs';
+import { SideMenu, type SideMenuHandle } from './SideMenu';
+import { ThemeToggle } from './ThemeToggle';
 
 type Upcoming = Pick<VersionInfo, 'id' | 'abbrev' | 'name' | 'lang'>;
 const slug = (book: number) => BOOKS[book - 1]!.osis.toLowerCase();
@@ -21,6 +24,27 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const header = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const anchor = useRef(''); // verse at the top when the version panel opened
+  const menu = useRef<SideMenuHandle>(null);
+
+  // An open panel is an overlay: the tap or click outside it only closes it (guidelines rule 1), Escape too.
+  useEffect(() => {
+    if (!open) return;
+    overlayOpened();
+    const onClick = (e: MouseEvent) => {
+      if (header.current?.contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('keydown', onKey);
+      overlayClosed();
+    };
+  }, [open]);
 
   // Publish the header's real height so #v links land below it (it wraps on phones).
   useEffect(() => {
@@ -101,6 +125,9 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   return (
     <div className="head" ref={header}>
       <nav className="bar" ref={bar} aria-label={t(lang, 'appName')}>
+        <button className="chip icon desktop-only" aria-label={t(lang, 'menu')} aria-haspopup="dialog" onClick={() => menu.current?.open()}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
         {hideGoto && <span className="brand-title">{t(lang, 'appName')}</span>}
         <Link className="chip icon brand desktop-only" href="/" aria-label={t(lang, 'home')}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5z" /><path d="M20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
@@ -136,6 +163,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
         </Link>
         <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
+        <span className="desktop-only"><ThemeToggle /></span>
         <button className="chip icon" aria-expanded={open === 'settings'} aria-label={t(lang, 'settings')} onClick={() => toggle('settings')}>
           Aa
         </button>
@@ -143,7 +171,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
       {bad && <div className="panel" role="alert">{t(lang, 'notFound')}</div>}
 
       {open === 'versions' && (
-        <div className="panel versions-panel">
+        <div className="panel pop pop-left versions-panel">
           <h2>{t(lang, 'versions')}</h2>
           {(['en', 'ta'] as Lang[]).map((g) => {
             const list = versions.filter((v) => v.lang === g);
@@ -193,7 +221,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
       )}
 
       {open === 'settings' && (
-        <div className="panel">
+        <div className="panel pop pop-right">
           <h2>{t(lang, 'theme')}</h2>
           <div className="row">
             {themes.map(([k, label]) => (
@@ -215,6 +243,7 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           </div>
         </div>
       )}
+      <SideMenu ref={menu} lang={lang} versionId={versionId} book={book} chapter={chapter} />
     </div>
   );
 }
