@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { usePrefs } from '@/lib/prefs';
+import { openSearch } from '@/lib/search-open';
 
 function Item({ href, active, label, children }: { href: string; active: boolean; label: string; children: ReactNode }) {
   return (
@@ -30,9 +31,12 @@ export function BottomNav({ defaultVersion }: { defaultVersion: string }) {
       <Item href={p.lastRead ? `/${v}/${slugFor(p.lastRead.book)}/${p.lastRead.chapter}/#v${p.lastRead.verse}` : `/${v}/`} active={reading || (/^\/[a-z]+\/?$/.test(path) && !/^\/(search|marks|meditation|privacy|terms|credits|about|accessibility)\/?$/.test(path))} label={t(lang, 'books')}>
         <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><path className="fillable" d="M4 5.5C7 4 10 4.3 12 6v13c-2-1.7-5-2-8-.5zM20 5.5C17 4 14 4.3 12 6v13c2-1.7 5-2 8-.5z" /></svg>
       </Item>
-      <Item href={`/search/?v=${v}`} active={path.startsWith('/search')} label={t(lang, 'search')}>
-        <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
-      </Item>
+      <button type="button" className="bn-item" onClick={openSearch} aria-current={path.startsWith('/search') ? 'page' : undefined} aria-haspopup="dialog">
+        <span className="bn-ico" aria-hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+        </span>
+        <span className="bn-lbl">{t(lang, 'search')}</span>
+      </button>
       <Item href="/marks/" active={path.startsWith('/marks')} label={t(lang, 'myMarks')}>
         <svg width="24" height="24" viewBox="0 0 24 24" {...stroke}><path className="fillable" d="M6.5 4h11v16.5L12 16.8l-5.5 3.7z" /></svg>
       </Item>

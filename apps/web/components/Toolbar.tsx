@@ -1,9 +1,10 @@
 'use client';
-import { BOOKS, bookName, parseReference, t, versionForLanguage, type Lang, type VersionInfo } from '@bible/core';
+import { BOOKS, bookName, t, versionForLanguage, type Lang, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { overlayClosed, overlayOpened } from '@/lib/overlay';
+import { openSearch } from '@/lib/search-open';
 import { BASE, usePrefs, writePrefs, type Theme } from '@/lib/prefs';
 import { SideMenu, type SideMenuHandle } from './SideMenu';
 import { ThemeToggle } from './ThemeToggle';
@@ -19,8 +20,6 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
   const versionId = hideGoto && p.currentVersion && versions.some((v) => v.id === p.currentVersion) ? p.currentVersion : props.versionId;
   const router = useRouter();
   const [open, setOpen] = useState<'versions' | 'settings' | null>(null);
-  const [query, setQuery] = useState('');
-  const [bad, setBad] = useState(false);
   const header = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const anchor = useRef(''); // verse at the top when the version panel opened
@@ -108,18 +107,6 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
     if (target) switchTo(target, { uiLang: lang, langVersion: { ...p.langVersion, [current.lang]: versionId, [lang]: target } });
     else writePrefs({ uiLang: lang });
   };
-  const go = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
-    const r = parseReference(q);
-    setQuery('');
-    if (!r) {
-      router.push(`/search/?v=${versionId}&q=${encodeURIComponent(q)}`);
-      return;
-    }
-    router.push(`/${versionId}/${slug(r.book)}/${r.chapter}/#v${r.verse}`);
-  };
 
   const themes: [Theme, Parameters<typeof t>[1]][] = [['system', 'themeSystem'], ['light', 'themeLight'], ['dark', 'themeDark'], ['sepia', 'themeSepia']];
   return (
@@ -138,22 +125,10 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
         <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
           {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev} ▾
         </button>
-        {!hideGoto && (
-        <form onSubmit={go} className="goto-form" style={{ display: 'contents' }}>
-          <input
-            className="goto"
-            value={query}
-            onChange={(e) => (setQuery(e.target.value), setBad(false))}
-            placeholder={t(lang, 'goTo')}
-            aria-label={t(lang, 'goTo')}
-            aria-invalid={bad}
-          />
-        </form>
-        )}
         <span className="spacer" />
-        <Link className="chip icon desktop-only" href={`/search/?v=${versionId}`} aria-label={t(lang, 'search')}>
+        <button className="chip icon desktop-only" onClick={openSearch} aria-label={t(lang, 'openSearch')} aria-haspopup="dialog">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-        </Link>
+        </button>
         <Link className="chip icon desktop-only" href="/marks/" aria-label={t(lang, 'myMarks')}>★</Link>
         <span className="desktop-only"><ThemeToggle /></span>
         <button
@@ -168,7 +143,6 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           Aa
         </button>
       </nav>
-      {bad && <div className="panel" role="alert">{t(lang, 'notFound')}</div>}
 
       {open === 'versions' && (
         <div className="panel pop pop-left versions-panel">

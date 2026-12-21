@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 export type Screen = 'home' | 'read' | 'meditation';
-export type Panel = 'versions' | 'books' | 'settings' | 'marks' | 'search' | null;
+export type Panel = 'versions' | 'books' | 'settings' | 'marks' | 'search' | 'find' | null;
 /** A study tool to open on a verse once the reader shows it (from Home's study tools). */
 export type PendingTool = { tool: 'xrefs' | 'original'; verse: number } | null;
 

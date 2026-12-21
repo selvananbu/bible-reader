@@ -1,11 +1,10 @@
 'use client';
 import { shareGuarded } from '@/lib/overlay';
 import {
-  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, sectionBooks, chapterCount, t,
+  bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, SECTIONS, sectionBooks, chapterCount, t,
   type Lang, type VersionInfo,
 } from '@bible/core';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
@@ -29,7 +28,6 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
 
   return (
     <main className="home">
-      <GoTo versionId={version.id} lang={lang} />
       <header className="hello" aria-labelledby="greet">
         <p className="hello-date">{now ? formatToday(now, lang) : '\u00a0'}</p>
         <h1 id="greet">{now ? t(lang, greet) : '\u00a0'}</h1>
@@ -43,24 +41,6 @@ export function Home({ versions }: { versions: VersionInfo[] }) {
       <MarksPreview lang={lang} versionId={version.id} />
       <StudyTools lang={lang} last={p.lastRead ?? { v: version.id, book: 43, chapter: 3, verse: 16 }} />
     </main>
-  );
-}
-
-function GoTo({ versionId, lang }: { versionId: string; lang: Lang }) {
-  const router = useRouter();
-  const [q, setQ] = useState('');
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = q.trim();
-    if (!text) return;
-    const r = parseReference(text);
-    router.push(r ? `/${versionId}/${slugOf(r.book)}/${r.chapter}/#v${r.verse}` : `/search/?v=${versionId}&q=${encodeURIComponent(text)}`);
-  };
-  return (
-    <form className="goto-lg" role="search" onSubmit={submit}>
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(lang, 'goTo')} aria-label={t(lang, 'goTo')} enterKeyHint="go" />
-    </form>
   );
 }
 

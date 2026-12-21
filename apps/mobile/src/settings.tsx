@@ -21,6 +21,7 @@ export interface Settings {
   notifyHour: number; // 0..23
   started: boolean; // has opened the reader at least once
   onboarded: boolean; // has finished or skipped the first-run tour
+  recentSearches: string[]; // newest first, on this device only
 }
 
 const DEFAULTS: Settings = {
@@ -38,6 +39,7 @@ const DEFAULTS: Settings = {
   notifyHour: 7,
   started: false,
   onboarded: false,
+  recentSearches: [],
 };
 
 const KEY = 'bible.settings.v1';

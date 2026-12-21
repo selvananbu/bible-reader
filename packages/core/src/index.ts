@@ -13,3 +13,4 @@ export * from './meditation';
 export * from './insights';
 export * from './fuzzy';
 export * from './legal';
+export * from './suggest';

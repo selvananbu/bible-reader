@@ -1,11 +1,11 @@
 import {
-  BOOKS, bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, parseReference, SECTIONS, t,
+  BOOKS, bookName, dailyVerseKey, formatShare, formatToday, fromKey, greetingKey, listMarks, needsNotice, SECTIONS, t,
   type SectionKey,
 } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, Image } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, Image } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
@@ -47,7 +47,8 @@ const SECTION_COLOR: Record<SectionKey, string> = {
 /** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
   const { s, set, colors, scheme, switchLanguage } = useSettings();
-  const narrow = useWindowDimensions().width < 360;
+  const { width } = useWindowDimensions();
+  const narrow = width < 360;
   const chrome = useChrome();
   const insets = useSafeAreaInsets();
   const nav = useNav();
@@ -62,7 +63,6 @@ export function Home() {
   const [votdText, setVotdText] = useState('');
   const [contText, setContText] = useState('');
   const [texts, setTexts] = useState<Record<number, string>>({});
-  const [query, setQuery] = useState('');
   // The section stays set after closing so the sheet keeps its content while it slides away.
   const [sheet, setSheet] = useState<(typeof SECTIONS)[number] | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -114,14 +114,6 @@ export function Home() {
     set({ book, chapter, verse });
     nav.go('read');
   };
-  const submit = () => {
-    const q = query.trim();
-    if (!q) return;
-    const r = parseReference(q);
-    setQuery('');
-    if (r) read(r.book, r.chapter, r.verse);
-    else nav.search(q);
-  };
   const shareVotd = () =>
     shareGuarded({
       message: formatShare({
@@ -149,26 +141,17 @@ export function Home() {
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{narrow ? '' : '🌐 '}{lang === 'en' ? 'தமிழ்' : 'English'}</Text>
           </Pressable>
           )}
+          {(SINGLE_LANGUAGE || width >= 430) && (
+            <Pressable onPress={guard(() => nav.openPanel('find'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'openSearch')}>
+              <Ionicons name="search-outline" size={21} color={colors.text} />
+            </Pressable>
+          )}
           <ThemeToggle style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} />
           <Pressable onPress={guard(() => nav.openPanel('settings'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>Aa</Text>
           </Pressable>
         </View>
 
-        <View style={[styles.goto, { borderColor: colors.border, backgroundColor: colors.bg }]}>
-          <Ionicons name="search-outline" size={20} color={colors.muted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onSubmitEditing={submit}
-            placeholder={t(lang, 'goTo')}
-            placeholderTextColor={colors.muted}
-            returnKeyType="go"
-            autoCorrect={false}
-            style={[styles.gotoInput, { color: colors.text }]}
-            accessibilityLabel={t(lang, 'goTo')}
-          />
-        </View>
 
         <View>
           <Text style={[styles.date, { color: colors.muted }]}>{formatToday(now, lang).toUpperCase()}</Text>
@@ -339,8 +322,6 @@ const styles = StyleSheet.create({
   heroRef: { fontWeight: '700', fontSize: 16 },
   heroNote: { fontSize: 14, opacity: 0.8 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  goto: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderWidth: 1.5, borderRadius: 28, paddingHorizontal: 18 },
-  gotoInput: { flex: 1, fontSize: 17, minHeight: 52 },
   card: { borderRadius: 16, padding: 18 },
   cardTitle: { fontSize: 19, fontWeight: '800', marginBottom: 10 },
   eyebrow: { fontSize: 14, fontWeight: '700', marginBottom: 4 },

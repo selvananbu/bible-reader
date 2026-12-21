@@ -13,6 +13,7 @@ import { useNav } from './nav';
 import { onVerseTapped, scheduleDailyVerses } from './notifications';
 import { Reader } from './Reader';
 import { SearchSheet } from './SearchSheet';
+import { SearchOverlay } from './SearchOverlay';
 import { SettingsSheet } from './SettingsSheet';
 import { useSettings } from './settings';
 import { guard } from './overlay';
@@ -73,7 +74,7 @@ export function Shell() {
   const tabs: { key: string; label: string; icon: TabIcon; active: boolean; onPress: () => void }[] = [
     { key: 'home', label: t(lang, 'home'), icon: 'home', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
     { key: 'read', label: t(lang, 'books'), icon: 'book', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
-    { key: 'search', label: t(lang, 'search'), icon: 'search', active: nav.panel === 'search', onPress: () => nav.search('') },
+    { key: 'search', label: t(lang, 'search'), icon: 'search', active: nav.panel === 'search' || nav.panel === 'find', onPress: () => nav.openPanel('find') },
     { key: 'marks', label: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
   ];
 
@@ -136,6 +137,12 @@ export function Shell() {
         visible={nav.panel === 'books'}
         onClose={close}
         onPicked={() => nav.go('read')}
+        onSearch={(q) => nav.search(q)}
+      />
+      <SearchOverlay
+        visible={nav.panel === 'find'}
+        onClose={close}
+        onRead={(book, chapter, verse) => (set({ book, chapter, verse }), nav.go('read'))}
         onSearch={(q) => nav.search(q)}
       />
       <SearchSheet visible={nav.panel === 'search'} initialQuery={nav.searchQ} onClose={close} onOpenVerse={() => nav.go('read')} />

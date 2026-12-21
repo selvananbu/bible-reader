@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { NO_FLASH } from '@/lib/noflash';
 import { BottomNav } from '@/components/BottomNav';
+import { HeaderSearch } from '@/components/HeaderSearch';
 import { manifest } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <BottomNav defaultVersion={manifest.versions[0]!.id} />
+        <HeaderSearch defaultVersion={manifest.versions[0]!.id} />
       </body>
     </html>
   );
