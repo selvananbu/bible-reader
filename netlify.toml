@@ -1,0 +1,26 @@
+# Netlify: builds and serves the website (and the app's web preview at /app/) from the site root.
+# GitHub Pages (ci.yml) keeps serving /bible-reader/ until the store app points at this address.
+[build]
+  command = "npm run content && npm run build -w @bible/web && cd apps/mobile && npx expo export --platform web --output-dir ../web/out/app"
+  publish = "apps/web/out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PYTHON_VERSION = "3.12"
+  NEXT_PUBLIC_BASE_PATH = ""
+  NEXT_PUBLIC_SITE_URL = "https://dawnward-bible.netlify.app"
+  EXPO_BASE_URL = "/app"
+  EXPO_OFFLINE = "1"
+  # A plain static export: no Next.js server runtime needed.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# Bible text and study data change only when the content is rebuilt; let browsers keep them for a day.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
