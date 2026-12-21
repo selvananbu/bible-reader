@@ -1,0 +1,15 @@
+#!/usr/bin/expect -f
+# First store build of a language app: runs `eas build` interactively so Expo can create the Android
+# upload key, answering ONLY Expo's "Generate a new Android Keystore?" question with yes. Any other
+# question stops the run, so nothing else is ever agreed to on your behalf.
+# Usage: PROFILE=en-production expect tools/release/first-build.exp
+set timeout 5400
+log_user 1
+spawn eas build --platform android --profile $env(PROFILE) --wait
+expect {
+  -re {Generate a new Android Keystore} { send "y"; exp_continue }
+  -re {\? .*(\(Y/n\)|\(y/N\)|›)} { puts "\n\nExpo asked a question this script doesn't answer. Stopping."; exit 2 }
+  eof
+}
+catch wait result
+exit [lindex $result 3]

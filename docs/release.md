@@ -9,33 +9,27 @@ One codebase builds one store app per language. The English app comes first.
 
 Store text and graphics: `store/english/` (listing in `store/english/listing.md`).
 
-## 1. Create the signing key (once per app, on your Mac)
+## 1. First build: create the signing key (once per app, from your phone)
 
-Expo makes and keeps the Android upload key, but the very first time it must be confirmed by a person, so this
-step can't run in GitHub. About five minutes:
+Everything runs from the GitHub app or github.com on a phone; no computer needed.
 
-```sh
-git clone https://github.com/selvananbu/bible-reader.git && cd bible-reader
-npm ci
-cd apps/mobile
-npx eas-cli@latest login                       # the Expo account that owns the project
-export EXPO_PROJECT_ID=<the project ID>        # same value as the EXPO_PROJECT_ID variable in GitHub
-EXPO_PUBLIC_APP_VARIANT=en npx eas-cli@latest credentials --platform android
-```
+Actions → **Store build (Android App Bundle)** → Run workflow → variant `en` → tick **create_key** → Run.
 
-In the menu: pick the build profile **en-production** → **Keystore: Manage everything needed to build your
-project** → **Set up a new keystore** → let Expo generate it. Expo stores it; nothing is saved in the repo.
+Expo makes and keeps the Android upload key, but asks for confirmation the first time. With create_key ticked the
+workflow answers only that question ("Generate a new Android Keystore?") with yes, and stops if Expo asks anything
+else (`tools/release/first-build.exp`). The key stays on Expo; nothing is saved in the repo. Leave create_key
+unticked on every later run.
 
 Play App Signing (on by default for new apps) keeps the real app-signing key at Google. The Expo key is only the
 upload key, so if it is ever lost Google can reset it.
 
-## 2. Build the App Bundle (GitHub)
+## 2. Later builds
 
-Actions → **Store build (Android App Bundle)** → Run workflow → variant `en`. It runs the checks, builds on Expo
+Actions → **Store build (Android App Bundle)** → Run workflow → variant `en` (create_key unticked). It runs the checks, builds on Expo
 (15 to 30 minutes, including queue time on the free plan) and attaches `dawnward-en-<version>-<code>.aab` to the
 run. Each run raises the version code by one.
 
-## 3. First upload (Play Console)
+## 3. First upload (Play Console, works in the phone's browser)
 
 1. Create app → name "Dawnward – The English Bible", default language English (United States or India), App,
    Free.
