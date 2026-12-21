@@ -1,4 +1,5 @@
 # Netlify: builds and serves the website (and the app's web preview at /app/) from the site root.
+# Netlify builds the 'release' branch: to publish, move release to main (git push origin main:release).
 # GitHub Pages (ci.yml) keeps serving /bible-reader/ until the store app points at this address.
 [build]
   command = "npm run content && npm run build -w @bible/web && cd apps/mobile && npx expo export --platform web --output-dir ../web/out/app"
