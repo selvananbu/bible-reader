@@ -10,7 +10,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_APP_VARIANT": "all"
+        "EXPO_PUBLIC_APP_VARIANT": "all",
+        "EXPO_PROJECT_ID": "272fc1d0-f229-48c2-b442-e42929758ab7"
       }
     },
     "en-preview": {
@@ -19,7 +20,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_APP_VARIANT": "en"
+        "EXPO_PUBLIC_APP_VARIANT": "en",
+        "EXPO_PROJECT_ID": "272fc1d0-f229-48c2-b442-e42929758ab7"
       }
     },
     "en-production": {
@@ -28,8 +30,10 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_APP_VARIANT": "en"
-      }
+        "EXPO_PUBLIC_APP_VARIANT": "en",
+        "EXPO_PROJECT_ID": "272fc1d0-f229-48c2-b442-e42929758ab7"
+      },
+      "channel": "production"
     },
     "ta-production": {
       "autoIncrement": true,
@@ -37,8 +41,10 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_APP_VARIANT": "ta"
-      }
+        "EXPO_PUBLIC_APP_VARIANT": "ta",
+        "EXPO_PROJECT_ID": "272fc1d0-f229-48c2-b442-e42929758ab7"
+      },
+      "channel": "production"
     }
   }
 }
