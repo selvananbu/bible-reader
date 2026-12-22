@@ -5,6 +5,7 @@ import { Animated, BackHandler, Platform, useColorScheme, Pressable, StyleSheet,
 import { TAB_BAR_HEIGHT, useChrome } from './chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Home } from './Home';
 import { MarksSheet } from './MarksSheet';
 import { MeditationScreen } from './MeditationScreen';
@@ -53,6 +54,7 @@ export function Shell() {
   const { show } = chrome;
   useEffect(() => show(), [nav.screen, show]);
 
+  const [exitAsk, setExitAsk] = useState(false);
   // Android back button: close an open panel first, then return Home from any other screen; only exit from Home.
   const { screen, panel, openPanel } = nav;
   useEffect(() => {
@@ -66,7 +68,9 @@ export function Shell() {
         go('home');
         return true;
       }
-      return false;
+      // On Home, ask before leaving: an accidental back press shouldn't close the app (common for older readers).
+      setExitAsk(true);
+      return true;
     });
     return () => sub.remove();
   }, [screen, panel, openPanel, go]);
@@ -139,6 +143,17 @@ export function Shell() {
         onClose={close}
         onPicked={() => nav.go('read')}
         onSearch={(q) => nav.search(q)}
+      />
+      <ConfirmDialog
+        visible={exitAsk}
+        icon="exit-outline"
+        destructive={false}
+        title={t(lang, 'exitTitle')}
+        message={t(lang, 'exitBody')}
+        confirmLabel={t(lang, 'exitConfirm')}
+        cancelLabel={t(lang, 'keepReading')}
+        onCancel={() => setExitAsk(false)}
+        onConfirm={() => (setExitAsk(false), BackHandler.exitApp())}
       />
       <SearchOverlay
         visible={nav.panel === 'find'}
