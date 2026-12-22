@@ -58,7 +58,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
   const extra = ready && open !== null && !ready.items.some((x) => x.id === open) ? [{ id: open, e: ready.all[open]! }] : [];
 
   return (
-    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'insights')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'insights')} subtitle={verseKey ? formatRange(verseKey, null, lang) : undefined} onClose={onClose}>
       {!ready && !failed && <ActivityIndicator style={{ marginVertical: 16 }} color={colors.accent} />}
       {failed && (
         <View style={{ gap: 10, marginBottom: 12 }}>
@@ -177,5 +177,5 @@ const styles = StyleSheet.create({
   body: { padding: 14, gap: 10 },
   famRow: { flexDirection: 'row', gap: 8 },
   chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
 });

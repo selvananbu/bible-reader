@@ -62,7 +62,7 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   const w = picked !== null ? words[picked] : undefined;
 
   return (
-    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'original')} · ${formatRange(verseKey, null, lang)} · ${t(lang, language)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, lang)} · ${t(lang, language)}` : undefined} onClose={onClose}>
       {language === 'greek' && (
         <View style={styles.row}>
           {(['tr', 'critical'] as const).map((g) => (

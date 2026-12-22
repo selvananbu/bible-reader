@@ -4,16 +4,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
 import { overlayClosed, overlayOpened } from './overlay';
+import { scriptStyle } from './theme';
+import { pageMargin } from './ui';
 
 /**
  * Bottom sheet used for versions, book picker, search and settings. Large targets, no gesture needed to close.
  * The backdrop fades while only the sheet slides, and the sheet stays mounted until it has slid away, so
  * the screen behind doesn't jump and the sheet's content doesn't change while it closes.
  */
-export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ visible, title, subtitle, onClose, children }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode }) {
   const { colors, s } = useSettings();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const [progress] = useState(() => new Animated.Value(0));
   const [mounted, setMounted] = useState(visible);
   // While the sheet is up (and just after it closes), taps on the page behind are ignored: the tap that closes
@@ -60,19 +62,23 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
           accessibilityViewIsModal
           style={[
             styles.sheet,
+            { paddingHorizontal: pageMargin(width) },
             { backgroundColor: colors.bg, borderColor: colors.border, paddingBottom: insets.bottom + 16 },
             { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] },
           ]}
         >
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-              {title}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.title, { color: colors.text }, scriptStyle(title, 20, true, 1.35)]} accessibilityRole="header">
+                {title}
+              </Text>
+              {!!subtitle && <Text style={[styles.subtitle, { color: colors.muted }, scriptStyle(subtitle, 14, false, 1.5)]}>{subtitle}</Text>}
+            </View>
             <Pressable onPress={onClose} style={[styles.close, { backgroundColor: colors.surface }]} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'close')}>
               <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled" style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null}>{children}</ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
@@ -82,9 +88,10 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
 const styles = StyleSheet.create({
   backdrop: { backgroundColor: 'rgba(0,0,0,0.35)' },
   bottom: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { maxHeight: '85%', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  sheet: { maxHeight: '85%', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 },
   title: { fontSize: 20, fontWeight: '700' },
+  subtitle: { fontSize: 14, marginTop: 2 },
   close: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
 

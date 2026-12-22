@@ -38,7 +38,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
   };
 
   return (
-    <Sheet visible={openKey !== null} title={verseKey ? `${t(lang, 'crossRefs')} · ${formatRange(verseKey, null, lang)}` : ''} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'crossRefs')} subtitle={verseKey ? formatRange(verseKey, null, lang) : undefined} onClose={onClose}>
       {refs.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noCrossRefs')}</Text>}
       {(all ? refs : refs.slice(0, FIRST)).map((r) => (
         <Pressable

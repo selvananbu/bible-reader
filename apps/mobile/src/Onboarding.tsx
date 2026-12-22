@@ -8,7 +8,7 @@ import { askNotificationPermission } from './notifications';
 import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
-import { Button } from './ui';
+import { Button, SPACE } from './ui';
 import { LANGS, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -120,7 +120,7 @@ export function Onboarding() {
               <View style={[styles.featureIcon, { backgroundColor: colors.chipBg }]}>
                 <Ionicons name={icon} size={22} color={colors.accent} />
               </View>
-              <Text style={[{ color: colors.text, fontSize: 17, flex: 1 }, scriptStyle(t(lang, key), 17)]}>{t(lang, key)}</Text>
+              <Text style={[{ color: colors.text, fontSize: 17, flex: 1 }, scriptStyle(t(lang, key), 17, false, 1.6)]}>{t(lang, key)}</Text>
             </View>
           ))}
         </Page>
@@ -171,27 +171,29 @@ function Page({ width, children }: { width: number; children: ReactNode }) {
   );
 }
 function Hero({ icon, colors }: { icon: IconName; colors: { chipBg: string; accent: string } }) {
+  // Smaller on short phones, so each page's controls (language, reminder time) show without scrolling.
+  const short = useWindowDimensions().height < 760;
   return (
-    <View style={[styles.hero, { backgroundColor: colors.chipBg }]}>
-      <Ionicons name={icon} size={44} color={colors.accent} />
+    <View style={[styles.hero, short && styles.heroShort, { backgroundColor: colors.chipBg }]}>
+      <Ionicons name={icon} size={short ? 34 : 44} color={colors.accent} />
     </View>
   );
 }
 function Title({ text, color }: { text: string; color: string }) {
   return (
-    <Text style={[styles.title, { color }, scriptStyle(text, 28, true)]} accessibilityRole="header">
+    <Text style={[styles.title, { color }, scriptStyle(text, 28, true, 1.35)]} accessibilityRole="header">
       {text}
     </Text>
   );
 }
 function Body({ text, color }: { text: string; color: string }) {
-  return <Text style={[styles.body, { color }, scriptStyle(text, 17)]}>{text}</Text>;
+  return <Text style={[styles.body, { color }, scriptStyle(text, 17, false, 1.6)]}>{text}</Text>;
 }
 function Note({ icon, text, color }: { icon: IconName; text: string; color: string }) {
   return (
     <View style={styles.note} accessibilityLiveRegion="polite">
       <Ionicons name={icon} size={22} color={color} />
-      <Text style={[{ color, fontSize: 16, flex: 1 }, scriptStyle(text, 16)]}>{text}</Text>
+      <Text style={[{ color, fontSize: 16, flex: 1 }, scriptStyle(text, 16, false, 1.6)]}>{text}</Text>
     </View>
   );
 }
@@ -204,8 +206,8 @@ function Choice({ label, sub, active, onPress, colors }: { label: string; sub: s
       style={[styles.choice, { borderColor: active ? colors.accent : colors.border, backgroundColor: active ? colors.chipBg : colors.surface }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[{ color: colors.text, fontSize: 20, fontWeight: '700' }, scriptStyle(label, 20, true)]}>{label}</Text>
-        <Text style={[{ color: colors.muted, fontSize: 14 }, scriptStyle(sub, 14)]}>{sub}</Text>
+        <Text style={[{ color: colors.text, fontSize: 20, fontWeight: '700' }, scriptStyle(label, 20, true, 1.35)]}>{label}</Text>
+        <Text style={[{ color: colors.muted, fontSize: 14 }, scriptStyle(sub, 14, false, 1.6)]}>{sub}</Text>
       </View>
       <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={24} color={active ? colors.accent : colors.muted} />
     </Pressable>
@@ -214,22 +216,23 @@ function Choice({ label, sub, active, onPress, colors }: { label: string; sub: s
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, minHeight: 52 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACE.xl, minHeight: 52 },
   step: { fontSize: 14, fontWeight: '600' },
-  skip: { minHeight: 44, justifyContent: 'center' },
-  page: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  skip: { minHeight: 44, minWidth: 44, paddingHorizontal: SPACE.sm, alignItems: 'flex-end', justifyContent: 'center' },
+  page: { paddingHorizontal: SPACE.xl, paddingTop: 12, paddingBottom: 24, width: '100%', maxWidth: 560, alignSelf: 'center' },
   hero: { width: 88, height: 88, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  heroShort: { width: 64, height: 64, borderRadius: 20, marginBottom: 16 },
   title: { fontSize: 28, fontWeight: '800', lineHeight: 34 },
   body: { fontSize: 17, lineHeight: 26, marginTop: 10, marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '700', marginBottom: 10 },
   choice: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, padding: 16, borderRadius: 16, borderWidth: 1.5, marginBottom: 10 },
-  sample: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 18, marginBottom: 14 },
+  sample: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: SPACE.lg, marginBottom: 14 },
   row: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   seg: { flex: 1, minHeight: 52, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8 },
   feature: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 },
   featureIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-  bottom: { paddingHorizontal: 24, paddingBottom: 12, gap: 10 },
+  bottom: { paddingHorizontal: SPACE.xl, paddingBottom: 12, gap: 10 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 6 },
   dot: { height: 8, borderRadius: 4 },
 });

@@ -23,6 +23,8 @@ export function Reader() {
   }, [pending]);
   const [initialTool, setInitialTool] = useState<'xrefs' | 'original' | null>(null);
   const { width } = useWindowDimensions();
+  // Narrow phones (under 360): a little less side padding and a slimmer verse-number column, so long Tamil words fit.
+  const slim = width < 360;
   const insets = useSafeAreaInsets();
   const chrome = useChrome();
   const [barH, setBarH] = useState(60);
@@ -236,7 +238,7 @@ export function Reader() {
             isSel && { backgroundColor: mark?.highlight ? highlightBg(mark.highlight, scheme) : colors.chipBg, borderBottomColor: colors.accent, borderBottomWidth: 2 },
           ]}
         >
-          <Text style={[styles.no, { color: colors.verseNo, fontSize: s.textSize * 0.7 }]}>
+          <Text style={[styles.no, slim && styles.noSlim, { color: colors.verseNo, fontSize: s.textSize * 0.7 }]}>
             {n}
             {mark?.bookmark ? <Text style={{ color: '#C98A00' }}> ★</Text> : null}
           </Text>
@@ -255,7 +257,7 @@ export function Reader() {
         </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash, chrome],
+    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash, chrome, slim],
   );
 
 
@@ -315,7 +317,7 @@ export function Reader() {
         ListHeaderComponent={
           sideBySide && other ? (
             <View style={[styles.verse, styles.verseRow, { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8 }]}>
-              <View style={styles.no} />
+              <View style={[styles.no, slim && styles.noSlim]} />
               <Text style={[styles.colLabel, { color: colors.muted }]}>{current.name}</Text>
               <Text style={[styles.colLabel, { color: colors.muted }]}>{other.name}</Text>
             </View>
@@ -328,12 +330,12 @@ export function Reader() {
           chrome.onScroll(e, !settled.current);
         }}
         scrollEventThrottle={16}
-        contentContainerStyle={[styles.content, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: (selected.length ? 220 : TAB_BAR_SPACE) + insets.bottom + barH }]}
+        contentContainerStyle={[styles.content, slim && { paddingHorizontal: 16 }, { maxWidth: sideBySide ? 1200 : 760, paddingBottom: (selected.length ? 220 : TAB_BAR_SPACE) + insets.bottom + barH }]}
         ListFooterComponent={
           <ButtonRow style={styles.nav}>
             {/* No "Previous" on Genesis 1 or "Next" on Revelation 22: there is nowhere to go. */}
-            {s.book === 1 && s.chapter === 1 ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'previous')} icon="chevron-back" onPress={guard(() => step(-1))} />}
-            {s.book === 66 && s.chapter === chapterCount(66) ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={guard(() => step(1))} />}
+            {s.book === 1 && s.chapter === 1 ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'prevShort')} accessibilityLabel={t(s.uiLang, 'previous')} icon="chevron-back" onPress={guard(() => step(-1))} />}
+            {s.book === 66 && s.chapter === chapterCount(66) ? <View style={{ flex: 1 }} /> : <Button label={t(s.uiLang, 'nextShort')} accessibilityLabel={t(s.uiLang, 'next')} iconRight="chevron-forward" onPress={guard(() => step(1))} />}
           </ButtonRow>
         }
       />
@@ -406,6 +408,7 @@ const styles = StyleSheet.create({
   verse: { flexDirection: 'row', marginBottom: 6, paddingVertical: 4, paddingHorizontal: 6, marginHorizontal: -6, borderRadius: 8 },
   verseRow: { gap: 24 },
   no: { width: 32, fontWeight: '700', paddingTop: 4 },
+  noSlim: { width: 28 },
   altSide: { flex: 1 },
   altStack: { marginTop: 6, paddingLeft: 10, borderLeftWidth: 3 },
   altLabel: { fontSize: 12, fontWeight: '700' },

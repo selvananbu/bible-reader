@@ -1,5 +1,5 @@
 import { LEGAL_PAGES, t, type Lang } from '@bible/core';
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SITE } from './remote';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
@@ -10,6 +10,8 @@ import { SINGLE_LANGUAGE } from './variant';
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
   const { s, set, colors, switchLanguage } = useSettings();
   const lang = s.uiLang;
+  // Under 400 wide the four theme choices sit in a 2×2 grid, so a long Tamil name never wraps onto a row alone.
+  const grid = useWindowDimensions().width < 400;
   const themes: [ThemeMode, Parameters<typeof t>[1]][] = [
     ['system', 'themeSystem'],
     ['light', 'themeLight'],
@@ -26,7 +28,7 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'theme')}</Text>
       <View style={styles.row}>
         {themes.map(([mode, key]) => (
-          <Option colors={colors} key={mode} active={s.theme === mode} label={t(lang, key)} onPress={() => set({ theme: mode })} />
+          <Option colors={colors} key={mode} active={s.theme === mode} label={t(lang, key)} onPress={() => set({ theme: mode })} style={grid ? styles.half : null} />
         ))}
       </View>
 
@@ -96,14 +98,14 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
   );
 }
 
-function Option({ active, label, a11y, onPress, colors }: { active: boolean; label: string; a11y?: string; onPress: () => void; colors: Palette }) {
+function Option({ active, label, a11y, onPress, colors, style }: { active: boolean; label: string; a11y?: string; onPress: () => void; colors: Palette; style?: StyleProp<ViewStyle> }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={a11y ?? label}
-      style={[styles.option, { backgroundColor: active ? colors.chipBg : colors.surface, borderColor: active ? colors.accent : colors.border }]}
+      style={[styles.option, style, { backgroundColor: active ? colors.chipBg : colors.surface, borderColor: active ? colors.accent : colors.border }]}
     >
       <Text style={{ color: colors.text, fontSize: 16, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
@@ -113,6 +115,7 @@ function Option({ active, label, a11y, onPress, colors }: { active: boolean; lab
 const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  half: { flexBasis: '47%', flexGrow: 1 },
   option: { minHeight: 44, minWidth: 64, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   linkRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   footer: { marginTop: 24, fontSize: 14, textAlign: 'center' },

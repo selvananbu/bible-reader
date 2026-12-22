@@ -23,7 +23,7 @@ const Ctx = createContext<Chrome | null>(null);
 
 /** Height of the floating tab bar; screens leave this much room (plus the safe area) below their content. */
 export const TAB_BAR_HEIGHT = 64;
-export const TAB_BAR_SPACE = TAB_BAR_HEIGHT + 24;
+export const TAB_BAR_SPACE = TAB_BAR_HEIGHT + 34;
 
 // Small scrolls (a finger resting, momentum ending) shouldn't flicker the bars.
 const HIDE_AFTER = 28; // px scrolled down in one direction

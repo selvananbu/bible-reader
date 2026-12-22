@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { bookName, fromKey, meditationFor, setNote, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -46,7 +47,7 @@ export function MeditationScreen() {
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
         <View style={styles.top}>
           <Pressable onPress={() => nav.go('home')} style={[styles.back, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'home')}>
-            <Text style={{ color: colors.text, fontSize: 18 }}>←</Text>
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </Pressable>
           <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 15, flex: 1 }}>
             {t(lang, 'meditation')} · {t(lang, 'about5min')}
@@ -137,8 +138,8 @@ const styles = StyleSheet.create({
   page: { padding: 20, gap: 16, width: '100%', maxWidth: 640, alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  verse: { borderRadius: 16, padding: 18 },
-  card: { borderRadius: 16, padding: 18, gap: 10 },
+  verse: { borderRadius: 16, padding: 16 },
+  card: { borderRadius: 16, padding: 16, gap: 10 },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { flex: 1, height: 6, borderRadius: 3 },
   title: { fontSize: 26, fontWeight: '800', marginTop: 4 },

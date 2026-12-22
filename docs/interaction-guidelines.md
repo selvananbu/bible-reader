@@ -36,6 +36,13 @@ with a second button repeating its title. Long-press is only a shortcut to somet
 Touch targets at least 44×44; labels under icons; text that never splits a Tamil word mid-way (wrap between
 words, or shrink slightly); every label translated, including screen-reader labels.
 
+Labels never end in "…": they wrap to a second line between words, or use a shorter Tamil word on screen while
+the screen reader keeps the full words. Tamil line heights: titles 1.35, interface text 1.6, scripture 1.8,
+never below 1.35 (vowel signs get clipped). Outer margin 20 on screens, sheets and the tour (16 under 360 wide).
+
+Accepted exception: scripture text. A few Bible words are longer than a whole line on a 320-wide phone or at
+large text sizes; the verse wraps inside that word rather than shrinking the text word by word.
+
 ## How QA checks these
 
 QA scripts must act like people, not like timers: interact **immediately** after a transition (don't wait for

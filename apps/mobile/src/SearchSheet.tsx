@@ -2,7 +2,7 @@ import { bookName, fromKey, highlightParts, parseReference, searchPack, suggestQ
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { store } from './content';
-import { Button } from './ui';
+import { Button, KEEP_WORDS } from './ui';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { isTamil, scriptStyle, TAMIL_FONT_BOLD, type Palette } from './theme';
@@ -108,16 +108,16 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
               </Pressable>
             </View>
           )}
-          <View style={[styles.row, { flexWrap: 'wrap', marginVertical: 8 }]}>
+          <View style={[styles.row, { marginVertical: 8, alignItems: 'stretch' }]}>
             {scopes.map(([k, label]) => (
               <Pressable
                 key={k}
                 onPress={() => (setScope(k), setShown(PAGE))}
                 accessibilityRole="button"
                 accessibilityState={{ selected: scope === k }}
-                style={[styles.scope, { borderColor: scope === k ? colors.accent : colors.border, backgroundColor: scope === k ? colors.chipBg : colors.surface }]}
+                style={[styles.scope, styles.scopeCell, { borderColor: scope === k ? colors.accent : colors.border, backgroundColor: scope === k ? colors.chipBg : colors.surface }]}
               >
-                <Text style={{ color: colors.text, fontWeight: scope === k ? '700' : '500' }}>{t(lang, label)}</Text>
+                <Text style={[{ color: colors.text, fontSize: 14, textAlign: 'center', fontWeight: scope === k ? '700' : '500' }, KEEP_WORDS]} numberOfLines={2}>{t(lang, label)}</Text>
               </Pressable>
             ))}
           </View>
@@ -166,6 +166,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, minWidth: 0, minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 6 },
+  scopeCell: { flex: 1, minHeight: 52, paddingHorizontal: 8 },
   scope: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   hit: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
 });

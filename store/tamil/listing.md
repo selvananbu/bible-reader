@@ -1,0 +1,87 @@
+# Store listing: Dawnward – The Tamil Bible
+
+App ID (both stores, permanent): `app.dawnward.tamil`. Home-screen name: Dawnward.
+Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gmail.com
+Default store language: **Tamil (ta-IN)**, with an English (en-US) translation for readers whose phone is in English.
+
+Built into the app (offline from first launch): Tamil IRV and the King James Version. The Tamil Contemporary
+Version (TCV) and the Berean Standard Bible download once, the first time they're opened, and then stay on the phone.
+
+## Google Play: Tamil (ta-IN, default)
+
+| Field (limit) | Text |
+|---|---|
+| App name (30) | Dawnward – தமிழ் வேதாகமம் |
+| Short description (80) | தமிழ் வேதாகமம் (IRV, TCV), இன்றைய வசனம். இலவசம், விளம்பரம் இல்லை. |
+
+### Full description (4,000)
+
+ஒவ்வொரு நாளும் பரிசுத்த வேதாகமத்தை வாசியுங்கள். இலவசம், விளம்பரங்கள் இல்லை, கணக்கு தேவையில்லை.
+
+• இரண்டு தமிழ் வேதாகமங்கள்: இந்தியன் ரிவைஸ்டு வேர்ஷன் (IRV) மற்றும் தமிழ் சமகால பதிப்பு (TCV). IRV செயலியிலேயே உள்ளது, இணையம் இல்லாமலும் முதல் முறையிலிருந்தே வாசிக்கலாம்.
+• தமிழையும் ஆங்கிலத்தையும் ஒப்பிட்டு வாசிக்க: King James Version (KJV) மற்றும் Berean Standard Bible (BSB), வசனத்துக்கு வசனம் அருகருகே.
+• இன்றைய வசனம், நீங்கள் தேர்ந்தெடுக்கும் நேரத்தில் காலை நினைவூட்டல் (விருப்பப்பட்டால் மட்டும்).
+• இன்றைய தியானம்: இன்றைய வசனத்தின் மேல் ஒரு சிறிய, அமைதியான வாசிப்பும் சிந்தனையும்.
+• எல்லா வயதினருக்கும் எளிது: பெரிதாக்கக்கூடிய எழுத்துகள், வெளிர், இருள் மற்றும் செபியா பக்கங்கள், பெயருடன் தெளிவான பொத்தான்கள்.
+• ஒரு வசனத்தைத் தொட்டு நான்கு நிறங்களில் குறியிடுங்கள், புத்தகக்குறி வையுங்கள், குறிப்பு எழுதுங்கள், அல்லது குடும்பத்தினருடன் பகிருங்கள்.
+• தேடல்: "யோவான் 3:16" போன்ற வசனக் குறிப்புகளும் சொற்களும்.
+• படிப்பு உதவிகள்: குறுக்குக் குறிப்புகள், மூல எபிரெய மற்றும் கிரேக்க சொற்கள், வசனத்திலுள்ள நபர்கள் மற்றும் இடங்கள் பற்றிய விளக்கங்கள்.
+• மெனுக்களை எப்போது வேண்டுமானாலும் ஆங்கிலத்துக்கு மாற்றலாம்.
+• உங்கள் குறிகளும் குறிப்புகளும் உங்கள் தொலைபேசியிலேயே இருக்கும். கணக்கு இல்லை, கண்காணிப்பு இல்லை.
+
+என்றும் இலவசம். விளம்பரங்கள் இல்லை. செயலிக்குள் வாங்குதல்கள் இல்லை.
+
+வேதாகம உரைகள்: Indian Revised Version (IRV) - Tamil © 2017, 2019 Bridge Connectivity Solutions Pvt. Ltd., CC BY-SA 4.0. Biblica® Open Indian Tamil Contemporary Version™ © 2005, 2020, 2022 Biblica, Inc., CC BY-SA 4.0. King James Version (பொது உரிமை). Berean Standard Bible (பொது உரிமை அர்ப்பணிப்பு). நபர்கள் மற்றும் இடங்கள் தரவு: STEPBible (Tyndale House, Cambridge), CC BY 4.0. உரைகள் மாற்றப்படவில்லை.
+
+## Google Play: English translation (en-US)
+
+| Field (limit) | Text |
+|---|---|
+| App name (30) | Dawnward – The Tamil Bible |
+| Short description (80) | Tamil Bible (IRV, TCV) with KJV to compare and a daily verse. Free, no ads. |
+
+### Full description (4,000)
+
+Read the Holy Bible in Tamil every day, free, with no ads and no sign-in.
+
+• Two Tamil Bibles: the Indian Revised Version (IRV) and the Tamil Contemporary Version (TCV). The IRV is built into the app, so it works without internet from the first launch.
+• Read Tamil and English side by side: the King James Version (KJV) and the Berean Standard Bible (BSB), verse by verse.
+• Verse of the day, and an optional gentle reminder each morning at the time you choose.
+• Today's meditation: a short, quiet reading and reflection on the verse of the day.
+• Easy to read at any age: large text you can make bigger, light, dark and sepia pages, clear buttons with labels.
+• Tap a verse to highlight it in four colours, bookmark it, write a note, or share it with family and friends.
+• Search by reference, like "யோவான் 3:16" or "John 3:16", or by words.
+• Study tools: cross-references, the original Hebrew and Greek words, and Insights on the people and places in a verse.
+• Menus in Tamil, or switch them to English at any time.
+• Your highlights, notes and bookmarks stay on your phone. No account, no tracking.
+
+Free forever. No ads. No in-app purchases.
+
+Bible texts: Indian Revised Version (IRV) - Tamil © 2017, 2019 Bridge Connectivity Solutions Pvt. Ltd., CC BY-SA 4.0. Biblica® Open Indian Tamil Contemporary Version™ © 2005, 2020, 2022 Biblica, Inc., CC BY-SA 4.0. King James Version (public domain). Berean Standard Bible (public domain dedication). People and places data: STEPBible (Tyndale House, Cambridge), CC BY 4.0. Texts unchanged.
+
+| Other Play fields | |
+|---|---|
+| Category | Books & Reference |
+| Tags | Bible, Religion, Books & Reference |
+| Contains ads | No |
+| In-app purchases | None |
+| Website | https://dawnwardbible.com/ |
+| Privacy policy | https://dawnwardbible.com/privacy/ |
+
+## App Store (after the Apple account is back)
+
+| Field (limit) | Tamil (primary) | English (U.K./U.S.) |
+|---|---|---|
+| Name (30) | Dawnward – தமிழ் வேதாகமம் | Dawnward – The Tamil Bible |
+| Subtitle (30) | இன்றைய வசனம், இலவசம் | Daily verse. Free, no ads |
+| Keywords (100) | வேதாகமம்,பைபிள்,தமிழ்,வசனம்,சங்கீதம்,irv,tcv,kjv | tamil bible,irv,tcv,kjv,verse of the day,offline,scripture |
+
+Category Reference (secondary Books), age 4+, App Privacy "Data Not Collected", review notes as in `../english/listing.md`.
+
+## Forms
+
+Same answers as the English app (no data collected, IARC Reference/Everyone, target audience 13+).
+
+## Graphics (in this folder)
+
+`play/play-icon-512.png`, `play/feature-graphic.png`, `play/phone-1.png` … , `play/foldable/`. Captured from the Tamil build.

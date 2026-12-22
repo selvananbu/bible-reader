@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text
 import { overlayClosed, overlayOpened } from './overlay';
 import { useSettings } from './settings';
 import { scriptStyle } from './theme';
-import { Button, ButtonRow } from './ui';
+import { Button, SPACE } from './ui';
 
 /**
  * The app's own confirmation dialog (used instead of the system alert, so it matches the app in both themes and
@@ -73,14 +73,15 @@ export function ConfirmDialog({
           <View style={[styles.icon, { backgroundColor: destructive ? `${danger}22` : colors.chipBg }]}>
             <Ionicons name={icon} size={24} color={destructive ? danger : colors.accent} />
           </View>
-          <Text style={[styles.title, { color: colors.text }, scriptStyle(title, 20, true)]} accessibilityRole="header">
+          <Text style={[styles.title, { color: colors.text }, scriptStyle(title, 20, true, 1.35)]} accessibilityRole="header">
             {title}
           </Text>
-          <Text style={[styles.message, { color: colors.muted }, scriptStyle(message, 16)]}>{message}</Text>
-          <ButtonRow style={{ marginTop: 20 }}>
-            <Button label={cancelLabel} onPress={onCancel} />
+          <Text style={[styles.message, { color: colors.muted }, scriptStyle(message, 16, false, 1.6)]}>{message}</Text>
+          {/* Stacked full width, so long Tamil labels show in full on any phone: the action first, then cancel. */}
+          <View style={styles.actions}>
             <Button label={confirmLabel} variant={destructive ? 'danger' : 'primary'} onPress={onConfirm} />
-          </ButtonRow>
+            <Button label={cancelLabel} onPress={onCancel} />
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -90,7 +91,8 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   backdrop: { backgroundColor: 'rgba(0,0,0,0.45)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 400, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 24, alignItems: 'center' },
+  card: { width: '100%', maxWidth: 400, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: SPACE.xl, alignItems: 'center' },
+  actions: { alignSelf: 'stretch', gap: SPACE.md, marginTop: SPACE.xl },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   title: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
   message: { fontSize: 16, lineHeight: 23, textAlign: 'center', marginTop: 8 },

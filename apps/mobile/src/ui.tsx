@@ -1,11 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Children, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
+import { Children, createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import { useSettings } from './settings';
 
 /** One spacing scale and one button system for the whole app, so every button lines up the same way. */
-export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 } as const;
+export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
+
+/** The outer margin of every screen, sheet and the tour: 20, or 16 on narrow phones (under 360 wide). */
+export const pageMargin = (width: number) => (width < 360 ? SPACE.lg : SPACE.xl);
+
+/** Web: wrap long labels only between words, never inside a Tamil word (same as the header chips). */
+export const KEEP_WORDS = (Platform.OS === 'web' ? { wordBreak: 'keep-all', overflowWrap: 'normal' } : {}) as object;
+
+// Buttons inside a ButtonRow share the width, so they use tighter side padding to leave room for Tamil labels.
+const Compact = createContext(false);
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'danger';
@@ -47,15 +56,17 @@ export function Button({
         ? { backgroundColor: `${accent}1F`, borderColor: 'transparent' }
         : { backgroundColor: 'transparent', borderColor: colors.border };
   const lg = size === 'lg';
+  const compact = useContext(Compact);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [styles.base, lg ? styles.lg : styles.md, box, pressed && { opacity: 0.75 }, style]}
+      style={({ pressed }) => [styles.base, lg ? styles.lg : styles.md, compact && styles.compact, box, pressed && { opacity: 0.75 }, style]}
     >
       {icon && <Ionicons name={icon} size={lg ? 20 : 18} color={fg} />}
-      <Text style={[styles.label, { color: fg, fontSize: lg ? 17 : 15 }]} numberOfLines={1}>
+      {/* Two lines at most, broken between words: a label that doesn't fit wraps instead of ending in "…". */}
+      <Text style={[styles.label, { color: fg, fontSize: lg ? 17 : 15 }, KEEP_WORDS]} numberOfLines={2}>
         {label}
       </Text>
       {iconRight && <Ionicons name={iconRight} size={lg ? 20 : 18} color={fg} />}
@@ -66,13 +77,15 @@ export function Button({
 /** Buttons side by side: equal widths, one gap. */
 export function ButtonRow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.row, style]}>
-      {Children.toArray(children).map((child, i) => (
-        <View key={i} style={styles.cell}>
-          {child}
-        </View>
-      ))}
-    </View>
+    <Compact.Provider value>
+      <View style={[styles.row, style]}>
+        {Children.toArray(children).map((child, i) => (
+          <View key={i} style={styles.cell}>
+            {child}
+          </View>
+        ))}
+      </View>
+    </Compact.Provider>
   );
 }
 
@@ -80,7 +93,8 @@ const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.sm, borderWidth: 1.5 },
   lg: { minHeight: 52, borderRadius: 14, paddingHorizontal: SPACE.xl },
   md: { minHeight: 44, borderRadius: 12, paddingHorizontal: SPACE.lg, alignSelf: 'flex-start' },
-  label: { fontWeight: '700' },
+  compact: { paddingHorizontal: SPACE.md, gap: 6 },
+  label: { fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   row: { flexDirection: 'row', gap: SPACE.md },
   cell: { flex: 1 },
 });

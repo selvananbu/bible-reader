@@ -224,8 +224,8 @@ interface ActionSpec {
 
 const MAX_W = 760;
 /** Label sizes: 12pt normally; 11pt (the tab bar's size) when that keeps six actions on one row. */
-const LABEL = 12;
-const LABEL_SMALL = 11;
+const LABEL = 13;
+const LABEL_SMALL = 12;
 /** Smallest space between two neighbouring labels, so words never run together. */
 const MIN_GAP = 16;
 
@@ -239,7 +239,7 @@ function Btn({ icon, label, onPress, active, colors, size }: ActionSpec & { colo
           <View style={[styles.pill, { backgroundColor: active || pressed ? colors.chipBg : 'transparent' }]}>
             <Ionicons name={icon} size={22} color={tint} />
           </View>
-          <Text style={[styles.label, { color: tint, fontSize: size, lineHeight: size + 4 }]} numberOfLines={1}>
+          <Text style={[styles.label, { color: tint, fontSize: size, lineHeight: Math.round(size * 1.4) }]} numberOfLines={1}>
             {label}
           </Text>
         </>
@@ -249,7 +249,7 @@ function Btn({ icon, label, onPress, active, colors, size }: ActionSpec & { colo
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 6 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 6 },
   row: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
   count: { flexShrink: 1, fontSize: 14, fontWeight: '600', marginRight: 4 },
   swatches: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   actions: { marginTop: 4 },
   btn: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 0 },
   pill: { width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: LABEL, lineHeight: LABEL + 4, fontWeight: '600', textAlign: 'center' },
+  label: { fontSize: LABEL, lineHeight: Math.round(LABEL * 1.4), fontWeight: '600', textAlign: 'center' },
   measure: { position: 'absolute', left: 0, top: 0, opacity: 0, alignItems: 'flex-start' },
   toast: { position: 'absolute', top: -44, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   input: { minHeight: 120, borderWidth: 1, borderRadius: 12, padding: 12, textAlignVertical: 'top' },

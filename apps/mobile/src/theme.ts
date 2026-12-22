@@ -29,6 +29,10 @@ export const TAMIL_FONT = 'NotoSansTamil_400Regular';
 export const TAMIL_FONT_BOLD = 'NotoSansTamil_600SemiBold';
 export const isTamil = (text: string | undefined | null) => !!text && TAMIL.test(text);
 /** Style for a piece of scripture or user text: Tamil gets its font and taller lines; anything else is unchanged. */
-export function scriptStyle(text: string | undefined | null, size: number, bold = false) {
-  return isTamil(text) ? { fontFamily: bold ? TAMIL_FONT_BOLD : TAMIL_FONT, fontWeight: 'normal' as const, lineHeight: Math.round(size * 1.8) } : null;
+/**
+ * Tamil font and line height for a piece of text (null for English). Line height by use: 1.8 for scripture
+ * (the default), 1.6 for interface text, 1.35 for titles. Never under 1.35, or vowel signs can be clipped.
+ */
+export function scriptStyle(text: string | undefined | null, size: number, bold = false, ratio = 1.8) {
+  return isTamil(text) ? { fontFamily: bold ? TAMIL_FONT_BOLD : TAMIL_FONT, fontWeight: 'normal' as const, lineHeight: Math.round(size * Math.max(1.35, ratio)) } : null;
 }

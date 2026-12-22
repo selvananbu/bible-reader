@@ -1,6 +1,8 @@
 import { BOOKS, bookName, chapterCount, parseReference, t, type SectionKey } from '@bible/core';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { scriptStyle } from './theme';
+import { KEEP_WORDS, pageMargin } from './ui';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -25,7 +27,16 @@ export function BookPicker({
   const [book, setBook] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState(false);
+  const [gridW, setGridW] = useState(0);
   const lang = s.uiLang;
+  // A Tamil book name with one very long word (நியாயாதிபதிகள்) can't wrap, so that name alone gets a slightly
+  // smaller size that fits its tile (two tiles a row, 12 px padding; Tamil is about 0.66 em a letter). Floor 13.
+  const { width } = useWindowDimensions();
+  // Under 360 wide the Tamil tiles use 15 px names and 8 px side padding.
+  const tight = lang === 'ta' && width < 360;
+  const tile = (Math.min(width, 720) - 2 * pageMargin(width) - 8) / 2 - (tight ? 20 : 28);
+  const nameSize = (name: string) =>
+    lang === 'ta' ? Math.max(13, Math.min(tight ? 15 : 16, Math.floor(tile / (0.66 * Math.max(...name.split(' ').map((w) => w.length)))))) : 16;
 
   // Start fresh each time it opens, not while it's closing (that made the sheet change as it slid away).
   const [wasVisible, setWasVisible] = useState(visible);
@@ -66,6 +77,7 @@ export function BookPicker({
               onPress={() => (n === 1 ? go(b.no, 1) : setBook(b.no))}
               style={({ pressed }) => [
                 styles.book,
+                tight && { paddingHorizontal: 8 },
                 {
                   width: lang === 'ta' ? '48.5%' : '31.5%',
                   backgroundColor: current ? colors.chipBg : colors.surface,
@@ -78,7 +90,7 @@ export function BookPicker({
               accessibilityState={{ selected: current }}
               accessibilityLabel={`${b.name[lang]}, ${n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}`}
             >
-              <Text style={[styles.bookText, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              <Text style={[styles.bookText, { color: colors.text, fontSize: nameSize(b.name[lang]) }, scriptStyle(b.name[lang], nameSize(b.name[lang]), false, 1.35), KEEP_WORDS]} numberOfLines={2}>
                 {b.name[lang]}
               </Text>
               <Text style={[styles.bookSub, { color: colors.muted }]} numberOfLines={1}>
@@ -90,6 +102,10 @@ export function BookPicker({
       </View>
     </>
   );
+
+  // Chapter tiles fill the row evenly: as many 56+ px tiles as fit, sized from the measured width.
+  const cols = gridW ? Math.max(4, Math.floor((gridW + 8) / 64)) : 0;
+  const cell = cols ? { width: Math.floor((gridW - 8 * (cols - 1)) / cols), height: Math.floor((gridW - 8 * (cols - 1)) / cols) } : null;
 
   return (
     <Sheet visible={visible} title={book ? bookName(book, lang) : section ? t(lang, section.key) : t(lang, 'chooseBook')} onClose={close}>
@@ -121,9 +137,9 @@ export function BookPicker({
             <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>‹ {section ? t(lang, section.key) : t(lang, 'chooseBook')}</Text>
           </Pressable>
           <Text style={[styles.section, { color: colors.muted }]}>{t(lang, 'chooseChapter')}</Text>
-          <View style={styles.grid}>
+          <View style={styles.grid} onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
             {Array.from({ length: chapterCount(book) }, (_, i) => i + 1).map((c) => (
-              <Pressable key={c} onPress={() => go(book, c)} style={[styles.chapter, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="button">
+              <Pressable key={c} onPress={() => go(book, c)} style={[styles.chapter, cell, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="button">
                 <Text style={[styles.chapterText, { color: colors.text }]}>{c}</Text>
               </Pressable>
             ))}
@@ -139,9 +155,9 @@ const styles = StyleSheet.create({
   error: { color: '#C62828', fontSize: 14, marginBottom: 6 },
   section: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 14, marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  book: { height: 64, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 2 },
+  book: { minHeight: 64, paddingVertical: 10, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 2 },
   bookText: { fontSize: 16, fontWeight: '600' },
-  bookSub: { fontSize: 12 },
+  bookSub: { fontSize: 13 },
   back: { minHeight: 48, justifyContent: 'center' },
   chapter: { width: 56, height: 56, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chapterText: { fontSize: 18, fontWeight: '600' },

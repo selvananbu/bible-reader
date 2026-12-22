@@ -43,7 +43,8 @@ export function AaButton({ onPress }: { onPress: () => void }) {
 export function BookChip({ book, chapter, width, onPress }: { book: number; chapter: number; width: number; onPress: () => void }) {
   const { s, colors } = useSettings();
   const lang = s.uiLang;
-  const label = `${bookLabel(book, lang)} ${chapter}`;
+  // No-break space: the chapter number never ends up alone on the second line.
+  const label = `${bookLabel(book, lang)}\u00A0${chapter}`;
   const tamil = isTamil(label);
   const base = sizeFor(width, tamil);
   const floor = tamil ? 13 : 14;

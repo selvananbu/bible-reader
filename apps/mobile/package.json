@@ -36,7 +36,7 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "eas-build-post-install": "test -f assets/content/manifest.json || (cd ../.. && npm run content)"
+    "eas-build-post-install": "test -f assets/content/bundled.json || (cd ../.. && npm run content)"
   },
   "private": true
 }

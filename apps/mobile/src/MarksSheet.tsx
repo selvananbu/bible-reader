@@ -47,6 +47,8 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
   const filters: [Filter, Parameters<typeof t>[1]][] = [['all', 'all'], ['bookmarks', 'bookmarks'], ['highlights', 'highlights'], ['notes', 'notes']];
   return (
     <Sheet visible={visible} title={t(lang, 'myMarks')} onClose={onClose}>
+      {/* No filters while there is nothing to filter. */}
+      {listMarks(marks).length > 0 && (
       <View style={styles.filters}>
         {filters.map(([f, k]) => (
           <Pressable
@@ -60,6 +62,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
           </Pressable>
         ))}
       </View>
+      )}
       {items.length === 0 && <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 24, marginVertical: 12 }}>{t(lang, 'noMarks')}</Text>}
       {items.map((m) => {
         const r = fromKey(m.key);

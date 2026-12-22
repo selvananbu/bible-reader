@@ -1,7 +1,7 @@
 import { bookName, dailyVerseKey, fromKey, type Lang } from '@bible/core';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { store } from './content';
+import { store, DEFAULT_VERSION } from './content';
 
 /**
  * Daily verse, scheduled on the device: no server and no push token.
@@ -38,8 +38,8 @@ export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' 
   if (!perm.granted) return 'denied';
 
   // Build every reminder first; only then replace the old ones, so a failed load never leaves none.
-  // If the reader's Bible can't be read right now (e.g. a Tamil download is missing), use the bundled KJV text.
-  const fallback = 'kjv';
+  // If the reader's Bible can't be read right now (e.g. a download is missing), use the app's built-in Bible.
+  const fallback = DEFAULT_VERSION;
   const now = new Date();
   const contents: { at: Date; content: Notifications.NotificationContentInput }[] = [];
   for (let i = 0; i < DAYS; i++) {

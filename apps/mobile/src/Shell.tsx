@@ -124,7 +124,7 @@ export function Shell() {
               <View collapsable={false} style={[styles.pill, { backgroundColor: tab.active ? colors.chipBg : 'transparent' }]}>
                 <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={22} color={tab.active ? colors.accent : colors.muted} />
               </View>
-              <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -187,5 +187,5 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   pill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  tabLabel: { fontSize: 11, fontWeight: '600', textAlign: 'center', letterSpacing: 0.1 },
+  tabLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center', letterSpacing: 0.1 },
 });

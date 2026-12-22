@@ -10,13 +10,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBundled, store } from './content';
 import { passageUrl } from './remote';
 import { guard, shareGuarded } from './overlay';
-import { Button, Shimmer } from './ui';
+import { Button, KEEP_WORDS, Shimmer } from './ui';
 import { SWATCH, useMarks } from './marks';
 import { useNav } from './nav';
 import { BookPicker } from './BookPicker';
 import { useSettings } from './settings';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
-import { scriptStyle, type Palette } from './theme';
+import { isTamil, scriptStyle, type Palette } from './theme';
 import { AaButton } from './HeaderChips';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -54,6 +54,8 @@ export function Home() {
   const nav = useNav();
   const { marks } = useMarks();
   const lang = s.uiLang;
+  // Tamil section names are long single words: under 400 wide the Jump to tiles become one full-width row each.
+  const tileRows = lang === 'ta' && width < 400;
   const version = store.versions().find((v) => v.id === s.version) ?? store.versions()[0]!;
   const [now] = useState(() => new Date());
   const greet = greetingKey(now);
@@ -61,6 +63,8 @@ export function Home() {
   const votdKey = dailyVerseKey(now);
   const votd = fromKey(votdKey);
   const [votdText, setVotdText] = useState('');
+  // Tamil verses run long: the verse of the day uses the reading size for Tamil, one step up for English.
+  const votdSize = isTamil(votdText) ? s.textSize : s.textSize + 2;
   const [contText, setContText] = useState('');
   const [texts, setTexts] = useState<Record<number, string>>({});
   // The section stays set after closing so the sheet keeps its content while it slides away.
@@ -145,7 +149,7 @@ export function Home() {
 
         <View>
           <Text style={[styles.date, { color: colors.muted }]}>{formatToday(now, lang).toUpperCase()}</Text>
-          <Text style={[styles.greet, { color: colors.text }]} accessibilityRole="header">{t(lang, greet)}</Text>
+          <Text style={[styles.greet, { color: colors.text }, scriptStyle(t(lang, greet), 30, true, 1.4)]} accessibilityRole="header">{t(lang, greet)}</Text>
         </View>
 
         {/* Verse of the day, with today's meditation */}
@@ -164,7 +168,7 @@ export function Home() {
           <View style={[styles.orb, { bottom: -80, left: -50, width: 200, height: 200, backgroundColor: `${hero.accent}0F` }]} />
           <Text style={[styles.heroEyebrow, { color: hero.accent }]}>{t(lang, 'dailyVerse').toUpperCase()}</Text>
           {votdState === 'ok' && (
-            <Text style={[styles.heroVerse, { color: hero.text, fontSize: s.textSize + 2, lineHeight: (s.textSize + 2) * 1.5 }, scriptStyle(votdText, s.textSize + 2)]}>{`“${votdText}”`}</Text>
+            <Text style={[styles.heroVerse, { color: hero.text, fontSize: votdSize, lineHeight: votdSize * 1.5 }, scriptStyle(votdText, votdSize)]}>{`“${votdText}”`}</Text>
           )}
           {votdState === 'loading' && (
             <View style={{ marginTop: 10, marginBottom: 14, gap: 12 }} accessible accessibilityLabel={t(lang, 'loading')}>
@@ -222,11 +226,11 @@ export function Home() {
               onPress={guard(() => (setSheet(sec), setSheetOpen(true)))}
               accessibilityRole="button"
               accessibilityHint={t(lang, 'chooseBook')}
-              style={({ pressed }) => [styles.jtab, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
+              style={({ pressed }) => [styles.jtab, tileRows && styles.jrow, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t(lang, sec.key)}</Text>
-                <Text style={{ color: colors.muted, fontSize: 13 }}>{t(lang, 'booksCount', { n: sec.last - sec.first + 1 })}</Text>
+                <Text style={[{ color: colors.text, fontWeight: '700', fontSize: 16 }, scriptStyle(t(lang, sec.key), 16, true, 1.35), KEEP_WORDS]} numberOfLines={2}>{t(lang, sec.key)}</Text>
+                <Text style={[{ color: colors.muted, fontSize: 13 }, scriptStyle(t(lang, 'booksCount', { n: 1 }), 13, false, 1.4)]}>{t(lang, 'booksCount', { n: sec.last - sec.first + 1 })}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Pressable>
@@ -312,15 +316,15 @@ const styles = StyleSheet.create({
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   square: { width: 44, paddingHorizontal: 0 },
   date: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2 },
-  greet: { fontSize: 30, fontWeight: '800', lineHeight: 38, letterSpacing: -0.5, marginTop: 2 },
-  hero: { borderRadius: 24, padding: 22, overflow: 'hidden', gap: 10 },
+  greet: { fontSize: 30, fontWeight: '800', lineHeight: 40, letterSpacing: -0.5, marginTop: 2 },
+  hero: { borderRadius: 24, padding: 20, overflow: 'hidden', gap: 10 },
   orb: { position: 'absolute', borderRadius: 999 },
   heroEyebrow: { fontSize: 13, fontWeight: '800', letterSpacing: 1.2 },
   heroVerse: { fontFamily: SERIF },
   heroRef: { fontWeight: '700', fontSize: 16 },
   heroNote: { fontSize: 14, opacity: 0.8 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  card: { borderRadius: 16, padding: 18 },
+  card: { borderRadius: 16, padding: 16 },
   cardTitle: { fontSize: 19, fontWeight: '800', marginBottom: 10 },
   eyebrow: { fontSize: 14, fontWeight: '700', marginBottom: 4 },
   contRef: { fontSize: 28, fontWeight: '800' },
@@ -329,14 +333,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sec: { fontSize: 19, fontWeight: '800', marginTop: 8 },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { width: '48%', flexGrow: 1, minHeight: 104, borderRadius: 16, padding: 14, gap: 4, justifyContent: 'flex-end' },
   tileIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 'auto' },
   jtab: { width: '48%', flexGrow: 1, height: 64, borderRadius: 14, borderWidth: 1.5, borderLeftWidth: 5, paddingLeft: 12, paddingRight: 8, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  jrow: { width: '100%', height: undefined, minHeight: 64, paddingLeft: 16, paddingRight: 12 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, padding: 18, textAlign: 'center', lineHeight: 23, fontSize: 16 },
   mark: { borderWidth: 1, borderLeftWidth: 5, borderRadius: 12, padding: 12, gap: 4 },
   tools: { borderRadius: 16, overflow: 'hidden', gap: StyleSheet.hairlineWidth },
-  medRow: { borderRadius: 16, overflow: 'hidden', marginTop: 12 },
+  medRow: { borderRadius: 16, overflow: 'hidden', marginTop: -4 },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingHorizontal: 16, paddingVertical: 10 },
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 20, alignItems: 'center', marginTop: 8 },
 });
