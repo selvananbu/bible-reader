@@ -11,7 +11,7 @@
   NODE_VERSION = "22"
   PYTHON_VERSION = "3.12"
   NEXT_PUBLIC_BASE_PATH = ""
-  NEXT_PUBLIC_SITE_URL = "https://dawnward-bible.netlify.app"
+  NEXT_PUBLIC_SITE_URL = "https://dawnwardbible.com"
   EXPO_BASE_URL = "/app"
   EXPO_OFFLINE = "1"
   # A plain static export: no Next.js server runtime needed.

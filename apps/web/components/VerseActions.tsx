@@ -1,4 +1,5 @@
 'use client';
+import { absolute } from '@/lib/site';
 import { shareGuarded } from '@/lib/overlay';
 import { formatShare, HIGHLIGHTS, needsNotice, setHighlight, setNote, t, toggleBookmark, toKey, type Highlight, type Lang, type Marks, type VersionInfo } from '@bible/core';
 import { useEffect, useState } from 'react';
@@ -6,7 +7,6 @@ import { readMarks, writeMarks } from '@/lib/marks';
 import { CrossRefs } from './CrossRefs';
 import { OriginalText } from './OriginalText';
 import { Insights } from './Insights';
-import { BASE } from '@/lib/prefs';
 
 interface Props {
   book: number;
@@ -55,7 +55,7 @@ export function VerseActions({ book, chapter, slug, selected, verses, version, m
       lang,
       versionAbbrev: version.abbrev,
       notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined,
-      url: `${location.origin}${BASE}/${version.id}/${slug}/${chapter}/#v${Math.min(...selected)}`,
+      url: absolute(`/${version.id}/${slug}/${chapter}/#v${Math.min(...selected)}`),
     });
 
   const copy = async () => {

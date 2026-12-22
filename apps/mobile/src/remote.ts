@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
  * website's static data the first time it's needed, then kept on the device so it works offline after that.
  */
 /** The public website; shared verses link to the passage there. */
-export const SITE = 'https://selvananbu.github.io/bible-reader';
+export const SITE = 'https://dawnwardbible.com';
 const SITE_DATA = `${SITE}/data`;
 /** On the web preview (served at <site>/app/), use the same site's data; native apps use the public site. */
 export const DATA_BASE =

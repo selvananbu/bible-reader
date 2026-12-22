@@ -8,9 +8,10 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMarks } from '@/lib/marks';
 import { loadPack } from '@/lib/packs';
-import { BASE, dataUrl, useHydrated, usePrefs } from '@/lib/prefs';
+import { dataUrl, useHydrated, usePrefs } from '@/lib/prefs';
 import { slugOf } from '@/lib/slug';
 import { openSearch } from '@/lib/search-open';
+import { absolute } from '@/lib/site';
 
 const openPanel = (which: 'versions' | 'settings') => window.dispatchEvent(new CustomEvent('bible:open', { detail: which }));
 const verseText = (v: string, book: number, chapter: number, verse: number) =>
@@ -121,7 +122,7 @@ function VerseOfDay({ version, lang, greet }: { version: VersionInfo; lang: Lang
   const share = async () => {
     const body = formatShare({
       book: r.book, chapter: r.chapter, verses: [{ n: r.verse, text: state.text }], lang, versionAbbrev: version.abbrev,
-      notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined, url: `${location.origin}${BASE}${href}`,
+      notice: needsNotice(version.licence) ? (version.shareCredit ?? version.attribution) : undefined, url: absolute(href),
     });
     if (await shareGuarded({ text: body })) return;
     await navigator.clipboard.writeText(body).catch(() => {});

@@ -37,7 +37,7 @@ npm run mobile         # Expo: press i (iOS) or a (Android)
 
 ### Try the mobile app on your phone
 
-**No install (any phone):** open **https://selvananbu.github.io/bible-reader/app/**. CI exports the React Native app with React Native Web, so it's the same code and screens as the native app. Native notifications are the only feature missing there.
+**No install (any phone):** open **https://dawnwardbible.com/app/**. CI exports the React Native app with React Native Web, so it's the same code and screens as the native app. Native notifications are the only feature missing there.
 
 **Expo Go (quickest, no build):** install Expo Go from the App Store or Play Store, then on your computer:
 

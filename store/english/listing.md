@@ -8,7 +8,7 @@ Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gm
 | Field (limit) | Text |
 |---|---|
 | App name (30) | Dawnward – The English Bible |
-| Short description (80) | King James and BSB Bibles with a verse every morning. Free, no ads, offline. |
+| Short description (80) | King James Bible (KJV) and BSB with a daily verse. Free, no ads, no sign-in. |
 | Category | Books & Reference |
 | Tags | Bible, Religion, Books & Reference |
 | Contains ads | No |
@@ -44,8 +44,8 @@ Bible texts: King James Version (public domain); Berean Standard Bible (public d
 | What's New | First release. |
 | Category | Reference (secondary: Books) |
 | Age rating | 4+ |
-| Support URL | (website)/ |
-| Privacy policy URL | (website)/privacy/ |
+| Support URL | https://dawnwardbible.com/ |
+| Privacy policy URL | https://dawnwardbible.com/privacy/ |
 | Copyright | 2026 Anbu Selvan John Bosco |
 | App Privacy | Data Not Collected |
 | Review notes | No account or sign-in is needed. Daily verse notifications are optional and asked for only when the reader turns them on. |
