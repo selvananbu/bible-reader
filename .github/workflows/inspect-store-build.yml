@@ -1,0 +1,44 @@
+name: Inspect a store build
+
+# Diagnostics only: checks what an uploaded App Bundle contains and whether any over-the-air update could
+# replace its code on the store channel. Changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag of the store build, e.g. store-en-1.0.0-8'
+        required: true
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: What the App Bundle contains
+        run: |
+          gh release download "${{ inputs.tag }}" --pattern '*.aab' --dir aab
+          cd aab && unzip -q *.aab -d x
+          ls -la x/base/assets | head
+          b=$(ls x/base/assets/index.android.bundle)
+          echo "bundle: $(stat -c %s "$b") bytes"
+          for s in settingsHintNoLang keepReading exitTitle dawnwardbible.com switchToDark "Close Dawnward"; do
+            printf '%-22s %s\n' "$s" "$(grep -a -c "$s" "$b")"
+          done
+          unzip -p x/base/manifest/AndroidManifest.xml >/dev/null 2>&1 || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Over-the-air updates that could replace it
+        working-directory: apps/mobile
+        run: |
+          npm ci --prefix ../.. >/dev/null 2>&1 || true
+          eas channel:list --non-interactive --json || true
+          for br in production main preview; do echo "== branch $br"; eas update:list --branch "$br" --limit 5 --non-interactive --json || true; done
