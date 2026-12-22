@@ -3,6 +3,7 @@
 App ID (both stores, permanent): `app.dawnward.tamil`. Home-screen name: Dawnward.
 Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gmail.com
 Default store language: **Tamil (ta-IN)**, with an English (en-US) translation for readers whose phone is in English.
+In the app (route A, decided 22 Dec): English menus by default, Tamil Bible text and Tamil book names; menus can be switched to Tamil, and that never changes the Bible.
 
 Built into the app (offline from first launch): Tamil IRV and the King James Version. The Tamil Contemporary
 Version (TCV) and the Berean Standard Bible download once, the first time they're opened, and then stay on the phone.
@@ -26,7 +27,7 @@ Version (TCV) and the Berean Standard Bible download once, the first time they'r
 • ஒரு வசனத்தைத் தொட்டு நான்கு நிறங்களில் குறியிடுங்கள், புத்தகக்குறி வையுங்கள், குறிப்பு எழுதுங்கள், அல்லது குடும்பத்தினருடன் பகிருங்கள்.
 • தேடல்: "யோவான் 3:16" போன்ற வசனக் குறிப்புகளும் சொற்களும்.
 • படிப்பு உதவிகள்: குறுக்குக் குறிப்புகள், மூல எபிரெய மற்றும் கிரேக்க சொற்கள், வசனத்திலுள்ள நபர்கள் மற்றும் இடங்கள் பற்றிய விளக்கங்கள்.
-• மெனுக்களை எப்போது வேண்டுமானாலும் ஆங்கிலத்துக்கு மாற்றலாம்.
+• மெனுக்கள் ஆங்கிலத்தில்; விரும்பினால் தமிழுக்கு மாற்றலாம். எப்படி மாற்றினாலும் வேதாகமம் தமிழிலேயே இருக்கும்.
 • உங்கள் குறிகளும் குறிப்புகளும் உங்கள் தொலைபேசியிலேயே இருக்கும். கணக்கு இல்லை, கண்காணிப்பு இல்லை.
 
 என்றும் இலவசம். விளம்பரங்கள் இல்லை. செயலிக்குள் வாங்குதல்கள் இல்லை.
@@ -52,7 +53,7 @@ Read the Holy Bible in Tamil every day, free, with no ads and no sign-in.
 • Tap a verse to highlight it in four colours, bookmark it, write a note, or share it with family and friends.
 • Search by reference, like "யோவான் 3:16" or "John 3:16", or by words.
 • Study tools: cross-references, the original Hebrew and Greek words, and Insights on the people and places in a verse.
-• Menus in Tamil, or switch them to English at any time.
+• English menus around the Tamil Bible, or switch the menus to Tamil. The Bible stays in Tamil either way.
 • Your highlights, notes and bookmarks stay on your phone. No account, no tracking.
 
 Free forever. No ads. No in-app purchases.
@@ -84,4 +85,4 @@ Same answers as the English app (no data collected, IARC Reference/Everyone, tar
 
 ## Graphics (in this folder)
 
-`play/play-icon-512.png`, `play/feature-graphic.png`, `play/phone-1.png` … , `play/foldable/`. Captured from the Tamil build.
+`play/play-icon-512.png`, `play/feature-graphic.png` (1024 × 500), `play/phone-1.png` … `phone-8.png` (1080 × 1920). Captured from the Tamil build (English menus, Tamil Bible). Regenerate with `../tools/raw_ta2.py` (serve the ta web export on port 8081), `../tools/compose_ta.py play-phone` and `../tools/feature_ta.py`.

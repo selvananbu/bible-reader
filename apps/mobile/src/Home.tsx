@@ -54,6 +54,7 @@ export function Home() {
   const nav = useNav();
   const { marks } = useMarks();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   // Tamil section names are long single words: under 400 wide the Jump to tiles become one full-width row each.
   const tileRows = lang === 'ta' && width < 400;
   const version = store.versions().find((v) => v.id === s.version) ?? store.versions()[0]!;
@@ -158,7 +159,7 @@ export function Home() {
           onLongPress={guard(shareVotd)}
           delayLongPress={450}
           accessibilityRole="button"
-          accessibilityLabel={`${t(lang, 'dailyVerse')}: ${bookName(votd.book, lang)} ${votd.chapter}:${votd.verse}`}
+          accessibilityLabel={`${t(lang, 'dailyVerse')}: ${bookName(votd.book, nl)} ${votd.chapter}:${votd.verse}`}
           accessibilityHint={t(lang, 'votdHint')}
           accessibilityActions={[{ name: 'activate' }, { name: 'longpress', label: t(lang, 'share') }]}
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'longpress' ? shareVotd() : read(votd.book, votd.chapter, votd.verse))}
@@ -186,7 +187,7 @@ export function Home() {
           )}
           <View style={styles.heroFoot}>
             <Text style={[styles.heroRef, { color: hero.accent }]}>
-              {bookName(votd.book, lang)} {votd.chapter}:{votd.verse} · {version.abbrev}
+              {bookName(votd.book, nl)} {votd.chapter}:{votd.verse} · {version.abbrev}
             </Text>
             <Ionicons name="arrow-forward" size={20} color={hero.accent} />
           </View>
@@ -203,7 +204,7 @@ export function Home() {
           <Pressable
             onPress={guard(() => nav.go('read'))}
             accessibilityRole="button"
-            accessibilityLabel={`${t(lang, 'continueReading')}: ${bookName(s.book, lang)} ${s.chapter}, ${t(lang, 'verseN', { n: s.verse })}`}
+            accessibilityLabel={`${t(lang, 'continueReading')}: ${bookName(s.book, nl)} ${s.chapter}, ${t(lang, 'verseN', { n: s.verse })}`}
             style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.accent, opacity: pressed ? 0.75 : 1 }]}
           >
             <View style={styles.contHead}>
@@ -211,7 +212,7 @@ export function Home() {
               <Ionicons name="chevron-forward" size={22} color={colors.accent} />
             </View>
             <Text style={[styles.contRef, { color: colors.text }]}>
-              {bookName(s.book, lang)} {s.chapter} <Text style={[styles.pill, { color: colors.muted }]}> {version.abbrev} </Text>
+              {bookName(s.book, nl)} {s.chapter} <Text style={[styles.pill, { color: colors.muted }]}> {version.abbrev} </Text>
             </Text>
             <Text style={{ color: colors.muted, marginBottom: contText ? 8 : 0 }}>{t(lang, 'verseN', { n: s.verse })}</Text>
             {!!contText && <Text style={[styles.excerpt, { color: colors.text, marginBottom: 0 }, scriptStyle(contText, 17)]} numberOfLines={3}>“{contText}”</Text>}
@@ -260,7 +261,7 @@ export function Home() {
                 style={[styles.mark, { borderColor: colors.border, borderLeftColor: m.highlight ? SWATCH[m.highlight] : colors.border }]}
               >
                 <View style={styles.row}>
-                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{bookName(r.book, lang)} {r.chapter}:{r.verse}</Text>
+                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{bookName(r.book, nl)} {r.chapter}:{r.verse}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{m.note ? '✎' : m.bookmark ? '★' : '●'} {t(lang, kind)}</Text>
                 </View>
                 {texts[m.key] ? (

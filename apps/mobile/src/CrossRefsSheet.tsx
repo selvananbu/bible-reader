@@ -15,6 +15,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
   const verseKey = useLastValue(openKey);
   const { s, set, colors } = useSettings();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const [pack, setPack] = useState<CompactPack | null>(null);
   const [all, setAll] = useState(false);
   const [forKey, setForKey] = useState(verseKey);
@@ -38,7 +39,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
   };
 
   return (
-    <Sheet visible={openKey !== null} title={t(lang, 'crossRefs')} subtitle={verseKey ? formatRange(verseKey, null, lang) : undefined} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'crossRefs')} subtitle={verseKey ? formatRange(verseKey, null, nl) : undefined} onClose={onClose}>
       {refs.length === 0 && <Text style={{ color: colors.muted, fontSize: 16 }}>{t(lang, 'noCrossRefs')}</Text>}
       {(all ? refs : refs.slice(0, FIRST)).map((r) => (
         <Pressable
@@ -51,7 +52,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
           accessibilityRole="button"
           style={[styles.item, { borderColor: colors.border }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{formatRange(r.start, r.end, lang)}</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{formatRange(r.start, r.end, nl)}</Text>
           {!!text(r.start) && (
             <Text style={[{ color: colors.text, fontSize: Math.max(15, s.textSize * 0.8), lineHeight: Math.max(15, s.textSize * 0.8) * 1.5, marginTop: 2 }, scriptStyle(text(r.start), Math.max(15, s.textSize * 0.8))]}>
               {text(r.start)}

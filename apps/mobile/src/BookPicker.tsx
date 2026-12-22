@@ -29,14 +29,15 @@ export function BookPicker({
   const [error, setError] = useState(false);
   const [gridW, setGridW] = useState(0);
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   // A Tamil book name with one very long word (நியாயாதிபதிகள்) can't wrap, so that name alone gets a slightly
   // smaller size that fits its tile (two tiles a row, 12 px padding; Tamil is about 0.66 em a letter). Floor 13.
   const { width } = useWindowDimensions();
   // Under 360 wide the Tamil tiles use 15 px names and 8 px side padding.
-  const tight = lang === 'ta' && width < 360;
+  const tight = nl === 'ta' && width < 360;
   const tile = (Math.min(width, 720) - 2 * pageMargin(width) - 8) / 2 - (tight ? 20 : 28);
   const nameSize = (name: string) =>
-    lang === 'ta' ? Math.max(13, Math.min(tight ? 15 : 16, Math.floor(tile / (0.66 * Math.max(...name.split(' ').map((w) => w.length)))))) : 16;
+    nl === 'ta' ? Math.max(13, Math.min(tight ? 15 : 16, Math.floor(tile / (0.66 * Math.max(...name.split(' ').map((w) => w.length)))))) : 16;
 
   // Start fresh each time it opens, not while it's closing (that made the sheet change as it slid away).
   const [wasVisible, setWasVisible] = useState(visible);
@@ -79,7 +80,7 @@ export function BookPicker({
                 styles.book,
                 tight && { paddingHorizontal: 8 },
                 {
-                  width: lang === 'ta' ? '48.5%' : '31.5%',
+                  width: nl === 'ta' ? '48.5%' : '31.5%',
                   backgroundColor: current ? colors.chipBg : colors.surface,
                   borderColor: current ? colors.accent : colors.border,
                   borderWidth: current ? 2 : 1,
@@ -88,10 +89,10 @@ export function BookPicker({
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: current }}
-              accessibilityLabel={`${b.name[lang]}, ${n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}`}
+              accessibilityLabel={`${b.name[nl]}, ${n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}`}
             >
-              <Text style={[styles.bookText, { color: colors.text, fontSize: nameSize(b.name[lang]) }, scriptStyle(b.name[lang], nameSize(b.name[lang]), false, 1.35), KEEP_WORDS]} numberOfLines={2}>
-                {b.name[lang]}
+              <Text style={[styles.bookText, { color: colors.text, fontSize: nameSize(b.name[nl]) }, scriptStyle(b.name[nl], nameSize(b.name[nl]), false, 1.35), KEEP_WORDS]} numberOfLines={2}>
+                {b.name[nl]}
               </Text>
               <Text style={[styles.bookSub, { color: colors.muted }]} numberOfLines={1}>
                 {n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}
@@ -108,7 +109,7 @@ export function BookPicker({
   const cell = cols ? { width: Math.floor((gridW - 8 * (cols - 1)) / cols), height: Math.floor((gridW - 8 * (cols - 1)) / cols) } : null;
 
   return (
-    <Sheet visible={visible} title={book ? bookName(book, lang) : section ? t(lang, section.key) : t(lang, 'chooseBook')} onClose={close}>
+    <Sheet visible={visible} title={book ? bookName(book, nl) : section ? t(lang, section.key) : t(lang, 'chooseBook')} onClose={close}>
       {!book && section && grid(t(lang, 'booksCount', { n: section.last - section.first + 1 }), BOOKS.filter((b) => b.no >= section.first && b.no <= section.last))}
       {!book && !section && (
         <>

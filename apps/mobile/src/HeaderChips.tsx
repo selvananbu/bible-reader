@@ -44,7 +44,8 @@ export function BookChip({ book, chapter, width, onPress }: { book: number; chap
   const { s, colors } = useSettings();
   const lang = s.uiLang;
   // No-break space: the chapter number never ends up alone on the second line.
-  const label = `${bookLabel(book, lang)}\u00A0${chapter}`;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
+  const label = `${bookLabel(book, nl)}\u00A0${chapter}`;
   const tamil = isTamil(label);
   const base = sizeFor(width, tamil);
   const floor = tamil ? 13 : 14;
@@ -78,7 +79,7 @@ export function BookChip({ book, chapter, width, onPress }: { book: number; chap
       onPress={guard(onPress)}
       style={(st) => [styles.chip, styles.bookChip, width < 360 && styles.chipNarrow, { backgroundColor: colors.chipBg }, pressed(st)]}
       accessibilityRole="button"
-      accessibilityLabel={`${bookName(book, lang)} ${chapter}. ${t(lang, 'chooseBook')}`}
+      accessibilityLabel={`${bookName(book, nl)} ${chapter}. ${t(lang, 'chooseBook')}`}
     >
       <Text
         ref={ref}

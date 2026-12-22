@@ -21,6 +21,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
   const remove = (key: number, label: string) => setConfirm({ key, label });
 
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const [filter, setFilter] = useState<Filter>('all');
   const [texts, setTexts] = useState<Record<number, string>>({});
 
@@ -80,7 +81,7 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
               <View style={styles.ref}>
                 {m.highlight && <View style={[styles.dot, { backgroundColor: SWATCH[m.highlight] }]} />}
                 <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>
-                  {bookName(r.book, lang)} {r.chapter}:{r.verse}
+                  {bookName(r.book, nl)} {r.chapter}:{r.verse}
                 </Text>
                 {m.bookmark && <Text style={{ color: '#C98A00' }}>★</Text>}
               </View>
@@ -88,9 +89,9 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
               {!!m.note && <Text style={{ color: colors.muted, fontStyle: 'italic', marginTop: 4 }}>✎ {m.note}</Text>}
             </Pressable>
             <Pressable
-              onPress={() => remove(m.key, `${bookName(r.book, lang)} ${r.chapter}:${r.verse}`)}
+              onPress={() => remove(m.key, `${bookName(r.book, nl)} ${r.chapter}:${r.verse}`)}
               accessibilityRole="button"
-              accessibilityLabel={`${t(lang, 'removeMark')}: ${bookName(r.book, lang)} ${r.chapter}:${r.verse}`}
+              accessibilityLabel={`${t(lang, 'removeMark')}: ${bookName(r.book, nl)} ${r.chapter}:${r.verse}`}
               style={styles.trash}
               hitSlop={4}
             >

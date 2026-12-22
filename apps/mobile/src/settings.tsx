@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useColorScheme } from 'react-native';
 import { DEFAULT_VERSION, store } from './content';
 import { PALETTES, resolveScheme, type Palette, type Scheme, type ThemeMode } from './theme';
-import { DEFAULT_LANG, offersLang } from './variant';
+import { DEFAULT_UI_LANG, MENUS_SEPARATE, offersLang } from './variant';
 
 export interface Settings {
   theme: ThemeMode;
@@ -27,7 +27,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   theme: 'system',
   textSize: 20,
-  uiLang: DEFAULT_LANG,
+  uiLang: DEFAULT_UI_LANG,
   version: DEFAULT_VERSION,
   previousVersion: null,
   compareWith: null,
@@ -50,6 +50,8 @@ interface Ctx {
   switchVersion: (id: string) => void;
   /** Change the app's language; the Bible follows to that language when one is available. */
   switchLanguage: (lang: Lang) => void;
+  /** Language for book names and references: the Bible's own language in the Tamil app, else the menu language. */
+  nameLang: Lang;
   colors: Palette;
   scheme: Scheme;
   ready: boolean;
@@ -68,7 +70,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         if (!raw) return;
         const saved = { ...DEFAULTS, ...JSON.parse(raw) } as Settings;
         // A setting saved by another build (or the web preview) may name a language or Bible this app doesn't have.
-        if (!offersLang(saved.uiLang)) saved.uiLang = DEFAULT_LANG;
+        if (!offersLang(saved.uiLang)) saved.uiLang = DEFAULT_UI_LANG;
         if (!store.versions().some((v) => v.id === saved.version)) saved.version = DEFAULTS.version;
         if (saved.compareWith && !store.versions().some((v) => v.id === saved.compareWith)) saved.compareWith = null;
         setS(saved);
@@ -101,6 +103,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const switchLanguage = useCallback(
     (lang: Lang) =>
       setS((cur) => {
+        if (MENUS_SEPARATE) return { ...cur, uiLang: lang };
         const versions = store.versions();
         const target = versionForLanguage(versions, lang, cur.version, cur.langVersion);
         if (!target) return { ...cur, uiLang: lang };
@@ -119,7 +122,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => {
     const scheme = resolveScheme(s.theme, system);
-    return { s, ready, scheme, colors: PALETTES[scheme], set, switchVersion, switchLanguage };
+    const nameLang: Lang = MENUS_SEPARATE ? (store.versions().find((v) => v.id === s.version)?.lang ?? s.uiLang) : s.uiLang;
+    return { s, ready, scheme, colors: PALETTES[scheme], set, switchVersion, switchLanguage, nameLang };
   }, [s, ready, system, set, switchVersion, switchLanguage]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

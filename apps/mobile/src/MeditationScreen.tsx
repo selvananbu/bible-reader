@@ -22,6 +22,7 @@ export function MeditationScreen() {
   const { marks, update } = useMarks();
   const nav = useNav();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const med = useMemo(() => meditationFor(new Date()), []);
   const r = fromKey(med.key);
   const version = store.versions().find((v) => v.id === s.version) ?? store.versions()[0]!;
@@ -40,7 +41,7 @@ export function MeditationScreen() {
     update((m) => setNote(m, med.key, reflection));
     setSaved(true);
   };
-  const ref = `${bookName(r.book, lang)} ${r.chapter}:${r.verse}`;
+  const ref = `${bookName(r.book, nl)} ${r.chapter}:${r.verse}`;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>

@@ -16,6 +16,7 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   const verseKey = useLastValue(openKey);
   const { s, colors } = useSettings();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const ref = verseKey ? fromKey(verseKey) : null;
   const language = ref ? originalLanguage(ref.book) : 'hebrew';
   const [text, setText] = useState<GreekText>(greekTextFor(s.version));
@@ -62,7 +63,7 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   const w = picked !== null ? words[picked] : undefined;
 
   return (
-    <Sheet visible={openKey !== null} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, lang)} · ${t(lang, language)}` : undefined} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined} onClose={onClose}>
       {language === 'greek' && (
         <View style={styles.row}>
           {(['tr', 'critical'] as const).map((g) => (

@@ -18,6 +18,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
   const verseKey = useLastValue(openKey);
   const { s, colors, set } = useSettings();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const [data, setData] = useState<{ key: VerseKey; all: Entity[]; items: { id: number; e: Entity }[] } | null>(null);
   const [cards, setCards] = useState<CardData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -58,7 +59,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
   const extra = ready && open !== null && !ready.items.some((x) => x.id === open) ? [{ id: open, e: ready.all[open]! }] : [];
 
   return (
-    <Sheet visible={openKey !== null} title={t(lang, 'insights')} subtitle={verseKey ? formatRange(verseKey, null, lang) : undefined} onClose={onClose}>
+    <Sheet visible={openKey !== null} title={t(lang, 'insights')} subtitle={verseKey ? formatRange(verseKey, null, nl) : undefined} onClose={onClose}>
       {!ready && !failed && <ActivityIndicator style={{ marginVertical: 16 }} color={colors.accent} />}
       {failed && (
         <View style={{ gap: 10, marginBottom: 12 }}>
@@ -145,7 +146,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                         size="md"
                         variant="tonal"
                         icon="return-down-forward"
-                        label={`${t(lang, 'firstMention')}: ${bookName(first.book, lang)} ${first.chapter}:${first.verse}`}
+                        label={`${t(lang, 'firstMention')}: ${bookName(first.book, nl)} ${first.chapter}:${first.verse}`}
                         onPress={() => {
                           set({ book: first.book, chapter: first.chapter, verse: first.verse });
                           onOpen();

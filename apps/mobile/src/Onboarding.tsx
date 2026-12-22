@@ -9,7 +9,7 @@ import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
 import { Button, SPACE } from './ui';
-import { LANGS, SINGLE_LANGUAGE } from './variant';
+import { LANGS, MENUS_SEPARATE, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 const PAGES = 4;
@@ -69,9 +69,9 @@ export function Onboarding() {
           <Hero icon="book" colors={colors} />
           <Title text={t(lang, 'tour1Title')} color={colors.text} />
           <Body text={t(lang, 'tour1Body')} color={colors.muted} />
-          {!SINGLE_LANGUAGE && <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'tourChooseLang')}</Text>}
-          {!SINGLE_LANGUAGE && LANGS.map((l) => (
-            <Choice key={l} label={l === 'en' ? 'English' : 'தமிழ்'} sub={l === 'en' ? 'King James Version' : 'இந்தியன் ரிவைஸ்டு வேர்ஷன்'} active={lang === l} onPress={() => switchLanguage(l)} colors={colors} />
+          {!SINGLE_LANGUAGE && <Text style={[styles.label, { color: colors.muted }]}>{t(lang, MENUS_SEPARATE ? 'tourChooseMenus' : 'tourChooseLang')}</Text>}
+          {!SINGLE_LANGUAGE && (MENUS_SEPARATE ? (['en', 'ta'] as const) : LANGS).map((l) => (
+            <Choice key={l} label={l === 'en' ? 'English' : 'தமிழ்'} sub={MENUS_SEPARATE ? t(l, 'menusIn') : l === 'en' ? 'King James Version' : 'இந்தியன் ரிவைஸ்டு வேர்ஷன்'} active={lang === l} onPress={() => switchLanguage(l)} colors={colors} />
           ))}
         </Page>
 

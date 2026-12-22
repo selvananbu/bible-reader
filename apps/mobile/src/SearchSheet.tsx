@@ -14,6 +14,7 @@ type ScopeKey = 'all' | 'OT' | 'NT';
 export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { visible: boolean; initialQuery: string; onClose: () => void; onOpenVerse?: () => void }) {
   const { s, set, colors } = useSettings();
   const lang = s.uiLang;
+  const nl = useSettings().nameLang; // book names follow the Bible being read
   const [input, setInput] = useState(initialQuery);
   const [query, setQuery] = useState(initialQuery);
   const [scope, setScope] = useState<ScopeKey>('all');
@@ -88,7 +89,7 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
         <Button
           variant="tonal"
           icon="book-outline"
-          label={`${bookName(ref.book, lang)} ${ref.chapter}${ref.wholeChapter ? '' : `:${ref.verse}`}`}
+          label={`${bookName(ref.book, nl)} ${ref.chapter}${ref.wholeChapter ? '' : `:${ref.verse}`}`}
           onPress={() => {
             set({ book: ref.book, chapter: ref.chapter, verse: ref.verse });
             onClose();
@@ -126,7 +127,7 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
           </Text>
           {result.total === 0 && <Text style={{ color: colors.text, fontSize: 16, marginTop: 8 }}>{t(lang, 'noResults')}</Text>}
           {result.hits.slice(0, shown).map((h) => (
-            <Hit key={h.key} hitKey={h.key} text={h.text} ranges={h.ranges} lang={lang} colors={colors} textSize={s.textSize} onPress={open} />
+            <Hit key={h.key} hitKey={h.key} text={h.text} ranges={h.ranges} lang={nl} colors={colors} textSize={s.textSize} onPress={open} />
           ))}
           {result.hits.length > shown && (
             <Pressable onPress={() => setShown((n) => n + PAGE)} style={[styles.scope, { borderColor: colors.border, alignSelf: 'flex-start', marginTop: 4 }]} accessibilityRole="button">
