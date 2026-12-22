@@ -4,6 +4,7 @@ import type { Lang } from './books';
 export interface VersionInfo {
   id: string; // "kjv"
   abbrev: string; // "KJV"
+  short?: string; // header chip label when abbrev is long ("O.V." for "தமிழ் O.V.")
   name: string; // "King James Version"
   lang: Lang;
   licence: string; // "Public domain"

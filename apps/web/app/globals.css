@@ -587,3 +587,14 @@ button.bn-item { border: 0; background: none; padding: 0; margin: 0; font: inher
 /* Long Tamil book names in headings: scale down on narrow screens rather than split a word */
 h1.ref, .prose-page h1 { overflow-wrap: normal; word-break: keep-all; }
 @media (max-width: 420px) { html[lang='ta'] h1.ref, h1.ref[lang='ta'] { font-size: clamp(19px, 6.4vw, 26px); } html[lang='ta'] .prose-page h1 { font-size: clamp(22px, 7vw, 30px); } }
+
+/* Compare mode on phones: the version button stacks ("KJV" over "+ BSB") so the book name keeps its room */
+.vstack b { font-weight: inherit; }
+.vstack i { font-style: normal; }
+@media (max-width: 640px) {
+  .bar .vstack { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 18px; }
+  .bar .vstack b { font-size: 15px; font-weight: 700; }
+  .bar .vstack i { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .bar .fit-label { word-break: keep-all; overflow-wrap: normal; }
+}
+@media (max-width: 389px) { .bar .caret-cmp { display: none; } }

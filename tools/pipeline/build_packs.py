@@ -167,6 +167,8 @@ def main() -> int:
         info = {k: v[k] for k in ("id", "abbrev", "name", "lang", "licence", "attribution")} | {"packVersion": pack_version}
         if v.get("shareCredit"):
             info["shareCredit"] = v["shareCredit"]  # short credit line for shared verses
+        if v.get("short"):
+            info["short"] = v["short"]  # label for the header chip when abbrev is long
 
         status = "OK"
         if report["extra"]:

@@ -1,7 +1,7 @@
-import { bookName, chapterCount, t, toKey } from '@bible/core';
+import { chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, Image } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { isBundled, store } from './content';
@@ -9,16 +9,14 @@ import { Button, ButtonRow } from './ui';
 import { useSettings } from './settings';
 import { guard } from './overlay';
 import { highlightBg, useMarks } from './marks';
-import { scriptStyle, type Palette } from './theme';
+import { scriptStyle } from './theme';
 import { VerseActions } from './VerseActions';
 import { useNav } from './nav';
-import { ThemeToggle } from './ThemeToggle';
-
-const LOGO = require('../assets/logo.png');
+import { AaButton, BookChip, VersionChip } from './HeaderChips';
 
 export function Reader() {
   const { s, set, switchVersion, colors, scheme } = useSettings();
-  const { openPanel, pending, setPending, go } = useNav();
+  const { openPanel, pending, setPending } = useNav();
   const pendingRef = useRef(pending);
   useEffect(() => {
     pendingRef.current = pending;
@@ -272,25 +270,11 @@ export function Reader() {
           { top: insets.top, bottom: -barH, transform: [{ translateY: chrome.hidden.interpolate({ inputRange: [0, 1], outputRange: [0, -barH] }) }] },
         ]}
       >
-      <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
-        {width >= 380 && (
-          <Pressable onPress={guard(() => go('home'))} style={styles.logoBtn} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'home')}>
-            <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
-          </Pressable>
-        )}
-        <Chip colors={colors} label={`${bookName(s.book, s.uiLang)} ${s.chapter}`} onPress={guard(() => openPanel('books'))} a11y={t(s.uiLang, 'chooseBook')} />
-        <Chip
-          colors={colors}
-          label={other ? `${current.abbrev} + ${other.abbrev} ▾` : `${current.abbrev} ▾`}
-          onPress={guard(() => openPanel('versions'))}
-          onLongPress={guard(toggleLast)}
-          a11y={t(s.uiLang, 'versions')}
-        />
+      <View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[styles.header, width < 360 && styles.headerNarrow, { borderBottomColor: colors.border, backgroundColor: colors.bg }]}>
+        <BookChip book={s.book} chapter={s.chapter} width={width} onPress={() => openPanel('books')} />
+        <VersionChip current={current} other={other} width={width} onPress={() => openPanel('versions')} onLongPress={toggleLast} />
         <View style={{ flex: 1 }} />
-        <ThemeToggle style={styles.icon} />
-        <Pressable onPress={guard(() => openPanel('settings'))} style={styles.icon} accessibilityRole="button" accessibilityLabel={t(s.uiLang, 'settings')}>
-          <Text style={{ fontSize: 22, color: colors.text }}>Aa</Text>
-        </Pressable>
+        <AaButton onPress={() => openPanel('settings')} />
       </View>
 
       {failed === current.id && (
@@ -374,16 +358,6 @@ export function Reader() {
   );
 }
 
-function Chip({ label, onPress, onLongPress, a11y, colors }: { label: string; onPress: () => void; onLongPress?: () => void; a11y: string; colors: Palette }) {
-  return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={a11y}>
-      <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 /**
  * A short glow on the verse you landed on: fades in, holds a moment, fades out (about 1.5 s), with a
  * coloured bar at its edge. With Reduce Motion on, it appears and disappears without animating.
@@ -423,11 +397,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   page: { position: 'absolute', left: 0, right: 0 },
   statusCover: { position: 'absolute', top: 0, left: 0, right: 0 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', maxWidth: 220 },
-  chipText: { fontSize: 17, fontWeight: '700' },
-  logoBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -4 },
-  logo: { width: 30, height: 30, borderRadius: 8 },
+  // Always 60 tall, so a chapter or version change never moves the page under the reader.
+  header: { height: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerNarrow: { gap: 6, paddingHorizontal: 10 },
   icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   colLabel: { flex: 1, fontSize: 13, fontWeight: '600' },
   content: { paddingHorizontal: 20, paddingVertical: 16, width: '100%', alignSelf: 'center' },

@@ -17,7 +17,7 @@ import { BookPicker } from './BookPicker';
 import { useSettings } from './settings';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { scriptStyle, type Palette } from './theme';
-import { SINGLE_LANGUAGE } from './variant';
+import { AaButton } from './HeaderChips';
 import { ThemeToggle } from './ThemeToggle';
 
 const LOGO = require('../assets/logo.png');
@@ -46,7 +46,7 @@ const SECTION_COLOR: Record<SectionKey, string> = {
 
 /** Home: search, date and greeting, verse of the day, continue reading, jumps, quick access, marks, study tools. */
 export function Home() {
-  const { s, set, colors, scheme, switchLanguage } = useSettings();
+  const { s, set, colors, scheme } = useSettings();
   const { width } = useWindowDimensions();
   const narrow = width < 360;
   const chrome = useChrome();
@@ -131,25 +131,15 @@ export function Home() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]} keyboardShouldPersistTaps="handled" onScroll={chrome.onScroll} scrollEventThrottle={16}>
-        {/* Top bar: language in its own script, and text size */}
+        {/* Top bar: the app's name, then one-tap light/dark and Aa (theme, text size, language). Search is the Search tab. */}
         <View style={styles.topbar}>
-          <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
-          <Text style={[styles.brand, { color: colors.text }, narrow && { fontSize: 20 }]} numberOfLines={1} accessibilityRole="header">{t(lang, 'appName')}</Text>
+          <Image source={LOGO} style={styles.logo} accessible={false} accessibilityIgnoresInvertColors />
+          <Text style={[styles.brand, { color: colors.text }, narrow && { fontSize: 22 }]} numberOfLines={1} maxFontSizeMultiplier={1.3} accessibilityRole="header">
+            {t(lang, 'appName')}
+          </Text>
           <View style={{ flex: 1 }} />
-          {!SINGLE_LANGUAGE && (
-          <Pressable onPress={guard(() => switchLanguage(lang === 'en' ? 'ta' : 'en'))} style={[styles.chip, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'switchLang')}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{narrow ? '' : '🌐 '}{lang === 'en' ? 'தமிழ்' : 'English'}</Text>
-          </Pressable>
-          )}
-          {(SINGLE_LANGUAGE || width >= 430) && (
-            <Pressable onPress={guard(() => nav.openPanel('find'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'openSearch')}>
-              <Ionicons name="search-outline" size={21} color={colors.text} />
-            </Pressable>
-          )}
           <ThemeToggle style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} />
-          <Pressable onPress={guard(() => nav.openPanel('settings'))} style={[styles.chip, styles.square, { backgroundColor: colors.chipBg }]} accessibilityRole="button" accessibilityLabel={t(lang, 'settings')}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 17 }}>Aa</Text>
-          </Pressable>
+          <AaButton onPress={() => nav.openPanel('settings')} />
         </View>
 
 

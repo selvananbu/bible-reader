@@ -56,6 +56,7 @@
   {
     "id": "taov",
     "abbrev": "தமிழ் O.V.",
+    "short": "O.V.",
     "name": "பரிசுத்த வேதாகமம் O.V. (BSI)",
     "lang": "ta",
     "enabled": false,

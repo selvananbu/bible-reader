@@ -2,7 +2,7 @@
 import { BOOKS, bookName, t, versionForLanguage, type Lang, type VersionInfo } from '@bible/core';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { overlayClosed, overlayOpened } from '@/lib/overlay';
 import { openSearch } from '@/lib/search-open';
 import { BASE, usePrefs, writePrefs, type Theme } from '@/lib/prefs';
@@ -121,10 +121,17 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
           <span className="brand-word" aria-hidden>{t(lang, 'appName')}</span>
         </Link>
         <Link className={`chip book-chip${book ? '' : ' desktop-only'}`} href={`/${versionId}/`} aria-label={t(lang, 'chooseBook')}>
-          {book ? `${bookName(book, lang)} ${chapter}` : t(lang, 'books')}
+          {book ? <FitLabel text={`${bookName(book, lang).replace(/^([123]) /, '$1\u00A0')} ${chapter}`} /> : t(lang, 'books')}
         </Link>
         <button className="chip" aria-expanded={open === 'versions'} onClick={() => toggle('versions')}>
-          {other ? `${current.abbrev} + ${other.abbrev}` : current.abbrev}<span className="caret" aria-hidden>{"\u00a0▾"}</span>
+          {other ? (
+            <span className="vstack">
+              <b>{current.short ?? current.abbrev}</b> <i>+ {other.short ?? other.abbrev}</i>
+            </span>
+          ) : (
+            (current.short ?? current.abbrev)
+          )}
+          <span className={`caret${other ? ' caret-cmp' : ''}`} aria-hidden>{"\u00a0▾"}</span>
         </button>
         <span className="spacer" />
         <button className="chip icon desktop-only" onClick={openSearch} aria-label={t(lang, 'openSearch')} aria-haspopup="dialog">
@@ -220,5 +227,35 @@ export function Toolbar(props: { versionId: string; book?: number; chapter?: num
       )}
       <SideMenu ref={menu} lang={lang} versionId={versionId} book={book} chapter={chapter} />
     </div>
+  );
+}
+
+/**
+ * The book name in the phone header: wraps only between words, at most two lines; if the longest word still
+ * doesn't fit, it steps down 1 px at a time (to 13 px Tamil, 14 px English). Never "…", never a split word.
+ */
+function FitLabel({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState<{ text: string; px: number | null }>({ text, px: null });
+  const px = fit.text === text ? fit.px : null;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !matchMedia('(max-width: 640px)').matches) return;
+    const chip = el.parentElement!;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    const floor = /[\u0B80-\u0BFF]/.test(text) ? 13 : 14;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = Array.from(range.getClientRects());
+    const lines = new Set(rects.map((r) => Math.round(r.top))).size;
+    const box = chip.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(chip).paddingRight) || 0;
+    const spills = rects.some((r) => r.right > box.right - pad + 1);
+    if ((lines > 2 || spills) && size > floor) setFit({ text, px: size - 1 });
+  });
+  return (
+    <span ref={ref} className="fit-label" style={px ? { fontSize: px } : undefined}>
+      {text}
+    </span>
   );
 }
