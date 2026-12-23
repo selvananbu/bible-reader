@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { allowOnTime, askNotificationPermission, onTimeAllowed, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
+import { allowOnTime, askNotificationPermission, onTimeAllowed } from './notifications';
 import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
@@ -20,13 +20,13 @@ const PAGES = 4;
  * Every choice made here is a real setting, applied at once, and can be changed later in Settings.
  * The notification permission is only requested after the person taps "Turn on daily verse" (never on launch).
  */
-export function Onboarding() {
+/** onDone gets a short message for Home: the reminder time, or that the daily verse stayed off. */
+export function Onboarding({ onDone }: { onDone?: (message: string) => void }) {
   const { s, set, colors, scheme, switchLanguage } = useSettings();
   const lang = s.uiLang;
   const { width } = useWindowDimensions();
   const pager = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
-  const [notify, setNotify] = useState<'idle' | 'on' | 'denied'>(s.dailyVerse ? 'on' : 'idle');
 
   const goTo = (n: number) => {
     setPage(n);
@@ -34,18 +34,26 @@ export function Onboarding() {
   };
   const onSwipe = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
   const finish = () => set({ onboarded: true });
-  // Android 12+: offer "Alarms & reminders" so the morning verse comes at the chosen time, not late.
-  const [onTime, setOnTime] = useState(true);
+  const time = `${String(s.notifyHour).padStart(2, '0')}:00`;
+  // Android 12+ needs "Alarms & reminders" for the verse to come on time (the page says Android will ask).
+  const [needsOnTime, setNeedsOnTime] = useState(false);
+  useEffect(() => {
+    onTimeAllowed().then((ok) => setNeedsOnTime(!ok)).catch(() => {});
+  }, []);
+  // One tap does it all, then lands on Home: notifications, then "Alarms & reminders" if needed. Whatever the
+  // person answers, the tour ends; Home says whether the daily verse is on and where to change it.
   const turnOn = async () => {
     const ok = await askNotificationPermission(lang);
-    if (ok) {
-      set({ dailyVerse: true });
-      setNotify('on');
-      setOnTime(await onTimeAllowed());
-    } else setNotify('denied');
+    if (!ok) {
+      set({ dailyVerse: false, onboarded: true });
+      onDone?.(t(lang, 'welcomeNotifyOff'));
+      return;
+    }
+    if (needsOnTime) await allowOnTime();
+    set({ dailyVerse: true, onboarded: true }); // the app then sets the reminders (exact if allowed)
+    onDone?.(t(lang, 'tourNotifyDone', { time }));
   };
   const last = page === PAGES - 1;
-  const time = `${String(s.notifyHour).padStart(2, '0')}:00`;
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -140,20 +148,7 @@ export function Onboarding() {
             </Text>
             <Button label="+" accessibilityLabel={t(lang, 'later')} onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
           </View>
-          {notify === 'on' && <Note icon="checkmark-circle" text={t(lang, 'tourNotifyDone', { time })} color={colors.accent} />}
-          {notify === 'on' && !onTime && (
-            <>
-              <Note icon="alarm-outline" text={t(lang, 'onTimeHint')} color={colors.muted} />
-              <Button label={t(lang, 'onTimeAllow')} icon="alarm-outline" onPress={async () => {
-                  const ok = await allowOnTime();
-                  setOnTime(ok);
-                  // Reminders set before the permission stay approximate: set them again.
-                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: reminderVersion(s.version), lang: reminderLang(s.version) }).catch(() => 'off');
-                }}
-              />
-            </>
-          )}
-          {notify === 'denied' && <Note icon="information-circle-outline" text={t(lang, 'tourNotifyDenied')} color={colors.muted} />}
+          {needsOnTime && Platform.OS === 'android' && <Note icon="alarm-outline" text={t(lang, 'tourOnTimeNote')} color={colors.muted} />}
         </Page>
       </ScrollView>
 
@@ -164,13 +159,13 @@ export function Onboarding() {
           ))}
         </View>
         {!last && <Button variant="primary" label={t(lang, 'tourNext')} iconRight="arrow-forward" onPress={() => goTo(page + 1)} style={{ alignSelf: 'stretch' }} />}
-        {last && notify === 'idle' && Platform.OS !== 'web' && (
+        {last && Platform.OS !== 'web' && (
           <>
             <Button variant="primary" icon="notifications-outline" label={t(lang, 'tourNotifyOn')} onPress={turnOn} style={{ alignSelf: 'stretch' }} />
-            <Button label={t(lang, 'tourNotNow')} onPress={finish} style={{ alignSelf: 'stretch', borderColor: 'transparent' }} />
+            <Button label={t(lang, 'tourNotNow')} onPress={() => { finish(); onDone?.(t(lang, 'welcomeNotifyOff')); }} style={{ alignSelf: 'stretch', borderColor: 'transparent' }} />
           </>
         )}
-        {last && (notify !== 'idle' || Platform.OS === 'web') && (
+        {last && Platform.OS === 'web' && (
           <Button variant="primary" label={t(lang, 'tourStart')} iconRight="arrow-forward" onPress={finish} style={{ alignSelf: 'stretch' }} />
         )}
       </View>

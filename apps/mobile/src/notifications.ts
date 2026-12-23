@@ -21,6 +21,8 @@ export interface DailyOptions {
   hour: number; // 0..23 local time
   versionId: string;
   lang: Lang;
+  /** Show the system permission prompt if needed (only right after the person turned the daily verse on). */
+  ask?: boolean;
 }
 
 export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' | 'off' | 'denied'> {
@@ -35,7 +37,7 @@ export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' 
     // eslint-disable-next-line import/namespace -- exported at runtime (build/index.js re-exports it); the plugin misreads the compiled enum
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: o.lang === 'ta' ? 'இன்றைய வசனம்' : 'Verse of the day', importance: Notifications.AndroidImportance.DEFAULT });
   }
-  const perm = await Notifications.requestPermissionsAsync();
+  const perm = o.ask ? await Notifications.requestPermissionsAsync() : await Notifications.getPermissionsAsync();
   if (!perm.granted) return 'denied';
 
   // Build every reminder first; only then replace the old ones, so a failed load never leaves none.

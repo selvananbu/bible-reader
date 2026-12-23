@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '@bible/core';
-import { useEffect, useState } from 'react';
-import { Animated, BackHandler, Platform, useColorScheme, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Platform, useColorScheme, Pressable, StyleSheet, Text, View, AppState } from 'react-native';
 import { TAB_BAR_HEIGHT, useChrome } from './chrome';
+import { scriptStyle } from './theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -27,15 +28,38 @@ export function Shell() {
   const insets = useSafeAreaInsets();
   const systemScheme = useColorScheme();
   const [notifyDenied, setNotifyDenied] = useState(false);
+  // One short message on Home right after the welcome tour (reminder time, or that it stayed off). Stays 6 s,
+  // or closes on a tap; it never covers the page's own controls (it sits just above the tab bar).
+  const [welcome, setWelcome] = useState<string | null>(null);
+  useEffect(() => {
+    if (!welcome) return;
+    const id = setTimeout(() => setWelcome(null), 6000);
+    return () => clearTimeout(id);
+  }, [welcome]);
   const lang = s.uiLang;
 
-  // Daily verse: keep the rolling 30-day window of local notifications topped up.
+  // Daily verse: keep the rolling 30-day window of local notifications topped up. Also redone each time the app
+  // comes back to the front, e.g. after the person allowed notifications in the phone's settings.
+  const [foreground, setForeground] = useState(0);
+  const lastRun = useRef(0);
+  const deniedRef = useRef(false);
+  useEffect(() => {
+    // Back from the phone's settings (permission may have changed), or the window needs topping up (every 6 h).
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active' && (deniedRef.current || Date.now() - lastRun.current > 6 * 3600_000)) setForeground((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     if (!ready) return;
     scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: reminderVersion(s.version), lang: reminderLang(s.version) })
-      .then((r) => setNotifyDenied(r === 'denied'))
+      .then((r) => {
+        lastRun.current = Date.now();
+        deniedRef.current = r === 'denied';
+        setNotifyDenied(r === 'denied');
+      })
       .catch(() => {});
-  }, [ready, s.dailyVerse, s.notifyHour, s.version]);
+  }, [ready, s.dailyVerse, s.notifyHour, s.version, foreground]);
 
   // Tapping the daily-verse notification opens that verse.
   const { go } = nav;
@@ -87,7 +111,7 @@ export function Shell() {
   // Same colour as the splash screen (app.json), so the splash runs straight into the app with no flash.
   if (!ready) return <View style={{ flex: 1, backgroundColor: systemScheme === 'dark' ? '#0F2856' : '#13306A' }} />;
   // First run: the welcome tour (language, comfort, verse actions, daily verse), then the app.
-  if (!s.onboarded) return <Onboarding />;
+  if (!s.onboarded) return <Onboarding onDone={setWelcome} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -132,6 +156,17 @@ export function Shell() {
         </View>
       </Animated.View>
 
+      {welcome && (
+        <Pressable
+          onPress={() => setWelcome(null)}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.welcome, { bottom: Math.max(insets.bottom, 10) + TAB_BAR_HEIGHT + 12, backgroundColor: colors.text }]}
+        >
+          <Text style={[{ color: colors.bg, fontSize: 15, fontWeight: '600', textAlign: 'center' }, scriptStyle(welcome, 15, true, 1.5)]}>{welcome}</Text>
+        </Pressable>
+      )}
+
       <MarksSheet
         visible={nav.panel === 'marks'}
         onClose={close}
@@ -171,6 +206,7 @@ type TabIcon = 'home' | 'book' | 'search' | 'bookmark';
 
 const styles = StyleSheet.create({
   float: { position: 'absolute', left: 12, right: 12, alignItems: 'center' },
+  welcome: { position: 'absolute', left: 20, right: 20, maxWidth: 520, alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14 },
   bar: {
     flexDirection: 'row',
     width: '100%',

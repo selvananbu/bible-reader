@@ -5,7 +5,7 @@ import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { scriptStyle, type Palette, type ThemeMode } from './theme';
 import { SINGLE_LANGUAGE } from './variant';
-import { allowOnTime, onTimeAllowed, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
+import { allowOnTime, askNotificationPermission, onTimeAllowed, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
 import { useEffect, useState } from 'react';
 import { Button } from './ui';
 
@@ -62,7 +62,16 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
         <>
       <Text style={[styles.label, { color: colors.muted }]}>{t(lang, 'dailyVerse')}</Text>
       <View style={styles.row}>
-        <Option colors={colors} active={s.dailyVerse} label={t(lang, 'on')} onPress={() => set({ dailyVerse: true })} />
+        <Option
+          colors={colors}
+          active={s.dailyVerse}
+          label={t(lang, 'on')}
+          onPress={async () => {
+            // Ask now, while the person is looking at this switch; the app then sets the reminders (Shell).
+            if (!s.dailyVerse) await askNotificationPermission(lang).catch(() => false);
+            set({ dailyVerse: true });
+          }}
+        />
         <Option colors={colors} active={!s.dailyVerse} label={t(lang, 'off')} onPress={() => set({ dailyVerse: false })} />
       </View>
       {s.dailyVerse && (
@@ -73,7 +82,13 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
             <Text style={{ color: colors.text, fontSize: 20, minWidth: 80, textAlign: 'center' }}>{`${String(s.notifyHour).padStart(2, '0')}:00`}</Text>
             <Option colors={colors} active={false} label="+" a11y={t(lang, 'later')} onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
           </View>
-          {notifyDenied && <Text style={{ color: '#C62828', marginTop: 8, fontSize: 14 }}>{t(lang, 'notificationsDenied')}</Text>}
+          {notifyDenied && (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              <Text style={[{ color: '#C62828', fontSize: 15 }, scriptStyle(t(lang, 'notificationsDenied'), 15, false, 1.6)]}>{t(lang, 'notificationsDenied')}</Text>
+              {/* Android stops showing the permission prompt after two refusals: the phone's settings are the way back. */}
+              <Button label={t(lang, 'openPhoneSettings')} icon="settings-outline" onPress={() => Linking.openSettings().catch(() => {})} />
+            </View>
+          )}
           {!onTime && !notifyDenied && (
             <View style={{ marginTop: 12, gap: 10 }}>
               <Text style={[{ color: colors.text, fontSize: 15 }, scriptStyle(t(lang, 'onTimeHint'), 15, false, 1.6)]}>{t(lang, 'onTimeHint')}</Text>
