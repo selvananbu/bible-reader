@@ -13,3 +13,4 @@ content/dist/
 
 # STEPBible sources are downloaded at build time (tools/pipeline/fetch_stepbible.sh)
 content/sources/original/
+store/*/raw/

@@ -1,0 +1,37 @@
+{
+  "_doc": "One entry per store app (EXPO_PUBLIC_APP_VARIANT picks it). Read by app.config.js, src/variant.ts, src/content.ts, tools/pipeline/sync_mobile.py and store/tools/shots.py. Adding a language app: docs/new-language-app.md. The package can never change after the first store upload.",
+  "all": {
+    "package": "org.example.bible",
+    "scheme": "bible",
+    "launcherName": "The Bible",
+    "langs": ["en", "ta"],
+    "defaultUiLang": "en",
+    "menusSeparate": false,
+    "bundled": ["kjv", "bsb"],
+    "defaultVersion": "kjv"
+  },
+  "en": {
+    "package": "app.dawnward.english",
+    "scheme": "dawnward",
+    "launcherName": "Dawnward",
+    "langs": ["en"],
+    "defaultUiLang": "en",
+    "menusSeparate": false,
+    "bundled": ["kjv", "bsb"],
+    "defaultVersion": "kjv",
+    "storeDir": "store/english",
+    "storeTitle": { "en-US": "English Bible KJV – Dawnward" }
+  },
+  "ta": {
+    "package": "app.dawnward.tamil",
+    "scheme": "dawnward-ta",
+    "launcherName": "Tamil Bible",
+    "langs": ["ta", "en"],
+    "defaultUiLang": "en",
+    "menusSeparate": true,
+    "bundled": ["tairv", "kjv"],
+    "defaultVersion": "tairv",
+    "storeDir": "store/tamil",
+    "storeTitle": { "en-US": "Tamil Bible – Dawnward", "ta-IN": "தமிழ் வேதாகமம் – Dawnward" }
+  }
+}

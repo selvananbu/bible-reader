@@ -1,6 +1,6 @@
 import { compactStore, type CompactPack, type Manifest, type XrefData } from '@bible/core';
 import { loadVersionPack } from './remote';
-import { offersLang, VARIANT_ID } from './variant';
+import { offersLang } from './variant';
 
 // Only the Bibles in this app's languages (the English app has no Tamil versions).
 const fullManifest = require('../assets/content/manifest.json') as Manifest;
@@ -21,8 +21,8 @@ export const isBundled = (id: string) => id in bundled;
 
 export const store = compactStore(manifest, packs);
 export const upcoming = manifest.upcoming ?? [];
-/** The Bible a new reader starts in: the Tamil app opens in Tamil IRV. */
-export const DEFAULT_VERSION = VARIANT_ID === 'ta' ? 'tairv' : 'kjv';
+/** The Bible a new reader starts in (apps.json: the Tamil app opens in Tamil IRV). */
+export { DEFAULT_VERSION } from './variant';
 
 // Cross-references (OpenBible.info, CC BY): one bundled file, parsed on first use.
 let xrefs: XrefData | null = null;

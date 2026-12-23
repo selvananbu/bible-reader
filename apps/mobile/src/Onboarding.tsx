@@ -9,7 +9,7 @@ import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
 import { Button, SPACE } from './ui';
-import { LANGS, MENUS_SEPARATE, SINGLE_LANGUAGE } from './variant';
+import { DEFAULT_UI_LANG, LANGS, MENUS_SEPARATE, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 const PAGES = 4;
@@ -70,7 +70,7 @@ export function Onboarding() {
           <Title text={t(lang, 'tour1Title')} color={colors.text} />
           <Body text={t(lang, 'tour1Body')} color={colors.muted} />
           {!SINGLE_LANGUAGE && <Text style={[styles.label, { color: colors.muted }]}>{t(lang, MENUS_SEPARATE ? 'tourChooseMenus' : 'tourChooseLang')}</Text>}
-          {!SINGLE_LANGUAGE && (MENUS_SEPARATE ? (['en', 'ta'] as const) : LANGS).map((l) => (
+          {!SINGLE_LANGUAGE && (MENUS_SEPARATE ? [DEFAULT_UI_LANG, ...LANGS.filter((x) => x !== DEFAULT_UI_LANG)] : LANGS).map((l) => (
             <Choice key={l} label={l === 'en' ? 'English' : 'தமிழ்'} sub={MENUS_SEPARATE ? t(l, 'menusIn') : l === 'en' ? 'King James Version' : 'இந்தியன் ரிவைஸ்டு வேர்ஷன்'} active={lang === l} onPress={() => switchLanguage(l)} colors={colors} />
           ))}
         </Page>

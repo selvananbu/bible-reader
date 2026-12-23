@@ -1,4 +1,7 @@
-# Store listing: Dawnward – The English Bible
+# Store listing: English Bible KJV – Dawnward
+
+Title pattern for every Dawnward app: "<Language> Bible – Dawnward" (keyword first, brand second; see docs/new-language-app.md).
+Google's guidance: no "free", "best" or "#1" in the title or short description; the description may say it.
 
 App ID (both stores, permanent): `app.dawnward.english`. Home-screen name: Dawnward.
 Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gmail.com
@@ -7,8 +10,8 @@ Developer: Anbu Selvan John Bosco. Contact email (both stores): selvan.anbu01@gm
 
 | Field (limit) | Text |
 |---|---|
-| App name (30) | Dawnward – The English Bible |
-| Short description (80) | King James Bible (KJV) and BSB with a daily verse. Free, no ads, no sign-in. |
+| App name (30) | English Bible KJV – Dawnward |
+| Short description (80) | King James Bible (KJV) and BSB with a daily verse. No ads, no sign-in. |
 | Category | Books & Reference |
 | Tags | Bible, Religion, Books & Reference |
 | Contains ads | No |
@@ -36,8 +39,8 @@ Bible texts: King James Version (public domain); Berean Standard Bible (public d
 
 | Field (limit) | Text |
 |---|---|
-| Name (30) | Dawnward – The English Bible |
-| Subtitle (30) | Daily verse. Free, no ads |
+| Name (30) | English Bible KJV – Dawnward |
+| Subtitle (30) | KJV and BSB, daily verse |
 | Promotional text (170) | A verse every morning, the King James and Berean Standard Bibles side by side, and notes that stay on your phone. Free, with no ads and no sign-in. |
 | Keywords (100) | kjv,bsb,king james,holy,scripture,verse of the day,daily verse,offline,devotional,christian,psalms |
 | Description | Same as the Play full description |

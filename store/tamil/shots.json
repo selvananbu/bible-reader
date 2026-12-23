@@ -1,0 +1,59 @@
+{
+  "_doc": "Store screenshots for this app: what store/tools/shots.py captures from the app's web build, and the captions per store-listing language. Refs and tap texts are in the app's main Bible.",
+  "variant": "ta",
+  "scripture": {
+    "version": "tairv",
+    "title": "சங்கீதம்"
+  },
+  "capture": {
+    "reader": {
+      "ref": "சங்கீதம் 23:1",
+      "tap": "புல்லுள்ள இடங்களில்"
+    },
+    "compare": {
+      "ref": "யோவான் 3:16",
+      "with": "KJV"
+    },
+    "search": {
+      "query": "\"நல்ல மேய்ப்பன்\""
+    },
+    "insights": {
+      "ref": "ஆதியாகமம் 12:1",
+      "tap": "ஆபிராமை நோக்கி"
+    }
+  },
+  "locales": {
+    "en-US": {
+      "lockup": [
+        "Dawnward",
+        "Tamil Bible"
+      ],
+      "captions": {
+        "HERO": "Begin each day<br>with His Word.",
+        "home": "The Tamil Bible.<br>No ads, no sign-in.",
+        "reader": "Keep the verses<br>that speak to you.",
+        "compare": "Tamil and English,<br>side by side.",
+        "insights": "Meet the people<br>and places.",
+        "tour-daily": "A verse every morning,<br>at your time.",
+        "search": "Find any verse<br>in a moment."
+      },
+      "feature": "Tamil Bible: IRV and TCV, with KJV side by side. No ads, no sign-in."
+    },
+    "ta-IN": {
+      "lockup": [
+        "Dawnward",
+        "தமிழ் வேதாகமம்"
+      ],
+      "captions": {
+        "HERO": "ஒவ்வொரு நாளையும்<br>அவருடைய வார்த்தையுடன்<br>தொடங்குங்கள்.",
+        "home": "தமிழ் வேதாகமம்.<br>விளம்பரம் இல்லை.",
+        "reader": "உங்களோடு பேசும்<br>வசனங்களைக் குறியிடுங்கள்.",
+        "compare": "தமிழும் ஆங்கிலமும்,<br>அருகருகே.",
+        "insights": "நபர்களையும் இடங்களையும்<br>அறிந்துகொள்ளுங்கள்.",
+        "tour-daily": "ஒவ்வொரு காலையும்<br>ஒரு வசனம், உங்கள் நேரத்தில்.",
+        "search": "எந்த வசனத்தையும்<br>உடனே கண்டுபிடியுங்கள்."
+      },
+      "feature": "தமிழ் வேதாகமம். விளம்பரம் இல்லை, உள்நுழைவு தேவையில்லை."
+    }
+  }
+}

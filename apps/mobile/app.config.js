@@ -5,18 +5,14 @@
 // Expo SDK (exposdk:58.0.0), the only kind of runtime version Expo Go will open.
 const projectId = process.env.EXPO_PROJECT_ID;
 
-// One codebase, one store app per language. EXPO_PUBLIC_APP_VARIANT picks the app (src/variant.ts reads the same
-// variable for what the app offers). App IDs can never change after the first store upload, so they follow the
-// pattern app.dawnward.<language> for every future language app.
+// One codebase, one store app per language. EXPO_PUBLIC_APP_VARIANT picks the app; every app's settings live in
+// apps.json (package, home-screen name, languages, built-in Bibles). Packages follow app.dawnward.<language> and can
+// never change after the first store upload.
+const APPS = require('./apps.json');
 const VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'all';
-const APPS = {
-  all: { name: 'The Bible', id: 'org.example.bible', scheme: 'bible' },
-  // name = the short name under the home-screen icon. The store titles carry the language:
-  // "Dawnward – The English Bible", "Dawnward – The Tamil Bible" (set in Play Console / App Store Connect).
-  en: { name: 'Dawnward', id: 'app.dawnward.english', scheme: 'dawnward' },
-  ta: { name: 'Dawnward', id: 'app.dawnward.tamil', scheme: 'dawnward-ta' },
-};
-const app = APPS[VARIANT] || APPS.all;
+const entry = APPS[VARIANT] && VARIANT !== '_doc' ? APPS[VARIANT] : APPS.all;
+// name = the short name under the home-screen icon ("Tamil Bible"); the store title is set in Play Console.
+const app = { name: entry.launcherName, id: entry.package, scheme: entry.scheme };
 
 module.exports = ({ config }) => ({
   ...config,
