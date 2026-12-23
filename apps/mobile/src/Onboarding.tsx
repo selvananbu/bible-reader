@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { allowOnTime, askNotificationPermission, onTimeAllowed, scheduleDailyVerses } from './notifications';
+import { allowOnTime, askNotificationPermission, onTimeAllowed, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
 import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
@@ -21,7 +21,7 @@ const PAGES = 4;
  * The notification permission is only requested after the person taps "Turn on daily verse" (never on launch).
  */
 export function Onboarding() {
-  const { s, set, colors, scheme, switchLanguage, nameLang } = useSettings();
+  const { s, set, colors, scheme, switchLanguage } = useSettings();
   const lang = s.uiLang;
   const { width } = useWindowDimensions();
   const pager = useRef<ScrollViewInstance>(null);
@@ -148,7 +148,7 @@ export function Onboarding() {
                   const ok = await allowOnTime();
                   setOnTime(ok);
                   // Reminders set before the permission stay approximate: set them again.
-                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: s.version, lang: nameLang }).catch(() => 'off');
+                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: reminderVersion(s.version), lang: reminderLang(s.version) }).catch(() => 'off');
                 }}
               />
             </>

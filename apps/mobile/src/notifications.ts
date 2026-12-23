@@ -2,6 +2,7 @@ import { bookName, dailyVerseKey, fromKey, type Lang } from '@bible/core';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { store, DEFAULT_VERSION } from './content';
+import { DEFAULT_LANG, VARIANT_ID } from './variant';
 
 /**
  * Daily verse, scheduled on the device: no server and no push token.
@@ -71,6 +72,19 @@ export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' 
   }
   return 'scheduled';
 }
+
+/**
+ * The Bible the daily verse comes from: always in the app's own language (English app → English verse, Tamil app →
+ * Tamil verse). The reader's current Bible is used when it's in that language, otherwise the app's built-in one.
+ * The two-language preview app follows the reader's Bible.
+ */
+export function reminderVersion(current: string): string {
+  if (VARIANT_ID === 'all') return current;
+  return store.versions().find((v) => v.id === current)?.lang === DEFAULT_LANG ? current : DEFAULT_VERSION;
+}
+/** Language of the reminder's book names: the language of the Bible it comes from. */
+export const reminderLang = (current: string): Lang =>
+  store.versions().find((v) => v.id === reminderVersion(current))?.lang ?? DEFAULT_LANG;
 
 type Target = { book: number; chapter: number; verse: number };
 

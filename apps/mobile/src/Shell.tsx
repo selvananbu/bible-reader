@@ -11,7 +11,7 @@ import { MarksSheet } from './MarksSheet';
 import { MeditationScreen } from './MeditationScreen';
 import { Onboarding } from './Onboarding';
 import { useNav } from './nav';
-import { onVerseTapped, scheduleDailyVerses } from './notifications';
+import { onVerseTapped, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
 import { Reader } from './Reader';
 import { SearchSheet } from './SearchSheet';
 import { SearchOverlay } from './SearchOverlay';
@@ -22,7 +22,7 @@ import { VersionSheet } from './VersionSheet';
 
 /** Screens, the shared sheets, and a visible labelled bottom bar (older readers rarely find hidden menus). */
 export function Shell() {
-  const { s, set, colors, ready, nameLang } = useSettings();
+  const { s, set, colors, ready } = useSettings();
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const systemScheme = useColorScheme();
@@ -32,10 +32,10 @@ export function Shell() {
   // Daily verse: keep the rolling 30-day window of local notifications topped up.
   useEffect(() => {
     if (!ready) return;
-    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: s.version, lang: nameLang })
+    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: reminderVersion(s.version), lang: reminderLang(s.version) })
       .then((r) => setNotifyDenied(r === 'denied'))
       .catch(() => {});
-  }, [ready, s.dailyVerse, s.notifyHour, s.version, nameLang]);
+  }, [ready, s.dailyVerse, s.notifyHour, s.version]);
 
   // Tapping the daily-verse notification opens that verse.
   const { go } = nav;

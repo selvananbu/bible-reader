@@ -5,13 +5,13 @@ import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { scriptStyle, type Palette, type ThemeMode } from './theme';
 import { SINGLE_LANGUAGE } from './variant';
-import { allowOnTime, onTimeAllowed, scheduleDailyVerses } from './notifications';
+import { allowOnTime, onTimeAllowed, reminderLang, reminderVersion, scheduleDailyVerses } from './notifications';
 import { useEffect, useState } from 'react';
 import { Button } from './ui';
 
 /** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
-  const { s, set, colors, switchLanguage, nameLang } = useSettings();
+  const { s, set, colors, switchLanguage } = useSettings();
   const lang = s.uiLang;
   // Android 12+: without "Alarms & reminders" the morning verse can arrive late, so offer to allow it.
   const [onTime, setOnTime] = useState(true);
@@ -84,7 +84,7 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
                   const ok = await allowOnTime();
                   setOnTime(ok);
                   // Alarms set before the permission stay approximate: set them again now.
-                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: s.version, lang: nameLang }).catch(() => 'off');
+                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: reminderVersion(s.version), lang: reminderLang(s.version) }).catch(() => 'off');
                 }}
               />
             </View>
