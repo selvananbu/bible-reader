@@ -22,7 +22,7 @@ import { VersionSheet } from './VersionSheet';
 
 /** Screens, the shared sheets, and a visible labelled bottom bar (older readers rarely find hidden menus). */
 export function Shell() {
-  const { s, set, colors, ready } = useSettings();
+  const { s, set, colors, ready, nameLang } = useSettings();
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const systemScheme = useColorScheme();
@@ -32,10 +32,10 @@ export function Shell() {
   // Daily verse: keep the rolling 30-day window of local notifications topped up.
   useEffect(() => {
     if (!ready) return;
-    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: s.version, lang: s.uiLang })
+    scheduleDailyVerses({ enabled: s.dailyVerse, hour: s.notifyHour, versionId: s.version, lang: nameLang })
       .then((r) => setNotifyDenied(r === 'denied'))
       .catch(() => {});
-  }, [ready, s.dailyVerse, s.notifyHour, s.version, s.uiLang]);
+  }, [ready, s.dailyVerse, s.notifyHour, s.version, nameLang]);
 
   // Tapping the daily-verse notification opens that verse.
   const { go } = nav;

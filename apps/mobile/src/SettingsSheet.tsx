@@ -3,13 +3,21 @@ import { Linking, Platform, Pressable, StyleSheet, Text, useWindowDimensions, Vi
 import { SITE } from './remote';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
-import type { Palette, ThemeMode } from './theme';
+import { scriptStyle, type Palette, type ThemeMode } from './theme';
 import { SINGLE_LANGUAGE } from './variant';
+import { allowOnTime, onTimeAllowed, scheduleDailyVerses } from './notifications';
+import { useEffect, useState } from 'react';
+import { Button } from './ui';
 
 /** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
-  const { s, set, colors, switchLanguage } = useSettings();
+  const { s, set, colors, switchLanguage, nameLang } = useSettings();
   const lang = s.uiLang;
+  // Android 12+: without "Alarms & reminders" the morning verse can arrive late, so offer to allow it.
+  const [onTime, setOnTime] = useState(true);
+  useEffect(() => {
+    if (visible && s.dailyVerse) onTimeAllowed().then(setOnTime).catch(() => {});
+  }, [visible, s.dailyVerse]);
   // Under 400 wide the four theme choices sit in a 2×2 grid, so a long Tamil name never wraps onto a row alone.
   const grid = useWindowDimensions().width < 400;
   const themes: [ThemeMode, Parameters<typeof t>[1]][] = [
@@ -66,6 +74,21 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
             <Option colors={colors} active={false} label="+" a11y={t(lang, 'later')} onPress={() => set({ notifyHour: (s.notifyHour + 1) % 24 })} />
           </View>
           {notifyDenied && <Text style={{ color: '#C62828', marginTop: 8, fontSize: 14 }}>{t(lang, 'notificationsDenied')}</Text>}
+          {!onTime && !notifyDenied && (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              <Text style={[{ color: colors.text, fontSize: 15 }, scriptStyle(t(lang, 'onTimeHint'), 15, false, 1.6)]}>{t(lang, 'onTimeHint')}</Text>
+              <Button
+                label={t(lang, 'onTimeAllow')}
+                icon="alarm-outline"
+                onPress={async () => {
+                  const ok = await allowOnTime();
+                  setOnTime(ok);
+                  // Alarms set before the permission stay approximate: set them again now.
+                  if (ok) await scheduleDailyVerses({ enabled: true, hour: s.notifyHour, versionId: s.version, lang: nameLang }).catch(() => 'off');
+                }}
+              />
+            </View>
+          )}
         </>
       )}
         </>

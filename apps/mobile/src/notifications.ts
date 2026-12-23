@@ -87,6 +87,29 @@ export function onVerseTapped(open: (t: Target) => void): () => void {
 }
 
 /**
+ * Android 12+ delivers scheduled notifications late (sometimes much later, on phones with strict battery saving)
+ * unless the person allows "Alarms & reminders" for the app. These check and ask for it; elsewhere always true.
+ */
+export async function onTimeAllowed(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+  } catch {
+    return true;
+  }
+}
+
+/** Opens the system "Alarms & reminders" screen for the app; resolves with the answer when the person comes back. */
+export async function allowOnTime(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Asks for permission to show the daily verse (used by the welcome tour after the person chose to turn it on,
  * so the system prompt never appears without context). The Android channel is created first (Android 13+).
  */
