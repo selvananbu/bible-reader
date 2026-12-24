@@ -12,7 +12,8 @@ import { pageMargin } from './ui';
  * The backdrop fades while only the sheet slides, and the sheet stays mounted until it has slid away, so
  * the screen behind doesn't jump and the sheet's content doesn't change while it closes.
  */
-export function Sheet({ visible, title, subtitle, onClose, children }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode }) {
+/** footer: stays in view below the scrolling content (e.g. the meaning of the word just tapped). */
+export function Sheet({ visible, title, subtitle, onClose, children, footer }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const { colors, s } = useSettings();
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
@@ -79,6 +80,7 @@ export function Sheet({ visible, title, subtitle, onClose, children }: { visible
             </Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null}>{children}</ScrollView>
+          {footer}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

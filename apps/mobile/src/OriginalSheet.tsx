@@ -4,7 +4,7 @@ import {
   type GreekText, type LexEntry, type OriginalBook, type VerseKey,
 } from '@bible/core';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { loadLexicon, loadOriginal } from './remote';
 import { useSettings } from './settings';
 import { Sheet, useLastValue } from './Sheet';
@@ -23,6 +23,7 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   const [book, setBook] = useState<{ no: number; data: OriginalBook } | null>(null);
   const [failed, setFailed] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const { height } = useWindowDimensions();
   const [entry, setEntry] = useState<LexEntry | null | 'loading'>(null);
 
   // Reset when a different verse is opened.
@@ -62,8 +63,29 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   };
   const w = picked !== null ? words[picked] : undefined;
 
+  // The meaning shows in a panel pinned below the words, so it's in view whichever word was tapped (it used to
+  // appear after the last word, off screen on long verses, so a tap seemed to do nothing).
+  const meaning = w ? (
+        <ScrollView style={[styles.lex, { borderTopColor: colors.border, maxHeight: height * 0.3 }]} accessibilityLiveRegion="polite">
+          {entry === 'loading' && <ActivityIndicator color={colors.accent} />}
+          {entry && entry !== 'loading' && (
+            <>
+              <Text style={{ color: colors.text }}>
+                <Text style={{ fontSize: 28 }}>{entry[0]}</Text>
+                <Text style={{ color: colors.muted, fontStyle: 'italic' }}>  {entry[1]}</Text>
+              </Text>
+              <Text style={{ color: colors.muted, marginTop: 4 }}>
+                {partOfSpeech(entry[2])} · {t(lang, 'strongs')} {w[3]} · <Text style={{ color: colors.text, fontWeight: '700' }}>{entry[3]}</Text>
+              </Text>
+              <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{entry[4]}</Text>
+            </>
+          )}
+          {entry === null && <Text style={{ color: colors.muted }}>{w[2]}</Text>}
+        </ScrollView>
+      ) : null;
+
   return (
-    <Sheet visible={openKey !== null} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined} onClose={onClose}>
+    <Sheet visible={openKey !== null} footer={meaning} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined} onClose={onClose}>
       {language === 'greek' && (
         <View style={styles.row}>
           {(['tr', 'critical'] as const).map((g) => (
@@ -91,24 +113,6 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
             ))}
           </View>
         </>
-      )}
-      {w && (
-        <View style={[styles.lex, { borderTopColor: colors.border }]} accessibilityLiveRegion="polite">
-          {entry === 'loading' && <ActivityIndicator color={colors.accent} />}
-          {entry && entry !== 'loading' && (
-            <>
-              <Text style={{ color: colors.text }}>
-                <Text style={{ fontSize: 28 }}>{entry[0]}</Text>
-                <Text style={{ color: colors.muted, fontStyle: 'italic' }}>  {entry[1]}</Text>
-              </Text>
-              <Text style={{ color: colors.muted, marginTop: 4 }}>
-                {partOfSpeech(entry[2])} · {t(lang, 'strongs')} {w[3]} · <Text style={{ color: colors.text, fontWeight: '700' }}>{entry[3]}</Text>
-              </Text>
-              <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{entry[4]}</Text>
-            </>
-          )}
-          {entry === null && <Text style={{ color: colors.muted }}>{w[2]}</Text>}
-        </View>
       )}
       <Text onPress={() => Linking.openURL(ORIGINAL_URL)} accessibilityRole="link" style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}>
         {ORIGINAL_ATTRIBUTION}
@@ -140,5 +144,5 @@ const styles = StyleSheet.create({
   hint: { fontSize: 14, marginBottom: 8 },
   words: { flexWrap: 'wrap', gap: 6 },
   word: { alignItems: 'center', minWidth: 56, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1 },
-  lex: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, marginTop: 12 },
+  lex: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, paddingBottom: 12, marginTop: 8, flexGrow: 0 },
 });
