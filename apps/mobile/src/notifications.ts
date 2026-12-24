@@ -57,13 +57,15 @@ export async function scheduleDailyVerses(o: DailyOptions): Promise<'scheduled' 
       id = fallback;
       verses = await store.chapter(id, ref.book, ref.chapter);
     }
-    const abbrev = store.versions().find((v) => v.id === id)?.abbrev ?? '';
     const text = verses[ref.verse - 1] ?? '';
+    // Template: the reference alone as the title, in the Bible's language ("யோவான் 3:16"), the whole verse as the
+    // body. Android adds the app's name and icon above it, and shows the full verse when the notification is pulled
+    // down, so there is no version, app name or cut-off text.
     contents.push({
       at,
       content: {
-        title: `${bookName(ref.book, o.lang)} ${ref.chapter}:${ref.verse} · ${abbrev}`,
-        body: text.length > 180 ? `${text.slice(0, 177)}…` : text,
+        title: `${bookName(ref.book, o.lang)} ${ref.chapter}:${ref.verse}`,
+        body: text,
         data: { book: ref.book, chapter: ref.chapter, verse: ref.verse },
       },
     });
