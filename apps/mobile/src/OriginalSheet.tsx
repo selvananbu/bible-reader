@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { loadLexicon, loadOriginal } from './remote';
 import { useSettings } from './settings';
+import { Presence, useLastWhile } from './motion';
 import { Sheet, useLastValue } from './Sheet';
 import type { Palette } from './theme';
 
@@ -61,11 +62,15 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
       .then((b) => setEntry(lexLookup(b, strong)))
       .catch(() => setEntry(null));
   };
-  const w = picked !== null ? words[picked] : undefined;
+  // The panel fades away showing the last word, so keep that word while it animates out.
+  const shownPick = useLastWhile(picked, picked !== null);
+  const w = shownPick !== null ? words[shownPick] : undefined;
 
   // The meaning shows in a panel pinned below the words, so it's in view whichever word was tapped (it used to
   // appear after the last word, off screen on long verses, so a tap seemed to do nothing).
-  const meaning = w ? (
+  const meaning = (
+    <Presence visible={picked !== null && !!w} from="bottom" distance={16}>
+      {w && (
         <ScrollView style={[styles.lex, { borderTopColor: colors.border, maxHeight: height * 0.3 }]} accessibilityLiveRegion="polite">
           {entry === 'loading' && <ActivityIndicator color={colors.accent} />}
           {entry && entry !== 'loading' && (
@@ -82,7 +87,9 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
           )}
           {entry === null && <Text style={{ color: colors.muted }}>{w[2]}</Text>}
         </ScrollView>
-      ) : null;
+      )}
+    </Presence>
+  );
 
   return (
     <Sheet visible={openKey !== null} footer={meaning} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined} onClose={onClose}>

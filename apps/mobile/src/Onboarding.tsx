@@ -8,7 +8,7 @@ import { allowOnTime, askNotificationPermission, onTimeAllowed } from './notific
 import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
-import { Button, SPACE } from './ui';
+import { Button, SHARE_ICON, SPACE } from './ui';
 import { DEFAULT_UI_LANG, LANGS, MENUS_SEPARATE, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -124,7 +124,7 @@ export function Onboarding({ onDone }: { onDone?: (message: string) => void }) {
               ['color-palette-outline', 'tour3Highlight'],
               ['bookmark-outline', 'tour3Bookmark'],
               ['bulb-outline', 'tour3Insights'],
-              ['share-outline', 'tour3Share'],
+              [SHARE_ICON, 'tour3Share'],
             ] as [IconName, Parameters<typeof t>[1]][]
           ).map(([icon, key]) => (
             <View key={key} style={styles.feature}>

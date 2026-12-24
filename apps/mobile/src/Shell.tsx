@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Platform, useColorScheme, Pressable, StyleSheet, Text, View, AppState } from 'react-native';
 import { TAB_BAR_HEIGHT, useChrome } from './chrome';
 import { scriptStyle } from './theme';
+import { Presence, useLastWhile } from './motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookPicker } from './BookPicker';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -36,6 +37,7 @@ export function Shell() {
     const id = setTimeout(() => setWelcome(null), 6000);
     return () => clearTimeout(id);
   }, [welcome]);
+  const welcomeText = useLastWhile(welcome, !!welcome);
   const lang = s.uiLang;
 
   // Daily verse: keep the rolling 30-day window of local notifications topped up. Also redone each time the app
@@ -156,16 +158,16 @@ export function Shell() {
         </View>
       </Animated.View>
 
-      {welcome && (
+      <Presence visible={!!welcome} fill from="bottom" distance={16}>
         <Pressable
           onPress={() => setWelcome(null)}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           style={[styles.welcome, { bottom: Math.max(insets.bottom, 10) + TAB_BAR_HEIGHT + 12, backgroundColor: colors.text }]}
         >
-          <Text style={[{ color: colors.bg, fontSize: 15, fontWeight: '600', textAlign: 'center' }, scriptStyle(welcome, 15, true, 1.5)]}>{welcome}</Text>
+          <Text style={[{ color: colors.bg, fontSize: 15, fontWeight: '600', textAlign: 'center' }, scriptStyle(welcomeText, 15, true, 1.5)]}>{welcomeText}</Text>
         </Pressable>
-      )}
+      </Presence>
 
       <MarksSheet
         visible={nav.panel === 'marks'}

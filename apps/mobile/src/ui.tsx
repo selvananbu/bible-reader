@@ -13,6 +13,9 @@ export const pageMargin = (width: number) => (width < 360 ? SPACE.lg : SPACE.xl)
 /** Web: wrap long labels only between words, never inside a Tamil word (same as the header chips). */
 export const KEEP_WORDS = (Platform.OS === 'web' ? { wordBreak: 'keep-all', overflowWrap: 'normal' } : {}) as object;
 
+/** The platform's own share symbol: three connected dots on Android, a box with an up arrow on iPhone. */
+export const SHARE_ICON = Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline';
+
 // Buttons inside a ButtonRow share the width, so they use tighter side padding to leave room for Tamil labels.
 const Compact = createContext(false);
 

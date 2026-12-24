@@ -1,9 +1,10 @@
 import { addRecent, popularRows, suggest, t, type Suggestion } from '@bible/core';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { overlayClosed, overlayOpened } from './overlay';
+import { usePresence } from './motion';
 import { useSettings } from './settings';
 import { isTamil, scriptStyle, TAMIL_FONT } from './theme';
 
@@ -40,6 +41,8 @@ export function SearchOverlay({ visible, onClose, onRead, onSearch }: {
     return () => (clearTimeout(id), overlayClosed());
   }, [visible]);
 
+  // Drops down from the top with the app's motion, and lifts away before closing (motion.tsx).
+  const { mounted, progress } = usePresence(visible);
   const recent = s.recentSearches ?? [];
   const rows: Row[] = q.trim()
     ? suggest(q, lang)
@@ -61,9 +64,17 @@ export function SearchOverlay({ visible, onClose, onRead, onSearch }: {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={t(lang, 'closeSearch')} />
-      <View style={[styles.panel, { backgroundColor: colors.bg, paddingTop: insets.top + 8 }]}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View style={[styles.backdrop, { opacity: progress }]}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t(lang, 'closeSearch')} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.panel,
+          { backgroundColor: colors.bg, paddingTop: insets.top + 8 },
+          { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) }] },
+        ]}
+      >
         <View style={[styles.bar, { borderBottomColor: colors.border }]}>
           <Pressable onPress={onClose} style={styles.round} accessibilityRole="button" accessibilityLabel={t(lang, 'closeSearch')} hitSlop={4}>
             <Ionicons name="chevron-back" size={26} color={colors.text} />
@@ -118,7 +129,7 @@ export function SearchOverlay({ visible, onClose, onRead, onSearch }: {
             </Pressable>
           )}
         />
-      </View>
+      </Animated.View>
     </Modal>
   );
 }

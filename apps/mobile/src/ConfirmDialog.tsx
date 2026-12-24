@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useState, type ComponentProps } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, type ComponentProps } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { usePresence } from './motion';
 import { overlayClosed, overlayOpened } from './overlay';
 import { useSettings } from './settings';
 import { scriptStyle } from './theme';
@@ -38,27 +39,17 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const { colors, scheme } = useSettings();
-  const [anim] = useState(() => new Animated.Value(0));
+  // Fades and grows in, and fades out before the dialog closes (it used to vanish at once).
+  const { mounted, progress: anim } = usePresence(visible);
   useEffect(() => {
     if (!visible) return;
     overlayOpened();
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .catch(() => false)
-      .then((reduce) => {
-        if (!live) return;
-        anim.setValue(0);
-        Animated.timing(anim, { toValue: 1, duration: reduce ? 0 : 180, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-      });
-    return () => {
-      live = false;
-      overlayClosed();
-    };
-  }, [visible, anim]);
+    return overlayClosed;
+  }, [visible]);
 
   const danger = scheme === 'dark' ? '#F2797B' : '#C62828';
   return (
-    <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onCancel}>
+    <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onCancel}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: anim }]}>
         <Pressable style={{ flex: 1 }} onPress={onCancel} accessibilityLabel={cancelLabel} />
       </Animated.View>

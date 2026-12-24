@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
-import { Button, ButtonRow } from './ui';
+import { Button, ButtonRow, SHARE_ICON } from './ui';
+import { Presence, useLastWhile } from './motion';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 import { CrossRefsSheet } from './CrossRefsSheet';
@@ -34,6 +35,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
   const { width } = useWindowDimensions();
   const lang = s.uiLang;
   const [toast, setToast] = useState<string | null>(null);
+  const toastText = useLastWhile(toast, !!toast);
   const [noteOpen, setNoteOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const firstKey = toKey({ book, chapter, verse: selected[0] ?? 1 });
@@ -81,7 +83,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
           { key: 'insights', icon: 'bulb-outline', label: t(lang, 'insightsShort'), onPress: () => setPeopleKey(single) },
         ] as ActionSpec[])
       : ([{ key: 'copy', icon: 'copy-outline', label: t(lang, 'copy'), onPress: copy }] as ActionSpec[])),
-    { key: 'share', icon: 'share-outline', label: t(lang, 'share'), onPress: share },
+    { key: 'share', icon: SHARE_ICON, label: t(lang, 'share'), onPress: share },
   ];
   // Pick the layout from the real width of the longest label in this language and font size (so it holds for
   // Tamil fonts and larger system text too): one row at 12pt, else one row at 11pt, else two even rows at 12pt.
@@ -102,11 +104,11 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
 
   return (
     <View style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
-      {toast && (
+      <Presence visible={!!toast} fill from="bottom" distance={8}>
         <View style={[styles.toast, { backgroundColor: colors.text }]} accessibilityLiveRegion="polite">
-          <Text style={{ color: colors.bg, fontWeight: '600' }}>{toast}</Text>
+          <Text style={{ color: colors.bg, fontWeight: '600' }}>{toastText}</Text>
         </View>
-      )}
+      </Presence>
       <View style={styles.row}>
         <Text style={[styles.count, { color: colors.muted }]} numberOfLines={1}>
           {selected.length} {t(lang, 'selected')}

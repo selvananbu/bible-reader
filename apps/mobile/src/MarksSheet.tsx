@@ -2,6 +2,7 @@ import { bookName, exportMarks, fromKey, listMarks, removeMark, t } from '@bible
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Button, SHARE_ICON } from './ui';
 import { ConfirmDialog } from './ConfirmDialog';
 import { shareGuarded } from './overlay';
 import { store } from './content';
@@ -101,9 +102,10 @@ export function MarksSheet({ visible, onClose, onOpenVerse }: { visible: boolean
         );
       })}
       {Object.keys(marks).length > 0 && (
-        <Pressable onPress={() => shareGuarded({ message: exportMarks(marks) })} style={[styles.filter, { borderColor: colors.border, alignSelf: 'flex-start', marginTop: 12 }]} accessibilityRole="button">
-          <Text style={{ color: colors.text }}>⇩ {t(lang, 'exportMarks')}</Text>
-        </Pressable>
+        <View style={{ alignSelf: 'flex-start', marginTop: 16 }}>
+          {/* Opens the phone's share sheet with all marks as text, so it uses the platform's share symbol. */}
+          <Button label={t(lang, 'exportMarks')} icon={SHARE_ICON} onPress={() => shareGuarded({ message: exportMarks(marks) })} />
+        </View>
       )}
       <ConfirmDialog
         visible={confirm !== null}

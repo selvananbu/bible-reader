@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
+import { usePresence } from './motion';
 import { overlayClosed, overlayOpened } from './overlay';
 import { scriptStyle } from './theme';
 import { pageMargin } from './ui';
@@ -17,8 +18,8 @@ export function Sheet({ visible, title, subtitle, onClose, children, footer }: {
   const { colors, s } = useSettings();
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
-  const [progress] = useState(() => new Animated.Value(0));
-  const [mounted, setMounted] = useState(visible);
+  // Slides up with a gentle slow-down and slides away a little quicker (motion.tsx), staying mounted until it's gone.
+  const { mounted, progress } = usePresence(visible);
   // While the sheet is up (and just after it closes), taps on the page behind are ignored: the tap that closes
   // a sheet only closes it.
   useEffect(() => {
@@ -26,28 +27,6 @@ export function Sheet({ visible, title, subtitle, onClose, children, footer }: {
     overlayOpened();
     return overlayClosed;
   }, [visible]);
-  // Mount as soon as it should show (adjusted during render, as React recommends).
-  if (visible && !mounted) setMounted(true);
-
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .catch(() => false)
-      .then((reduce) => {
-        if (!live) return;
-        Animated.timing(progress, {
-          toValue: visible ? 1 : 0,
-          duration: reduce ? 0 : visible ? 260 : 200,
-          easing: visible ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
-          useNativeDriver: true,
-        }).start(({ finished }) => {
-          if (finished && !visible) setMounted(false);
-        });
-      });
-    return () => {
-      live = false;
-    };
-  }, [visible, progress]);
 
   return (
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>

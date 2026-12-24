@@ -8,6 +8,7 @@ import { loadCards, loadEntities, loadInsightIndex } from './remote';
 import { Button } from './ui';
 import { useSettings } from './settings';
 import { scriptStyle } from './theme';
+import { FadeIn } from './motion';
 import { Sheet, useLastValue } from './Sheet';
 
 const ICON = { person: '👤', place: '📍', group: '👥' } as const;
@@ -119,7 +120,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                 <Text style={{ color: colors.muted }}>{expanded ? '▾' : '▸'}</Text>
               </Pressable>
               {expanded && (
-                <View style={styles.body}>
+                <FadeIn style={styles.body}>
                   {!!entityText(e, lang).summary && (
                     <Text style={[{ color: colors.text, fontSize: 16, lineHeight: 24 }, scriptStyle(entityText(e, lang).summary, 16)]}>{entityText(e, lang).summary}</Text>
                   )}
@@ -155,7 +156,7 @@ export function InsightsSheet({ verseKey: openKey, onClose, onOpen }: { verseKey
                     )}
                     {e.geo && <Button size="md" variant="tonal" icon="location-outline" label={t(lang, 'onMap')} onPress={() => Linking.openURL(mapUrl(e.geo!))} />}
                   </View>
-                </View>
+                </FadeIn>
               )}
             </View>
           );

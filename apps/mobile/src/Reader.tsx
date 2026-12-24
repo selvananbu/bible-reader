@@ -11,6 +11,7 @@ import { guard } from './overlay';
 import { highlightBg, useMarks } from './marks';
 import { scriptStyle } from './theme';
 import { VerseActions } from './VerseActions';
+import { Presence, useLastWhile } from './motion';
 import { useNav } from './nav';
 import { AaButton, BookChip, VersionChip } from './HeaderChips';
 
@@ -31,6 +32,7 @@ export function Reader() {
   const [verses, setVerses] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[] | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  const barSelected = useLastWhile(selected, selected.length > 0);
   // While verses are selected the verse action bar takes the tab bar's place, and the top bar stays in view.
   const { setTabsAway, show } = chrome;
   const selecting = selected.length > 0;
@@ -342,11 +344,12 @@ export function Reader() {
       </Animated.View>
       <View pointerEvents="none" style={[styles.statusCover, { height: insets.top, backgroundColor: colors.bg }]} />
 
-      {selected.length > 0 && (
+      {/* The action bar slides up when verses are picked and slides away (showing the last picks) when cleared. */}
+      <Presence visible={selected.length > 0} fill from="bottom" distance={40}>
         <VerseActions
           book={s.book}
           chapter={s.chapter}
-          selected={selected}
+          selected={barSelected}
           verses={verses}
           version={current}
           initialTool={initialTool}
@@ -355,7 +358,7 @@ export function Reader() {
             setInitialTool(null);
           }}
         />
-      )}
+      </Presence>
     </View>
   );
 }

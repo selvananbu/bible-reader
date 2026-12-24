@@ -2,6 +2,7 @@ import { BOOKS, bookName, chapterCount, parseReference, t, type SectionKey } fro
 import { useState } from 'react';
 import { scriptStyle } from './theme';
 import { KEEP_WORDS, pageMargin } from './ui';
+import { FadeIn } from './motion';
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
@@ -133,7 +134,7 @@ export function BookPicker({
         </>
       )}
       {book && (
-        <>
+        <FadeIn key={book}>
           <Pressable onPress={() => setBook(null)} style={styles.back} accessibilityRole="button">
             <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>‹ {section ? t(lang, section.key) : t(lang, 'chooseBook')}</Text>
           </Pressable>
@@ -145,7 +146,7 @@ export function BookPicker({
               </Pressable>
             ))}
           </View>
-        </>
+        </FadeIn>
       )}
     </Sheet>
   );
