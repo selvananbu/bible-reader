@@ -1,7 +1,7 @@
 import { chapterCount, t, toKey } from '@bible/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, FlatList, PixelRatio, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 import { isBundled, store } from './content';
@@ -30,6 +30,10 @@ export function Reader() {
   const chrome = useChrome();
   const [barH, setBarH] = useState(60);
   const [verses, setVerses] = useState<string[]>([]);
+  // Verse-number column wide enough for the chapter's longest number at the reading size and the phone's font
+  // scale, so "172" never stacks into "17 / 2"; the bookmark star sits under the number.
+  const noFont = s.textSize * 0.7;
+  const noW = Math.max(slim ? 28 : 32, Math.ceil(noFont * PixelRatio.getFontScale() * 0.62 * String(verses.length || 1).length) + 6);
   const [compare, setCompare] = useState<string[] | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const barSelected = useLastWhile(selected, selected.length > 0);
@@ -240,10 +244,12 @@ export function Reader() {
             isSel && { backgroundColor: mark?.highlight ? highlightBg(mark.highlight, scheme) : colors.chipBg, borderBottomColor: colors.accent, borderBottomWidth: 2 },
           ]}
         >
-          <Text style={[styles.no, slim && styles.noSlim, { color: colors.verseNo, fontSize: s.textSize * 0.7 }]}>
-            {n}
-            {mark?.bookmark ? <Text style={{ color: '#C98A00' }}> ★</Text> : null}
-          </Text>
+          <View style={[styles.no, { width: noW }]} accessibilityLabel={mark?.bookmark ? `${n} ★` : undefined}>
+            <Text style={{ color: colors.verseNo, fontSize: noFont, fontWeight: '700' }} numberOfLines={1}>
+              {n}
+            </Text>
+            {mark?.bookmark ? <Text style={{ color: '#C98A00', fontSize: noFont }}>★</Text> : null}
+          </View>
           <View style={{ flex: 1 }}>
             {body(text)}
             {!!mark?.note && <Text style={{ color: colors.muted, fontStyle: 'italic', fontSize: s.textSize * 0.75, marginTop: 4 }}>✎ {mark.note}</Text>}
@@ -259,7 +265,7 @@ export function Reader() {
         </Pressable>
       );
     },
-    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash, chrome, slim],
+    [verses, compare, colors, s.textSize, s.uiLang, other, sideBySide, marks, selected, scheme, s.book, s.chapter, flash, chrome, noFont, noW],
   );
 
 
@@ -319,7 +325,7 @@ export function Reader() {
         ListHeaderComponent={
           sideBySide && other ? (
             <View style={[styles.verse, styles.verseRow, { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8 }]}>
-              <View style={[styles.no, slim && styles.noSlim]} />
+              <View style={[styles.no, { width: noW }]} />
               <Text style={[styles.colLabel, { color: colors.muted }]}>{current.name}</Text>
               <Text style={[styles.colLabel, { color: colors.muted }]}>{other.name}</Text>
             </View>
@@ -410,8 +416,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingVertical: 16, width: '100%', alignSelf: 'center' },
   verse: { flexDirection: 'row', marginBottom: 6, paddingVertical: 4, paddingHorizontal: 6, marginHorizontal: -6, borderRadius: 8 },
   verseRow: { gap: 24 },
-  no: { width: 32, fontWeight: '700', paddingTop: 4 },
-  noSlim: { width: 28 },
+  no: { width: 32, flexShrink: 0, paddingTop: 4, alignItems: 'flex-start' },
   altSide: { flex: 1 },
   altStack: { marginTop: 6, paddingLeft: 10, borderLeftWidth: 3 },
   altLabel: { fontSize: 12, fontWeight: '700' },

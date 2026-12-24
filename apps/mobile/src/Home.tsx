@@ -56,7 +56,7 @@ export function Home() {
   const lang = s.uiLang;
   const nl = useSettings().nameLang; // book names follow the Bible being read
   // Tamil section names are long single words: under 400 wide the Jump to tiles become one full-width row each.
-  const tileRows = lang === 'ta' && width < 400;
+  const tileRows = lang === 'ta' && width < 480;
   const version = store.versions().find((v) => v.id === s.version) ?? store.versions()[0]!;
   const [now] = useState(() => new Date());
   const greet = greetingKey(now);
@@ -230,7 +230,7 @@ export function Home() {
               style={({ pressed }) => [styles.jtab, tileRows && styles.jrow, { borderColor: colors.border, borderLeftColor: SECTION_COLOR[sec.key], backgroundColor: pressed ? colors.chipBg : colors.bg }]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={[{ color: colors.text, fontWeight: '700', fontSize: 16 }, scriptStyle(t(lang, sec.key), 16, true, 1.35), KEEP_WORDS]} numberOfLines={2}>{t(lang, sec.key)}</Text>
+                <Text style={[{ color: colors.text, fontWeight: '700', fontSize: 16 }, scriptStyle(t(lang, sec.key), 16, true, 1.35), KEEP_WORDS]} numberOfLines={2} maxFontSizeMultiplier={1.2}>{t(lang, sec.key)}</Text>
                 <Text style={[{ color: colors.muted, fontSize: 13 }, scriptStyle(t(lang, 'booksCount', { n: 1 }), 13, false, 1.4)]}>{t(lang, 'booksCount', { n: sec.last - sec.first + 1 })}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -240,9 +240,9 @@ export function Home() {
         <BookPicker visible={sheetOpen} section={sheet} onClose={() => setSheetOpen(false)} onSearch={(q) => nav.search(q)} onPicked={() => nav.go('read')} />
 
         <View style={styles.secRow}>
-          <Text style={[styles.sec, { color: colors.text }]} accessibilityRole="header">{t(lang, 'myMarks')}</Text>
+          <Text style={[styles.sec, { color: colors.text, flexShrink: 1 }]} accessibilityRole="header">{t(lang, 'myMarks')}</Text>
           {recent.length > 0 && (
-            <Pressable onPress={guard(() => nav.openPanel('marks'))} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Pressable onPress={guard(() => nav.openPanel('marks'))} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', flexShrink: 0 }}>
               <Text style={{ color: colors.accent, fontWeight: '700' }}>{t(lang, 'seeAll')} ›</Text>
             </Pressable>
           )}
@@ -333,12 +333,12 @@ const styles = StyleSheet.create({
   excerpt: { fontSize: 17, lineHeight: 26, marginBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sec: { fontSize: 19, fontWeight: '800', marginTop: 8 },
-  secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  secRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { width: '48%', flexGrow: 1, minHeight: 104, borderRadius: 16, padding: 14, gap: 4, justifyContent: 'flex-end' },
   tileIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 'auto' },
-  jtab: { width: '48%', flexGrow: 1, height: 64, borderRadius: 14, borderWidth: 1.5, borderLeftWidth: 5, paddingLeft: 12, paddingRight: 8, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  jrow: { width: '100%', height: undefined, minHeight: 64, paddingLeft: 16, paddingRight: 12 },
+  jtab: { width: '48%', flexGrow: 1, minHeight: 64, borderRadius: 14, borderWidth: 1.5, borderLeftWidth: 5, paddingLeft: 12, paddingRight: 8, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  jrow: { width: '100%', minHeight: 64, paddingLeft: 16, paddingRight: 12 },
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, padding: 18, textAlign: 'center', lineHeight: 23, fontSize: 16 },
   mark: { borderWidth: 1, borderLeftWidth: 5, borderRadius: 12, padding: 12, gap: 4 },
   tools: { borderRadius: 16, overflow: 'hidden', gap: StyleSheet.hairlineWidth },

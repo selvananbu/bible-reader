@@ -14,3 +14,4 @@ export * from './insights';
 export * from './fuzzy';
 export * from './legal';
 export * from './suggest';
+export * from './bookWidths';

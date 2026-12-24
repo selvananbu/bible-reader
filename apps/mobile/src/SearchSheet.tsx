@@ -116,9 +116,14 @@ export function SearchSheet({ visible, initialQuery, onClose, onOpenVerse }: { v
                 onPress={() => (setScope(k), setShown(PAGE))}
                 accessibilityRole="button"
                 accessibilityState={{ selected: scope === k }}
+                accessibilityLabel={t(lang, label)}
                 style={[styles.scope, styles.scopeCell, { borderColor: scope === k ? colors.accent : colors.border, backgroundColor: scope === k ? colors.chipBg : colors.surface }]}
               >
-                <Text style={[{ color: colors.text, fontSize: 14, textAlign: 'center', fontWeight: scope === k ? '700' : '500' }, KEEP_WORDS]} numberOfLines={2}>{t(lang, label)}</Text>
+                {/* Always bold (the chosen one shows by its border and fill), so picking a chip never re-wraps it; a shorter
+                    Tamil word on screen for the whole Bible, the full words for the screen reader. */}
+                <Text style={[{ color: colors.text, fontSize: 14, textAlign: 'center', fontWeight: '700' }, KEEP_WORDS]} numberOfLines={2} maxFontSizeMultiplier={1.2}>
+                  {t(lang, k === 'all' ? 'scopeAllShort' : label)}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -167,7 +172,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, minWidth: 0, minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
   hint: { fontSize: 14, lineHeight: 20, marginTop: 6 },
-  scopeCell: { flex: 1, minHeight: 52, paddingHorizontal: 8 },
+  scopeCell: { flex: 1, minHeight: 52, paddingHorizontal: 4 },
   scope: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   hit: { borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
 });

@@ -179,5 +179,5 @@ const styles = StyleSheet.create({
   body: { padding: 14, gap: 10 },
   famRow: { flexDirection: 'row', gap: 8 },
   chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
+  chip: { minHeight: 44, minWidth: 44, alignItems: 'center', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1.5, justifyContent: 'center' },
 });

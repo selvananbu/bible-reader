@@ -48,7 +48,9 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={`${v.abbrev}, ${v.name}${active ? `, ${t(s.uiLang, 'readingNow')}` : comparing ? `, ${t(s.uiLang, 'comparing')}` : ''}`}
-                    style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}
+                    // At least 180 wide: at large system font the Compare button wraps below rather than squeezing
+                    // the description until its words split.
+                    style={{ flexGrow: 1, flexShrink: 1, flexBasis: 180, minHeight: 44, justifyContent: 'center' }}
                   >
                     <View style={styles.titleRow}>
                       <Text style={[styles.abbrev, { color: colors.text }]}>{v.abbrev}</Text>
@@ -78,7 +80,7 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
                         set({ compareWith: v.id });
                         onClose();
                       }}
-                      style={{ marginLeft: 8, alignSelf: 'center' }}
+                      style={{ alignSelf: 'center' }}
                     />
                   )}
                   {comparing && (
@@ -114,7 +116,7 @@ export function VersionSheet({ visible, onClose }: { visible: boolean; onClose: 
 const styles = StyleSheet.create({
   group: { marginBottom: 16 },
   lang: { fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, padding: 14, borderRadius: 12, borderWidth: 1.5, marginBottom: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 8, alignItems: 'center', minHeight: 64, padding: 14, borderRadius: 12, borderWidth: 1.5, marginBottom: 8 },
   abbrev: { fontSize: 20, fontWeight: '700' },
   titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },

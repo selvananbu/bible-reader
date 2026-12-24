@@ -95,7 +95,8 @@ export function ButtonRow({ children, style }: { children: ReactNode; style?: St
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.sm, borderWidth: 1.5 },
   lg: { minHeight: 52, borderRadius: 14, paddingHorizontal: SPACE.xl },
-  md: { minHeight: 44, borderRadius: 12, paddingHorizontal: SPACE.lg, alignSelf: 'flex-start' },
+  // maxWidth + flexShrink: inside a wrapping row the button wraps its label instead of running off the card.
+  md: { minHeight: 44, borderRadius: 12, paddingHorizontal: SPACE.lg, alignSelf: 'flex-start', maxWidth: '100%', flexShrink: 1 },
   compact: { paddingHorizontal: SPACE.md, gap: 6 },
   label: { fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   row: { flexDirection: 'row', gap: SPACE.md },

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SWATCH, useMarks } from './marks';
-import { Button, ButtonRow, SHARE_ICON } from './ui';
+import { Button, ButtonRow, KEEP_WORDS, SHARE_ICON } from './ui';
 import { Presence, useLastWhile } from './motion';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
@@ -110,7 +110,7 @@ export function VerseActions({ book, chapter, selected, verses, version, initial
         </View>
       </Presence>
       <View style={styles.row}>
-        <Text style={[styles.count, { color: colors.muted }]} numberOfLines={1}>
+        <Text style={[styles.count, { color: colors.muted }, KEEP_WORDS]} numberOfLines={2} maxFontSizeMultiplier={1.15}>
           {selected.length} {t(lang, 'selected')}
         </Text>
         <View style={styles.swatches}>
@@ -253,8 +253,8 @@ function Btn({ icon, label, onPress, active, colors, size }: ActionSpec & { colo
 const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 6 },
   row: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
-  count: { flexShrink: 1, fontSize: 14, fontWeight: '600', marginRight: 4 },
-  swatches: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
+  count: { flexShrink: 1, minWidth: 0, fontSize: 14, lineHeight: 18, fontWeight: '600', marginRight: 4 },
+  swatches: { flex: 1, flexShrink: 0, flexDirection: 'row', justifyContent: 'center' },
   swatchHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(0,0,0,0.18)' },

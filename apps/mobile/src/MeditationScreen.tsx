@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { bookName, fromKey, meditationFor, setNote, t } from '@bible/core';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { PixelRatio, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { store } from './content';
 import { useMarks } from './marks';
 import { useNav } from './nav';
-import { Button, ButtonRow } from './ui';
-import { scriptStyle } from './theme';
+import { Button, ButtonRow, KEEP_WORDS } from './ui';
+import { isTamil, scriptStyle } from './theme';
 import { useSettings } from './settings';
 import { TAB_BAR_SPACE, useChrome } from './chrome';
 
@@ -17,6 +17,7 @@ import { TAB_BAR_SPACE, useChrome } from './chrome';
  */
 export function MeditationScreen() {
   const { s, set, colors } = useSettings();
+  const { width } = useWindowDimensions();
   const chrome = useChrome();
   const insets = useSafeAreaInsets();
   const { marks, update } = useMarks();
@@ -62,7 +63,7 @@ export function MeditationScreen() {
           </Text>
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <View style={[styles.card, width < 360 && { padding: 12 }, { backgroundColor: colors.surface }]}>
           {step === -1 && (
             <>
               <Text style={{ color: colors.text, fontSize: 18, lineHeight: 26 }}>{t(lang, 'meditationDesc')}.</Text>
@@ -84,7 +85,12 @@ export function MeditationScreen() {
                 ))}
               </View>
               <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{cur.title[lang]}</Text>
-              <Text style={{ color: colors.text, fontSize: 19, lineHeight: 29 }}>{cur.body[lang]}</Text>
+              <Text
+                style={[{ color: colors.text, fontSize: 19, lineHeight: 29 }, isTamil(cur.body[lang]) && { fontSize: 17 }, scriptStyle(cur.body[lang], 17, false, 1.6), KEEP_WORDS]}
+                maxFontSizeMultiplier={1.4}
+              >
+                {cur.body[lang]}
+              </Text>
               {cur.id === 'reflect' && (
                 <>
                   <Text style={{ color: colors.muted, marginTop: 6 }}>{t(lang, 'yourReflection')}</Text>
@@ -98,18 +104,33 @@ export function MeditationScreen() {
                   {saved && <Text style={{ color: colors.accent }}>✓ {t(lang, 'reflectionSaved')}</Text>}
                 </>
               )}
-              <ButtonRow style={{ marginTop: 4 }}>
-                <Button label={t(lang, 'prevStep')} icon="arrow-back" onPress={() => setStep((n) => n - 1)} />
-                <Button
-                  variant="primary"
-                  label={step === steps.length - 1 ? t(lang, 'done') : t(lang, 'nextStep')}
-                  iconRight={step === steps.length - 1 ? 'checkmark' : 'arrow-forward'}
-                  onPress={() => {
-                    if (cur.id === 'reflect' && reflection.trim() && !saved) save();
-                    setStep((n) => n + 1);
-                  }}
-                />
-              </ButtonRow>
+              {/* Under 400 wide the words alone say Back / Next / Done (icons dropped to leave room); with Tamil at a
+                  large system font the two buttons stack, the main one first, as in the confirm dialog. */}
+              {(() => {
+                const next = (
+                  <Button
+                    variant="primary"
+                    label={step === steps.length - 1 ? t(lang, 'done') : t(lang, 'nextStep')}
+                    iconRight={width >= 400 ? (step === steps.length - 1 ? 'checkmark' : 'arrow-forward') : undefined}
+                    onPress={() => {
+                      if (cur.id === 'reflect' && reflection.trim() && !saved) save();
+                      setStep((n) => n + 1);
+                    }}
+                  />
+                );
+                const back = <Button label={t(lang, 'prevStep')} icon={width >= 400 ? 'arrow-back' : undefined} onPress={() => setStep((n) => n - 1)} />;
+                return lang === 'ta' && PixelRatio.getFontScale() >= 1.25 ? (
+                  <View style={{ gap: 12, marginTop: 4 }}>
+                    {next}
+                    {back}
+                  </View>
+                ) : (
+                  <ButtonRow style={{ marginTop: 4 }}>
+                    {back}
+                    {next}
+                  </ButtonRow>
+                );
+              })()}
             </>
           )}
 
@@ -140,7 +161,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   verse: { borderRadius: 16, padding: 16 },
-  card: { borderRadius: 16, padding: 16, gap: 10 },
+  card: { borderRadius: 16, padding: 16, gap: 10 }, // padding trimmed to 12 on narrow phones (below)
   dots: { flexDirection: 'row', gap: 6 },
   dot: { flex: 1, height: 6, borderRadius: 3 },
   title: { fontSize: 26, fontWeight: '800', marginTop: 4 },

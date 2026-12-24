@@ -101,11 +101,12 @@ export function Shell() {
     return () => sub.remove();
   }, [screen, panel, openPanel, go]);
   // Standard iOS-style tab icons (Ionicons): outline when idle, filled when selected.
-  const tabs: { key: string; label: string; icon: TabIcon; active: boolean; onPress: () => void }[] = [
+  const tabs: { key: string; label: string; a11y?: string; icon: TabIcon; active: boolean; onPress: () => void }[] = [
     { key: 'home', label: t(lang, 'home'), icon: 'home', active: nav.screen === 'home' && !nav.panel, onPress: () => (close(), nav.go('home')) },
-    { key: 'read', label: t(lang, 'books'), icon: 'book', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
+    // Tab labels: short words on screen (Tamil ones fit narrow phones), the full words for the screen reader.
+    { key: 'read', label: t(lang, 'tabBooks'), a11y: t(lang, 'books'), icon: 'book', active: nav.screen === 'read' && !nav.panel, onPress: () => (close(), nav.go('read')) },
     { key: 'search', label: t(lang, 'search'), icon: 'search', active: nav.panel === 'search' || nav.panel === 'find', onPress: () => nav.openPanel('find') },
-    { key: 'marks', label: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
+    { key: 'marks', label: t(lang, 'tabMarks'), a11y: t(lang, 'myMarks'), icon: 'bookmark', active: nav.panel === 'marks', onPress: () => nav.openPanel('marks') },
   ];
 
   // Until saved settings are read (a few milliseconds), keep showing the splash colour
@@ -142,7 +143,7 @@ export function Shell() {
               onPress={guard(tab.onPress)}
               accessibilityRole="tab"
               accessibilityState={{ selected: tab.active }}
-              accessibilityLabel={tab.label}
+              accessibilityLabel={tab.a11y ?? tab.label}
               style={styles.tab}
             >
               {/* Always keep a background and never let Android flatten this view: adding the
@@ -150,7 +151,7 @@ export function Shell() {
               <View collapsable={false} style={[styles.pill, { backgroundColor: tab.active ? colors.chipBg : 'transparent' }]}>
                 <Ionicons name={tab.active ? tab.icon : `${tab.icon}-outline`} size={22} color={tab.active ? colors.accent : colors.muted} />
               </View>
-              <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9}>
+              <Text style={[styles.tabLabel, { color: tab.active ? colors.accent : colors.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
                 {tab.label}
               </Text>
             </Pressable>

@@ -11,7 +11,7 @@ import { Button } from './ui';
 
 /** FR-6 themes, FR-10 text size, FR-3 UI language. Changes apply live and persist. */
 export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boolean; onClose: () => void; notifyDenied?: boolean }) {
-  const { s, set, colors, switchLanguage } = useSettings();
+  const { s, set, colors, switchLanguage, scheme } = useSettings();
   const lang = s.uiLang;
   // Android 12+: without "Alarms & reminders" the morning verse can arrive late, so offer to allow it.
   const [onTime, setOnTime] = useState(true);
@@ -84,7 +84,7 @@ export function SettingsSheet({ visible, onClose, notifyDenied }: { visible: boo
           </View>
           {notifyDenied && (
             <View style={{ marginTop: 12, gap: 10 }}>
-              <Text style={[{ color: '#C62828', fontSize: 15 }, scriptStyle(t(lang, 'notificationsDenied'), 15, false, 1.6)]}>{t(lang, 'notificationsDenied')}</Text>
+              <Text style={[{ color: scheme === 'dark' ? '#F2797B' : '#C62828', fontSize: 15 }, scriptStyle(t(lang, 'notificationsDenied'), 15, false, 1.6)]}>{t(lang, 'notificationsDenied')}</Text>
               {/* Android stops showing the permission prompt after two refusals: the phone's settings are the way back. */}
               <Button label={t(lang, 'openPhoneSettings')} icon="settings-outline" onPress={() => Linking.openSettings().catch(() => {})} />
             </View>

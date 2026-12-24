@@ -5,6 +5,7 @@ import { Animated, FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextI
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { overlayClosed, overlayOpened } from './overlay';
 import { usePresence } from './motion';
+import { KEEP_WORDS } from './ui';
 import { useSettings } from './settings';
 import { isTamil, scriptStyle, TAMIL_FONT } from './theme';
 
@@ -123,7 +124,7 @@ export function SearchOverlay({ visible, onClose, onRead, onSearch }: {
               accessibilityRole="button"
             >
               <Ionicons name={ICON[item.kind]} size={22} color={colors.muted} />
-              <Text style={[styles.rowText, { color: colors.text }, scriptStyle(rowLabel(item), 17)]} numberOfLines={1}>
+              <Text style={[styles.rowText, { color: colors.text }, scriptStyle(rowLabel(item), 17), KEEP_WORDS]} numberOfLines={2}>
                 {rowLabel(item)}
               </Text>
             </Pressable>

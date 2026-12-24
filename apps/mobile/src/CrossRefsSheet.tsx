@@ -67,7 +67,7 @@ export function CrossRefsSheet({ verseKey: openKey, onClose, onOpen }: { verseKe
       <Text
         onPress={() => Linking.openURL('https://www.openbible.info/labs/cross-references/')}
         accessibilityRole="link"
-        style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}
+        style={{ color: colors.muted, fontSize: 12, marginTop: 4, minHeight: 44, paddingVertical: 14 }}
       >
         {XREF_ATTRIBUTION}
       </Text>

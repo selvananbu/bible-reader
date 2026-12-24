@@ -8,7 +8,7 @@ import { allowOnTime, askNotificationPermission, onTimeAllowed } from './notific
 import { useSettings } from './settings';
 import type { ThemeMode } from './theme';
 import { scriptStyle } from './theme';
-import { Button, SHARE_ICON, SPACE } from './ui';
+import { Button, KEEP_WORDS, SHARE_ICON, SPACE } from './ui';
 import { DEFAULT_UI_LANG, LANGS, MENUS_SEPARATE, SINGLE_LANGUAGE } from './variant';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -90,9 +90,6 @@ export function Onboarding({ onDone }: { onDone?: (message: string) => void }) {
           <Hero icon="text" colors={colors} />
           <Title text={t(lang, 'tour2Title')} color={colors.text} />
           <Body text={t(lang, 'tour2Body')} color={colors.muted} />
-          <View style={[styles.sample, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[{ color: colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.5 }, scriptStyle(t(lang, 'tour2Sample'), s.textSize)]}>{t(lang, 'tour2Sample')}</Text>
-          </View>
           <View style={styles.row}>
             <Button label="A−" accessibilityLabel={t(lang, 'smallerText')} onPress={() => set({ textSize: Math.max(14, s.textSize - 2) })} style={{ flex: 1 }} />
             <Button label="A+" accessibilityLabel={t(lang, 'largerText')} onPress={() => set({ textSize: Math.min(36, s.textSize + 2) })} style={{ flex: 1 }} />
@@ -107,11 +104,20 @@ export function Onboarding({ onDone }: { onDone?: (message: string) => void }) {
                 style={[styles.seg, { borderColor: s.theme === m ? colors.accent : colors.border, backgroundColor: s.theme === m ? colors.chipBg : colors.surface }]}
               >
                 <Ionicons name={m === 'light' ? 'sunny-outline' : m === 'dark' ? 'moon-outline' : 'phone-portrait-outline'} size={20} color={s.theme === m ? colors.accent : colors.text} />
-                <Text style={{ color: colors.text, fontWeight: s.theme === m ? '700' : '500' }} numberOfLines={1}>
+                <Text
+                  style={[{ color: colors.text, fontWeight: s.theme === m ? '700' : '500', textAlign: 'center', flexShrink: 1 }, width < 360 && { fontSize: 13 }, KEEP_WORDS]}
+                  numberOfLines={2}
+                  maxFontSizeMultiplier={lang === 'ta' ? 1.05 : 1.15}
+                >
                   {t(lang, m === 'light' ? 'themeLight' : m === 'dark' ? 'themeDark' : 'themeSystem')}
                 </Text>
               </Pressable>
             ))}
+          </View>
+          {/* Text size and theme controls come first, so they stay on screen on short phones even with a large
+              sample verse below them. */}
+          <View style={[styles.sample, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[{ color: colors.text, fontSize: s.textSize, lineHeight: s.textSize * 1.5 }, scriptStyle(t(lang, 'tour2Sample'), s.textSize)]}>{t(lang, 'tour2Sample')}</Text>
           </View>
         </Page>
 

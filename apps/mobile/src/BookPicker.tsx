@@ -1,9 +1,10 @@
-import { BOOKS, bookName, chapterCount, parseReference, t, type SectionKey } from '@bible/core';
+import { BOOK_NAME_WIDTHS, BOOKS, bookName, chapterCount, parseReference, t, type SectionKey } from '@bible/core';
+import { bookLabel } from './HeaderChips';
 import { useState } from 'react';
 import { scriptStyle } from './theme';
 import { KEEP_WORDS, pageMargin } from './ui';
 import { FadeIn } from './motion';
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { PixelRatio, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSettings } from './settings';
 import { Sheet } from './Sheet';
 
@@ -31,14 +32,25 @@ export function BookPicker({
   const [gridW, setGridW] = useState(0);
   const lang = s.uiLang;
   const nl = useSettings().nameLang; // book names follow the Bible being read
-  // A Tamil book name with one very long word (நியாயாதிபதிகள்) can't wrap, so that name alone gets a slightly
-  // smaller size that fits its tile (two tiles a row, 12 px padding; Tamil is about 0.66 em a letter). Floor 13.
+  // Columns and name sizes come from measured name widths (core BOOK_NAME_WIDTHS), so no name ends in "…",
+  // splits mid-word or leaves a lone "1": 2 columns on phones in English, 3 on tablets; Tamil gets full-width rows
+  // until every name fits two to a row at 13 px or more. Tiles follow the phone's text size up to 1.15.
   const { width } = useWindowDimensions();
-  // Under 360 wide the Tamil tiles use 15 px names and 8 px side padding.
-  const tight = nl === 'ta' && width < 360;
-  const tile = (Math.min(width, 720) - 2 * pageMargin(width) - 8) / 2 - (tight ? 20 : 28);
-  const nameSize = (name: string) =>
-    nl === 'ta' ? Math.max(13, Math.min(tight ? 15 : 16, Math.floor(tile / (0.66 * Math.max(...name.split(' ').map((w) => w.length)))))) : 16;
+  const fs = Math.min(PixelRatio.getFontScale(), 1.15);
+  const inner = Math.min(width, 720) - 2 * pageMargin(width);
+  const tileW = (cols: number) => (inner - 8 * (cols - 1)) / cols;
+  const fit = (no: number, cols: number): { size: number; label: string } | null => {
+    const [unitW, wordW] = BOOK_NAME_WIDTHS[String(no)]?.[nl] ?? [120, 120];
+    const avail = tileW(cols) - 2 * 12 - 3;
+    const k = 1.06 * fs; // a little room for iOS fonts and rounding
+    const sUnit = Math.min(16, Math.floor((16 * avail) / (unitW * k)));
+    if (sUnit >= 14) return { size: sUnit, label: bookLabel(no, nl) };
+    const sWord = Math.min(16, Math.floor((16 * avail) / (wordW * k)));
+    return sWord >= 13 ? { size: sWord, label: bookName(no, nl) } : null;
+  };
+  const allowed = (c: number) => (c === 3 ? width >= 600 : c === 2 ? nl !== 'ta' || width >= 400 : true);
+  const cols = [3, 2].find((c) => allowed(c) && BOOKS.every((b) => fit(b.no, c))) ?? 1;
+  const nameFor = (no: number) => fit(no, cols) ?? { size: 13, label: bookName(no, nl) };
 
   // Start fresh each time it opens, not while it's closing (that made the sheet change as it slid away).
   const [wasVisible, setWasVisible] = useState(visible);
@@ -79,9 +91,9 @@ export function BookPicker({
               onPress={() => (n === 1 ? go(b.no, 1) : setBook(b.no))}
               style={({ pressed }) => [
                 styles.book,
-                tight && { paddingHorizontal: 8 },
+                cols === 1 && styles.bookRow,
                 {
-                  width: nl === 'ta' ? '48.5%' : '31.5%',
+                  width: Math.floor(tileW(cols)),
                   backgroundColor: current ? colors.chipBg : colors.surface,
                   borderColor: current ? colors.accent : colors.border,
                   borderWidth: current ? 2 : 1,
@@ -92,10 +104,14 @@ export function BookPicker({
               accessibilityState={{ selected: current }}
               accessibilityLabel={`${b.name[nl]}, ${n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}`}
             >
-              <Text style={[styles.bookText, { color: colors.text, fontSize: nameSize(b.name[nl]) }, scriptStyle(b.name[nl], nameSize(b.name[nl]), false, 1.35), KEEP_WORDS]} numberOfLines={2}>
-                {b.name[nl]}
+              <Text
+                style={[styles.bookText, cols === 1 && { flex: 1 }, { color: colors.text, fontSize: nameFor(b.no).size }, scriptStyle(b.name[nl], nameFor(b.no).size, false, 1.35), KEEP_WORDS]}
+                numberOfLines={2}
+                maxFontSizeMultiplier={1.15}
+              >
+                {nameFor(b.no).label}
               </Text>
-              <Text style={[styles.bookSub, { color: colors.muted }]} numberOfLines={1}>
+              <Text style={[styles.bookSub, { color: colors.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.15}>
                 {n === 1 ? t(lang, 'oneChapter') : t(lang, 'chaptersN', { n })}
               </Text>
             </Pressable>
@@ -106,8 +122,8 @@ export function BookPicker({
   );
 
   // Chapter tiles fill the row evenly: as many 56+ px tiles as fit, sized from the measured width.
-  const cols = gridW ? Math.max(4, Math.floor((gridW + 8) / 64)) : 0;
-  const cell = cols ? { width: Math.floor((gridW - 8 * (cols - 1)) / cols), height: Math.floor((gridW - 8 * (cols - 1)) / cols) } : null;
+  const chCols = gridW ? Math.max(4, Math.floor((gridW + 8) / 64)) : 0;
+  const cell = chCols ? { width: Math.floor((gridW - 8 * (chCols - 1)) / chCols), height: Math.floor((gridW - 8 * (chCols - 1)) / chCols) } : null;
 
   return (
     <Sheet visible={visible} title={book ? bookName(book, nl) : section ? t(lang, section.key) : t(lang, 'chooseBook')} onClose={close}>
@@ -159,6 +175,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   book: { minHeight: 64, paddingVertical: 10, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 2 },
   bookText: { fontSize: 16, fontWeight: '600' },
+  bookRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
   bookSub: { fontSize: 13 },
   back: { minHeight: 48, justifyContent: 'center' },
   chapter: { width: 56, height: 56, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

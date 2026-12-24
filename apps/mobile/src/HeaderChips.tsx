@@ -13,11 +13,12 @@ import { isTamil, TAMIL_FONT_BOLD } from './theme';
  * at most two lines, and only if the longest word still doesn't fit does the text step down a little.
  */
 
-const MAX_SCALE = 1.3; // header text follows the phone's text size, up to this much
+const MAX_SCALE = 1.15; // book and version chips follow the phone's text size, up to this much (room is tight)
+const AA_SCALE = 1.3;
 const pressed = ({ pressed: p }: { pressed: boolean }) => (p ? { opacity: 0.7 } : null);
 
 /** "1 Thessalonians" keeps its number with the name (no-break space), so a lone "1" never sits on its own line. */
-const bookLabel = (book: number, lang: Lang) => bookName(book, lang).replace(/^([123]) /, '$1\u00A0');
+export const bookLabel = (book: number, lang: Lang) => bookName(book, lang).replace(/^([123]) /, '$1\u00A0');
 export const chipLabel = (v: Pick<VersionInfo, 'abbrev' | 'short'>) => v.short ?? v.abbrev;
 
 /** Base text size by phone width; Tamil one size smaller. */
@@ -33,7 +34,7 @@ export function AaButton({ onPress }: { onPress: () => void }) {
       accessibilityLabel={t(s.uiLang, 'settings')}
       accessibilityHint={t(s.uiLang, SINGLE_LANGUAGE ? 'settingsHintNoLang' : 'settingsHint')}
     >
-      <Text style={[styles.aa, { color: colors.text }]} maxFontSizeMultiplier={MAX_SCALE}>
+      <Text style={[styles.aa, { color: colors.text }]} maxFontSizeMultiplier={AA_SCALE}>
         Aa
       </Text>
     </Pressable>
@@ -48,7 +49,9 @@ export function BookChip({ book, chapter, width, onPress }: { book: number; chap
   const label = `${bookLabel(book, nl)}\u00A0${chapter}`;
   const tamil = isTamil(label);
   const base = sizeFor(width, tamil);
-  const floor = tamil ? 13 : 14;
+  // The fit loop only steps down when the name doesn't fit, so only the very longest names (Acts in Tamil, in
+  // compare mode on a small phone) ever reach these floors.
+  const floor = tamil ? 11 : 13;
   const key = `${label}|${width}`;
   const [fit, setFit] = useState<{ key: string; size: number }>({ key, size: base });
   const size = fit.key === key ? fit.size : base; // a new label or width starts again from the base size
@@ -152,7 +155,7 @@ export function VersionChip({
 const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   aa: { fontSize: 17, fontWeight: '700' },
-  chip: { height: 44, borderRadius: 22, paddingHorizontal: 12, justifyContent: 'center' },
+  chip: { minHeight: 44, paddingVertical: 2, borderRadius: 22, paddingHorizontal: 12, justifyContent: 'center' },
   chipNarrow: { paddingHorizontal: 10 },
   bookChip: { flexShrink: 1, minWidth: 0 },
   versionChip: { flexShrink: 0, minWidth: 56, flexDirection: 'row', alignItems: 'center', gap: 4 },

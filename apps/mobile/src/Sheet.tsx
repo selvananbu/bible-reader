@@ -1,12 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@bible/core';
 import { useSettings } from './settings';
 import { usePresence } from './motion';
 import { overlayClosed, overlayOpened } from './overlay';
-import { scriptStyle } from './theme';
-import { pageMargin } from './ui';
+import { isTamil, scriptStyle } from './theme';
+import { KEEP_WORDS, pageMargin } from './ui';
 
 /**
  * Bottom sheet used for versions, book picker, search and settings. Large targets, no gesture needed to close.
@@ -14,7 +14,28 @@ import { pageMargin } from './ui';
  * the screen behind doesn't jump and the sheet's content doesn't change while it closes.
  */
 /** footer: stays in view below the scrolling content (e.g. the meaning of the word just tapped). */
-export function Sheet({ visible, title, subtitle, onClose, children, footer }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({
+  visible,
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  scrollRef,
+  onScrollY,
+  onViewHeight,
+}: {
+  visible: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** For sheets that scroll their own content into view (the Original sheet keeps the tapped word visible). */
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+  onScrollY?: (y: number) => void;
+  onViewHeight?: (h: number) => void;
+}) {
   const { colors, s } = useSettings();
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
@@ -49,7 +70,12 @@ export function Sheet({ visible, title, subtitle, onClose, children, footer }: {
         >
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.title, { color: colors.text }, scriptStyle(title, 20, true, 1.35)]} accessibilityRole="header">
+              {/* Tamil titles a little smaller and capped under large system fonts, so a long word never splits mid-word. */}
+              <Text
+                style={[styles.title, { color: colors.text }, isTamil(title) && { fontSize: 18 }, scriptStyle(title, 18, true, 1.35), KEEP_WORDS]}
+                maxFontSizeMultiplier={isTamil(title) ? (width < 360 ? 1.1 : 1.2) : 1.3}
+                accessibilityRole="header"
+              >
                 {title}
               </Text>
               {!!subtitle && <Text style={[styles.subtitle, { color: colors.muted }, scriptStyle(subtitle, 14, false, 1.5)]}>{subtitle}</Text>}
@@ -58,7 +84,13 @@ export function Sheet({ visible, title, subtitle, onClose, children, footer }: {
               <Text style={{ color: colors.text, fontSize: 18 }}>✕</Text>
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null}>{children}</ScrollView>
+          <ScrollView
+            ref={scrollRef}
+            onScroll={onScrollY ? (e) => onScrollY(e.nativeEvent.contentOffset.y) : undefined}
+            scrollEventThrottle={onScrollY ? 16 : undefined}
+            onLayout={onViewHeight ? (e) => onViewHeight(e.nativeEvent.layout.height) : undefined}
+            keyboardShouldPersistTaps="handled"
+            style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null}>{children}</ScrollView>
           {footer}
         </Animated.View>
       </KeyboardAvoidingView>

@@ -3,11 +3,12 @@ import {
   formatRange, fromKey, greekTextFor, lexBucketOf, lexLookup, ORIGINAL_ATTRIBUTION, ORIGINAL_URL, originalLanguage, originalWords, partOfSpeech, t,
   type GreekText, type LexEntry, type OriginalBook, type VerseKey,
 } from '@bible/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { loadLexicon, loadOriginal } from './remote';
 import { useSettings } from './settings';
-import { Presence, useLastWhile } from './motion';
+import { Presence, prefersReducedMotion, useLastWhile } from './motion';
+import { KEEP_WORDS } from './ui';
 import { Sheet, useLastValue } from './Sheet';
 import type { Palette } from './theme';
 
@@ -52,7 +53,25 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   const words = verseKey && book && book.no === bookNo ? originalWords(book.data, verseKey, text) : [];
   const loading = !!verseKey && book?.no !== bookNo && !failed;
 
+  // Keep the tapped word in view above the meaning panel (the panel shrinks the visible area, which used to hide
+  // the word). The scroll answers the reader's own tap; a touch stops it; with Reduce motion it jumps.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const viewH = useRef(0);
+  const scrollY = useRef(0);
+  const wordsY = useRef(0);
+  const wordBox = useRef<Record<number, { y: number; h: number }>>({});
+  const ensureVisible = (i: number | null) => {
+    const b = i !== null ? wordBox.current[i] : undefined;
+    if (!b || !viewH.current) return;
+    const top = wordsY.current + b.y;
+    const bottom = top + b.h;
+    const animated = !prefersReducedMotion();
+    if (bottom > scrollY.current + viewH.current - 12) scroll.current?.scrollTo({ y: bottom - viewH.current + 12, animated });
+    else if (top < scrollY.current) scroll.current?.scrollTo({ y: Math.max(0, top - 12), animated });
+  };
+
   const pick = (i: number) => {
+    requestAnimationFrame(() => ensureVisible(i));
     if (picked === i) return setPicked(null);
     setPicked(i);
     const strong = words[i]?.[3];
@@ -92,7 +111,19 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
   );
 
   return (
-    <Sheet visible={openKey !== null} footer={meaning} title={t(lang, 'original')} subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined} onClose={onClose}>
+    <Sheet
+      visible={openKey !== null}
+      footer={meaning}
+      scrollRef={scroll}
+      onScrollY={(y) => (scrollY.current = y)}
+      onViewHeight={(h) => {
+        viewH.current = h;
+        ensureVisible(picked); // the panel just appeared or changed size
+      }}
+      title={t(lang, 'original')}
+      subtitle={verseKey ? `${formatRange(verseKey, null, nl)} · ${t(lang, language)}` : undefined}
+      onClose={onClose}
+    >
       {language === 'greek' && (
         <View style={styles.row}>
           {(['tr', 'critical'] as const).map((g) => (
@@ -103,7 +134,9 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
               accessibilityState={{ selected: text === g }}
               style={[styles.chip, { borderColor: text === g ? colors.accent : colors.border, backgroundColor: text === g ? colors.chipBg : colors.surface }]}
             >
-              <Text style={{ color: colors.text, fontWeight: text === g ? '700' : '500' }}>{t(lang, g === 'tr' ? 'textTR' : 'textCritical')}</Text>
+              <Text style={[{ color: colors.text, fontWeight: text === g ? '700' : '500', textAlign: 'center' }, KEEP_WORDS]} numberOfLines={2} maxFontSizeMultiplier={1.15}>
+                {t(lang, g === 'tr' ? 'textTR' : 'textCritical')}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -114,25 +147,29 @@ export function OriginalSheet({ verseKey: openKey, onClose }: { verseKey: VerseK
       {words.length > 0 && (
         <>
           <Text style={[styles.hint, { color: colors.muted }]}>{t(lang, 'tapWord')}</Text>
-          <View style={[styles.words, { flexDirection: language === 'hebrew' ? 'row-reverse' : 'row' }]}>
+          <View style={[styles.words, { flexDirection: language === 'hebrew' ? 'row-reverse' : 'row' }]} onLayout={(e) => (wordsY.current = e.nativeEvent.layout.y)}>
             {words.map((wd, i) => (
-              <Word key={i} word={wd[0]} translit={wd[1]} gloss={wd[2]} hebrew={language === 'hebrew'} active={picked === i} colors={colors} onPress={() => pick(i)} />
+              <Word
+                key={i}
+                onLayout={(y, h) => (wordBox.current[i] = { y, h })}
+                word={wd[0]} translit={wd[1]} gloss={wd[2]} hebrew={language === 'hebrew'} active={picked === i} colors={colors} onPress={() => pick(i)} />
             ))}
           </View>
         </>
       )}
-      <Text onPress={() => Linking.openURL(ORIGINAL_URL)} accessibilityRole="link" style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}>
+      <Text onPress={() => Linking.openURL(ORIGINAL_URL)} accessibilityRole="link" style={{ color: colors.muted, fontSize: 12, marginTop: 4, minHeight: 44, paddingVertical: 14 }}>
         {ORIGINAL_ATTRIBUTION}
       </Text>
     </Sheet>
   );
 }
 
-function Word(props: { word: string; translit: string; gloss: string; hebrew: boolean; active: boolean; colors: Palette; onPress: () => void }) {
-  const { word, translit, gloss, hebrew, active, colors, onPress } = props;
+function Word(props: { word: string; translit: string; gloss: string; hebrew: boolean; active: boolean; colors: Palette; onPress: () => void; onLayout: (y: number, h: number) => void }) {
+  const { word, translit, gloss, hebrew, active, colors, onPress, onLayout } = props;
   return (
     <Pressable
       onPress={onPress}
+      onLayout={(e) => onLayout(e.nativeEvent.layout.y, e.nativeEvent.layout.height)}
       accessibilityRole="button"
       accessibilityLabel={`${translit}, ${gloss}`}
       accessibilityState={{ selected: active }}
@@ -146,8 +183,9 @@ function Word(props: { word: string; translit: string; gloss: string; hebrew: bo
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  // Greek text choice: both in one row (more words fit on screen), labels wrap between words.
+  row: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  chip: { flex: 1, minHeight: 44, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   hint: { fontSize: 14, marginBottom: 8 },
   words: { flexWrap: 'wrap', gap: 6 },
   word: { alignItems: 'center', minWidth: 56, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1 },
