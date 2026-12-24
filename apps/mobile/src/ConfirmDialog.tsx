@@ -9,7 +9,8 @@ import { Button, SPACE } from './ui';
 /**
  * The app's own confirmation dialog (used instead of the system alert, so it matches the app in both themes and
  * in Tamil): an icon, a short question, the thing it applies to, then Cancel and the action.
- * Cancel is on the left and is the safe default; the destructive action is red and says exactly what it does.
+ * Buttons are stacked full width. The destructive action is red and says exactly what it does; with stayFirst the
+ * cancel answer is the highlighted first button instead (e.g. "Keep reading" over "Close app").
  * Tapping outside cancels (and, like every overlay, that tap does nothing else).
  */
 export function ConfirmDialog({
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   cancelLabel,
   icon = 'trash-outline',
   destructive = true,
+  stayFirst = false,
   onConfirm,
   onCancel,
 }: {
@@ -30,6 +32,8 @@ export function ConfirmDialog({
   cancelLabel: string;
   icon?: ComponentProps<typeof Ionicons>['name'];
   destructive?: boolean;
+  /** Highlight the cancel answer and put it first: for dialogs where staying is the answer we hope for. */
+  stayFirst?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -77,10 +81,19 @@ export function ConfirmDialog({
             {title}
           </Text>
           <Text style={[styles.message, { color: colors.muted }, scriptStyle(message, 16, false, 1.6)]}>{message}</Text>
-          {/* Stacked full width, so long Tamil labels show in full on any phone: the action first, then cancel. */}
+          {/* Stacked full width, so long Tamil labels show in full on any phone. */}
           <View style={styles.actions}>
-            <Button label={confirmLabel} variant={destructive ? 'danger' : 'primary'} onPress={onConfirm} />
-            <Button label={cancelLabel} onPress={onCancel} />
+            {stayFirst ? (
+              <>
+                <Button label={cancelLabel} variant="primary" onPress={onCancel} />
+                <Button label={confirmLabel} onPress={onConfirm} />
+              </>
+            ) : (
+              <>
+                <Button label={confirmLabel} variant={destructive ? 'danger' : 'primary'} onPress={onConfirm} />
+                <Button label={cancelLabel} onPress={onCancel} />
+              </>
+            )}
           </View>
         </Animated.View>
       </View>

@@ -183,6 +183,7 @@ export function Shell() {
         visible={exitAsk}
         icon="exit-outline"
         destructive={false}
+        stayFirst
         title={t(lang, 'exitTitle')}
         message={t(lang, 'exitBody')}
         confirmLabel={t(lang, 'exitConfirm')}
