@@ -53,3 +53,38 @@ the closed-testing release to Production (India first, then more countries).
 
 Change `version` in `apps/mobile/app.json` for a visible version bump (1.0.0 → 1.0.1), run the store build again,
 and upload the new `.aab` to the same track.
+
+# Releasing to the App Store (iOS), no Mac needed
+
+Builds run on Expo's servers from the **iOS store build** workflow (`.github/workflows/ios-store.yml`); Apple is
+reached with an App Store Connect API key, so no Apple ID password or 2FA code is ever typed in CI.
+
+## 1. Once: an App Store Connect API key (phone browser is fine)
+
+1. appstoreconnect.apple.com → Users and Access → Integrations → App Store Connect API → **Team Keys** →
+   Generate API Key (name "Expo", access **Admin**). A team key is required: an individual key can't make
+   certificates or provisioning profiles.
+2. Download the `.p8` file (Apple lets you download it **only once**) and note the **Key ID** and the
+   **Issuer ID** shown above the list. Team ID: developer.apple.com → Membership details.
+3. GitHub → the repo → Settings → Secrets and variables → Actions → New repository secret, four times:
+   `ASC_API_KEY_P8` (open the .p8 as text and paste all of it, BEGIN/END lines included), `ASC_KEY_ID`,
+   `ASC_ISSUER_ID`, `APPLE_TEAM_ID`. Never paste the key anywhere else.
+
+## 2. First build of each app
+
+Actions → iOS store build → Run workflow: variant `en` (then `ta`), tick **first_build**. Expo registers the
+bundle ID (`app.dawnward.english` / `app.dawnward.tamil`) and creates the distribution certificate and
+provisioning profile, then builds (about 20–30 minutes).
+
+## 3. The app record in App Store Connect
+
+My Apps → + → New App: iOS, name `English Bible KJV – Dawnward` (or `Tamil Bible – Dawnward`), primary language
+English (U.S.), bundle ID from the list, SKU `dawnward-en` / `dawnward-ta`, full access. Then App Information →
+copy the **Apple ID** (a number).
+
+## 4. TestFlight
+
+Run the workflow again with **submit** ticked and `asc_app_id` = that number (first_build unticked). Apple
+processes the build in 10–30 minutes; then TestFlight → Internal Testing → add yourself; install the TestFlight
+app on the iPhone. Listing text and screenshots: `store/<app>/listing.md` (App Store section) and
+`store/*/app-store/`.

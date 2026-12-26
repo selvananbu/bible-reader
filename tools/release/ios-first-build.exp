@@ -1,0 +1,21 @@
+#!/usr/bin/expect -f
+# First iOS store build of a language app: runs `eas build` interactively so Expo can create the Apple
+# distribution certificate and provisioning profile with the App Store Connect API key (EXPO_ASC_* env).
+# It answers only these questions: yes to generating/reusing the certificate and profile, yes to using the
+# API key, no to remote push notifications (the app only uses on-device reminders). Any other question
+# stops the run, so nothing else is agreed to on your behalf.
+# Usage: PROFILE=en-production expect tools/release/ios-first-build.exp
+set timeout 5400
+log_user 1
+spawn eas build --platform ios --profile $env(PROFILE) --wait
+expect {
+  -re {(Generate a new Apple Distribution Certificate|Generate a new Apple Provisioning Profile)\?} { send "y\r"; exp_continue }
+  -re {Reuse this distribution certificate\?} { send "y\r"; exp_continue }
+  -re {(Use|Reuse) (the |this )?App Store Connect API [Kk]ey} { send "y\r"; exp_continue }
+  -re {Do you want to log in to your Apple account\?} { send "y\r"; exp_continue }
+  -re {set up Push Notifications} { send "n\r"; exp_continue }
+  -re {\? .*(\(Y/n\)|\(y/N\)|›)} { puts "\n\nExpo asked a question this script doesn't answer. Stopping."; exit 2 }
+  eof
+}
+catch wait result
+exit [lindex $result 3]

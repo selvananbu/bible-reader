@@ -1,0 +1,125 @@
+name: iOS store build (App Store / TestFlight)
+
+# Builds the signed iOS app on Expo's build servers for one language app, and (optionally) sends it to
+# TestFlight. No Mac needed. Run it from the Actions tab; it never releases to the App Store by itself.
+# Needs repository secrets: EXPO_TOKEN, and an App Store Connect *team* API key (Admin role):
+#   ASC_API_KEY_P8 (the full text of the AuthKey_XXXX.p8 file), ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID.
+# First run of an app: tick "first_build" so Expo creates the certificate and provisioning profile
+# (tools/release/ios-first-build.exp). To send to TestFlight, tick "submit" and give the app's Apple ID
+# (App Store Connect > the app > App Information > Apple ID, a number). docs/release.md.
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Which app: en (English Bible KJV – Dawnward) or ta (Tamil Bible – Dawnward)'
+        type: choice
+        options: [en, ta]
+        default: en
+      first_build:
+        description: 'First iOS build of this app: let Expo create the signing certificate and profile'
+        type: boolean
+        default: false
+      submit:
+        description: 'Send the build to TestFlight (needs the app created in App Store Connect)'
+        type: boolean
+        default: false
+      asc_app_id:
+        description: "The app's Apple ID in App Store Connect (only when submitting)"
+        type: string
+        default: ''
+
+concurrency:
+  group: ios-store-${{ inputs.variant }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+      EXPO_PUBLIC_APP_VARIANT: ${{ inputs.variant }}
+      PROFILE: ${{ inputs.variant }}-production
+      EAS_NO_VCS: '1'
+      EAS_PROJECT_ROOT: ${{ github.workspace }}
+      # Apple authentication with the API key (no Apple ID password or 2FA in CI).
+      EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/asc-key.p8
+      EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Apple secrets are set
+        env:
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$P8" ] || missing="$missing ASC_API_KEY_P8"
+          [ -n "$EXPO_ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$EXPO_ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$EXPO_APPLE_TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing (docs/release.md)"; exit 1; fi
+          printf '%s\n' "$P8" > "$EXPO_ASC_API_KEY_PATH"
+          grep -q 'BEGIN PRIVATE KEY' "$EXPO_ASC_API_KEY_PATH" || { echo "::error::ASC_API_KEY_P8 must be the whole .p8 file text, including the BEGIN/END lines"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Build content (bundled Bible text)
+        run: npm run content
+      - name: Checks
+        run: |
+          npm test -w packages/core
+          EXPO_OFFLINE=1 npm run typecheck -w @bible/mobile
+          EXPO_OFFLINE=1 npm run lint -w @bible/mobile
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build the iOS app on Expo
+        if: ${{ !inputs.first_build }}
+        working-directory: apps/mobile
+        run: eas build --platform ios --profile "$PROFILE" --non-interactive --wait
+      - name: First build, creating the certificate and profile
+        if: ${{ inputs.first_build }}
+        working-directory: apps/mobile
+        run: |
+          sudo apt-get install -y expect >/dev/null
+          expect "$GITHUB_WORKSPACE/tools/release/ios-first-build.exp"
+      - name: Show Expo's log when the build failed
+        if: ${{ failure() }}
+        working-directory: apps/mobile
+        run: |
+          id=$(eas build:list --platform ios --build-profile "$PROFILE" --limit 1 --json --non-interactive | jq -r '.[0].id')
+          eas build:view "$id" --json > failed.json || true
+          for u in $(jq -r '.logFiles[]?' failed.json); do curl -sSL "$u"; echo; done \
+            | jq -r 'select(.msg != null) | "[\(.phase // "")] \(.msg)"' 2>/dev/null | tail -150 || true
+      - name: Summary
+        working-directory: apps/mobile
+        run: |
+          eas build:list --platform ios --build-profile "$PROFILE" --status finished --limit 1 --json --non-interactive > build.json
+          echo "### Dawnward ($EXPO_PUBLIC_APP_VARIANT) iOS $(jq -r '.[0].appVersion' build.json), build $(jq -r '.[0].appBuildVersion' build.json)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Expo build page: https://expo.dev/accounts/$(jq -r '.[0].project.ownerAccount.name' build.json)/projects/$(jq -r '.[0].project.slug' build.json)/builds/$(jq -r '.[0].id' build.json)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Send to TestFlight
+        if: ${{ inputs.submit }}
+        working-directory: apps/mobile
+        env:
+          ASC_APP_ID: ${{ inputs.asc_app_id }}
+        run: |
+          [ -n "$ASC_APP_ID" ] || { echo "::error::Give asc_app_id (the app's Apple ID from App Store Connect) to submit"; exit 1; }
+          # Submit profile written here so the key path and IDs never live in the repo.
+          jq --arg p "$PROFILE" --arg app "$ASC_APP_ID" --arg key "$EXPO_ASC_API_KEY_PATH" \
+             --arg kid "$EXPO_ASC_KEY_ID" --arg iss "$EXPO_ASC_ISSUER_ID" --arg team "$EXPO_APPLE_TEAM_ID" \
+             '.submit[$p].ios = {ascAppId: $app, ascApiKeyPath: $key, ascApiKeyId: $kid, ascApiKeyIssuerId: $iss, appleTeamId: $team}' \
+             eas.json > eas.tmp && mv eas.tmp eas.json
+          eas submit --platform ios --profile "$PROFILE" --latest --non-interactive --wait
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Sent to TestFlight. Apple processes it in 10–30 minutes; then add testers in App Store Connect > TestFlight." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the key file
+        if: ${{ always() }}
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"
